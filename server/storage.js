@@ -1,126 +1,45 @@
-// Invitation storage. Today: JSON files. Later: swap this file for a Firestore version with the same functions.
-// Firestore plan: collection "invitations" (document id = invitation id, fields = the record below),
-// sub-collection "invitations/{id}/rsvps" (one document per answer).
-import { promises as fs } from 'node:fs';
-import path from 'node:path';
-import crypto from 'node:crypto';
+// Picks where invitations are stored: Firestore when serviceAccount.json exists and the database answers, otherwise JSON files in data/.
+// Everything else in the server imports from here and never knows which one is in use.
+import { isFirestoreConfigured, listDocuments } from './firestore.js';
+import * as jsonStorage from './storageJson.js';
+import * as firestoreStorage from './storageFirestore.js';
 
-const INVITATIONS_FILE = path.resolve('data/invitations.json');
-const RSVPS_FILE = path.resolve('data/rsvps.json');
-const EVENTS_FILE = path.resolve('data/events.json');
-const MAX_RSVPS_PER_INVITATION = 300;
+export const EVENT_TYPES = jsonStorage.EVENT_TYPES;
 
-export async function createInvitationRecord(invitationConfig) {
-  const records = await readJsonFile(INVITATIONS_FILE);
-  const record = {
-    id: generateInvitationId(records),
-    editKey: crypto.randomBytes(12).toString('base64url'),
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    config: invitationConfig,
-  };
-  records[record.id] = record;
-  await writeJsonFile(INVITATIONS_FILE, records);
-  return record;
+let chosenStorage = null;
+
+export const createInvitationRecord = (...args) => use('createInvitationRecord', args);
+export const updateInvitationRecord = (...args) => use('updateInvitationRecord', args);
+export const findInvitationRecordById = (...args) => use('findInvitationRecordById', args);
+export const deleteInvitationRecord = (...args) => use('deleteInvitationRecord', args);
+export const listInvitationRecords = (...args) => use('listInvitationRecords', args);
+export const addRsvpRecord = (...args) => use('addRsvpRecord', args);
+export const listRsvpRecords = (...args) => use('listRsvpRecords', args);
+export const recordEventRecord = (...args) => use('recordEventRecord', args);
+export const getStatsRecord = (...args) => use('getStatsRecord', args);
+
+export async function describeStorage() {
+  await chooseStorage();
+  return chosenStorage.name;
 }
 
-export async function updateInvitationRecord(id, editKey, invitationConfig) {
-  const records = await readJsonFile(INVITATIONS_FILE);
-  const record = records[id];
-  if (!record) return { status: 'not-found', record: null };
-  if (record.editKey !== editKey) return { status: 'forbidden', record: null };
-  record.config = invitationConfig;
-  record.updatedAt = new Date().toISOString();
-  await writeJsonFile(INVITATIONS_FILE, records);
-  return { status: 'ok', record };
+async function use(functionName, args) {
+  await chooseStorage();
+  return chosenStorage.module[functionName](...args);
 }
 
-export async function findInvitationRecordById(id) {
-  const records = await readJsonFile(INVITATIONS_FILE);
-  return records[id] || null;
-}
-
-// A guest's answer: { name, attending: 'yes' | 'no', wish }.
-export async function addRsvpRecord(invitationId, rsvp) {
-  if (!(await findInvitationRecordById(invitationId))) return { status: 'not-found' };
-  const allRsvps = await readJsonFile(RSVPS_FILE);
-  const rsvps = allRsvps[invitationId] || [];
-  if (rsvps.length >= MAX_RSVPS_PER_INVITATION) return { status: 'full' };
-  rsvps.push({ name: rsvp.name, attending: rsvp.attending, wish: rsvp.wish || '', createdAt: new Date().toISOString() });
-  allRsvps[invitationId] = rsvps;
-  await writeJsonFile(RSVPS_FILE, allRsvps);
-  return { status: 'ok' };
-}
-
-export async function listRsvpRecords(invitationId, editKey) {
-  const record = await findInvitationRecordById(invitationId);
-  if (!record) return { status: 'not-found', rsvps: [] };
-  if (record.editKey !== editKey) return { status: 'forbidden', rsvps: [] };
-  const allRsvps = await readJsonFile(RSVPS_FILE);
-  return { status: 'ok', rsvps: allRsvps[invitationId] || [] };
-}
-
-// Guest activity counters: 'view' (opened the link), 'open' (opened the envelope), 'finish' (reached the last page).
-// Firestore plan: document "invitations/{id}/stats/summary" with the same counters, incremented with FieldValue.increment.
-export const EVENT_TYPES = ['view', 'open', 'finish'];
-
-export async function recordEventRecord(invitationId, eventType) {
-  if (!(await findInvitationRecordById(invitationId))) return { status: 'not-found' };
-  const allEvents = await readJsonFile(EVENTS_FILE);
-  const events = allEvents[invitationId] || { totals: { view: 0, open: 0, finish: 0 }, byDay: {} };
-  const day = new Date().toISOString().slice(0, 10);
-  events.totals[eventType] += 1;
-  if (eventType === 'view') events.byDay[day] = (events.byDay[day] || 0) + 1;
-  allEvents[invitationId] = events;
-  await writeJsonFile(EVENTS_FILE, allEvents);
-  return { status: 'ok' };
-}
-
-export async function getStatsRecord(invitationId, editKey) {
-  const record = await findInvitationRecordById(invitationId);
-  if (!record) return { status: 'not-found' };
-  if (record.editKey !== editKey) return { status: 'forbidden' };
-  const allEvents = await readJsonFile(EVENTS_FILE);
-  const events = allEvents[invitationId] || { totals: { view: 0, open: 0, finish: 0 }, byDay: {} };
-  const rsvps = (await readJsonFile(RSVPS_FILE))[invitationId] || [];
-  return {
-    status: 'ok',
-    stats: {
-      views: events.totals.view,
-      opens: events.totals.open,
-      finishes: events.totals.finish,
-      rsvpYes: rsvps.filter((rsvp) => rsvp.attending === 'yes').length,
-      rsvpNo: rsvps.filter((rsvp) => rsvp.attending === 'no').length,
-      viewsByDay: events.byDay,
-    },
-  };
-}
-
-// ---------- helpers ----------
-
-function generateInvitationId(records) {
-  let id = crypto.randomBytes(5).toString('base64url');
-  while (records[id]) id = crypto.randomBytes(5).toString('base64url');
-  return id;
-}
-
-async function readJsonFile(filePath) {
-  try {
-    return JSON.parse(await fs.readFile(filePath, 'utf8'));
-  } catch (error) {
-    if (error.code === 'ENOENT') return {};
-    throw error;
+async function chooseStorage() {
+  if (chosenStorage) return;
+  if (await isFirestoreConfigured()) {
+    try {
+      await listDocuments('invitations');
+      chosenStorage = { name: 'firestore', module: firestoreStorage };
+      console.log('[storage] Firestore');
+      return;
+    } catch (error) {
+      console.warn('[storage] Firestore not usable, using JSON files instead:', String(error.message).split('\n')[0]);
+    }
   }
-}
-
-// Writes go through one queue and use temp file + rename, so a crash never leaves a half-written file.
-let writeQueue = Promise.resolve();
-function writeJsonFile(filePath, data) {
-  writeQueue = writeQueue.then(async () => {
-    await fs.mkdir(path.dirname(filePath), { recursive: true });
-    const tempFile = filePath + '.tmp';
-    await fs.writeFile(tempFile, JSON.stringify(data, null, 2));
-    await fs.rename(tempFile, filePath);
-  });
-  return writeQueue;
+  chosenStorage = { name: 'json', module: jsonStorage };
+  console.log('[storage] JSON files in data/');
 }

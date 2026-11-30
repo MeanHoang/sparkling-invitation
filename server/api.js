@@ -3,7 +3,7 @@
 import { promises as fs, createReadStream } from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { createInvitationRecord, updateInvitationRecord, findInvitationRecordById, addRsvpRecord, listRsvpRecords, recordEventRecord, getStatsRecord, EVENT_TYPES } from './storage.js';
+import { createInvitationRecord, updateInvitationRecord, findInvitationRecordById, addRsvpRecord, listRsvpRecords, recordEventRecord, getStatsRecord, listInvitationRecords, deleteInvitationRecord, EVENT_TYPES } from './storage.js';
 import { sanitizeInvitationConfig, sanitizeRsvp } from './sanitize.js';
 
 const UPLOAD_DIR = path.resolve('uploads');
@@ -22,9 +22,11 @@ export async function handleApiRequest(request, response) {
   const url = new URL(request.url, 'http://localhost');
   try {
     if (url.pathname === '/api/invitations' && request.method === 'POST') return await createInvitation(request, response);
+    if (url.pathname === '/api/invitations' && request.method === 'GET') return await listInvitations(response);
     const invitationMatch = url.pathname.match(/^\/api\/invitations\/([A-Za-z0-9_-]{4,20})$/);
     if (invitationMatch && request.method === 'GET') return await getInvitation(invitationMatch[1], response);
     if (invitationMatch && request.method === 'PUT') return await updateInvitation(invitationMatch[1], request, response);
+    if (invitationMatch && request.method === 'DELETE') return await removeInvitation(invitationMatch[1], url, response);
     const rsvpMatch = url.pathname.match(/^\/api\/invitations\/([A-Za-z0-9_-]{4,20})\/rsvps?$/);
     if (rsvpMatch && request.method === 'POST') return await createRsvp(rsvpMatch[1], request, response);
     if (rsvpMatch && request.method === 'GET') return await getRsvps(rsvpMatch[1], url, response);
@@ -75,6 +77,36 @@ async function createRsvp(id, request, response) {
   if (result.status === 'not-found') sendJson(response, 404, { error: 'Không tìm thấy thiệp' });
   else if (result.status === 'full') sendJson(response, 409, { error: 'Thiệp này đã nhận đủ số lượng xác nhận.' });
   else sendJson(response, 201, { ok: true });
+  return true;
+}
+
+// The shared management list (no login for now): every invitation with the key needed to edit it.
+// This is the one open door to lock behind a login later.
+async function listInvitations(response) {
+  const records = await listInvitationRecords();
+  records.sort((first, second) => String(second.updatedAt).localeCompare(String(first.updatedAt)));
+  sendJson(response, 200, {
+    invitations: records.map((record) => ({
+      id: record.id,
+      editKey: record.editKey,
+      createdAt: record.createdAt,
+      updatedAt: record.updatedAt,
+      language: record.config.language,
+      template: record.config.template,
+      host: record.config.host,
+      title: record.config.title,
+      date: record.config.date,
+      place: record.config.place,
+    })),
+  });
+  return true;
+}
+
+async function removeInvitation(id, url, response) {
+  const result = await deleteInvitationRecord(id, url.searchParams.get('editKey') || '');
+  if (result.status === 'not-found') sendJson(response, 404, { error: 'Không tìm thấy thiệp' });
+  else if (result.status === 'forbidden') sendJson(response, 403, { error: 'Sai khoá chỉnh sửa' });
+  else sendJson(response, 200, { ok: true });
   return true;
 }
 

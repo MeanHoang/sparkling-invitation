@@ -2,7 +2,7 @@
 import { useState } from 'preact/hooks';
 import { submitRsvp } from '../lib/api.js';
 
-export function RsvpForm({ invitationId, isPreview }) {
+export function RsvpForm({ invitationId, isPreview, texts }) {
   const storageKey = invitationId ? `sparkling:rsvp:${invitationId}` : '';
   const storedAnswer = readStoredAnswer(storageKey);
   const [name, setName] = useState(storedAnswer ? storedAnswer.name : '');
@@ -13,10 +13,10 @@ export function RsvpForm({ invitationId, isPreview }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (!name.trim()) return showProblem('Bạn vui lòng nhập tên.');
-    if (!attending) return showProblem('Bạn chọn tham dự hay không nhé.');
+    if (!name.trim()) return showProblem(texts.needName);
+    if (!attending) return showProblem(texts.needChoice);
     if (isPreview || !invitationId) {
-      setMessage('Đây là bản xem trước. Khi khách mở thiệp thật, câu trả lời sẽ gửi tới bạn.');
+      setMessage(texts.previewNote);
       setStatus('done');
       return null;
     }
@@ -49,25 +49,25 @@ export function RsvpForm({ invitationId, isPreview }) {
   if (status === 'done') {
     return (
       <div class="rsvp rsvp-done" data-in>
-        <strong>Cảm ơn {name.trim() || 'bạn'}!</strong>
-        <span>{attending === 'yes' ? 'Chủ tiệc đã nhận được xác nhận tham dự của bạn.' : 'Chủ tiệc đã nhận được phản hồi của bạn.'}</span>
+        <strong>{texts.thanks(name.trim())}</strong>
+        <span>{attending === 'yes' ? texts.thanksYes : texts.thanksNo}</span>
         {wish.trim() && <span class="rsvp-wish">“{wish.trim()}”</span>}
         {message && <span class="rsvp-note">{message}</span>}
-        <button type="button" class="btn link" onClick={() => setStatus('idle')}>Sửa câu trả lời</button>
+        <button type="button" class="btn link" onClick={() => setStatus('idle')}>{texts.edit}</button>
       </div>
     );
   }
   return (
     <form class="rsvp" data-in onSubmit={handleSubmit}>
-      <p class="rsvp-title">Bạn có tham dự không?</p>
-      <input name="guest-name" autoComplete="name" maxLength={60} placeholder="Tên của bạn" value={name} onInput={(event) => { clearProblem(); setName(event.target.value); }} />
-      <div class="rsvp-choices" role="radiogroup" aria-label="Tham dự">
-        <button type="button" role="radio" class="rsvp-choice" aria-checked={attending === 'yes'} aria-pressed={attending === 'yes'} onClick={() => { clearProblem(); setAttending('yes'); }}>Tôi sẽ tham dự</button>
-        <button type="button" role="radio" class="rsvp-choice" aria-checked={attending === 'no'} aria-pressed={attending === 'no'} onClick={() => { clearProblem(); setAttending('no'); }}>Rất tiếc, không đến được</button>
+      <p class="rsvp-title">{texts.title}</p>
+      <input name="guest-name" autoComplete="name" maxLength={60} placeholder={texts.namePlaceholder} value={name} onInput={(event) => { clearProblem(); setName(event.target.value); }} />
+      <div class="rsvp-choices" role="radiogroup" aria-label={texts.groupLabel}>
+        <button type="button" role="radio" class="rsvp-choice" aria-checked={attending === 'yes'} aria-pressed={attending === 'yes'} onClick={() => { clearProblem(); setAttending('yes'); }}>{texts.yes}</button>
+        <button type="button" role="radio" class="rsvp-choice" aria-checked={attending === 'no'} aria-pressed={attending === 'no'} onClick={() => { clearProblem(); setAttending('no'); }}>{texts.no}</button>
       </div>
-      <textarea name="wish" rows={2} maxLength={240} placeholder="Lời chúc gửi đến chủ tiệc (không bắt buộc)" value={wish} onInput={(event) => setWish(event.target.value)} />
+      <textarea name="wish" rows={2} maxLength={240} placeholder={texts.wishPlaceholder} value={wish} onInput={(event) => setWish(event.target.value)} />
       {message && <p class="rsvp-message" role="alert">{message}</p>}
-      <button type="submit" class="btn solid" disabled={status === 'sending'}>{status === 'sending' ? 'Đang gửi…' : 'Gửi xác nhận'}</button>
+      <button type="submit" class="btn solid" disabled={status === 'sending'}>{status === 'sending' ? texts.sending : texts.send}</button>
     </form>
   );
 }

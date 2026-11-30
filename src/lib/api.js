@@ -145,3 +145,16 @@ export function countOncePerVisit(invitationId, eventType) {
   sessionStorage.setItem(key, '1');
   trackEvent(invitationId, eventType);
 }
+
+export async function loadInvitationList() {
+  const response = await fetch('/api/invitations');
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload.error || 'Không tải được danh sách thiệp.');
+  return payload.invitations;
+}
+
+export async function deleteInvitation(invitationId, editKey) {
+  const response = await fetch(`/api/invitations/${invitationId}?editKey=${encodeURIComponent(editKey)}`, { method: 'DELETE' });
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload.error || 'Không xoá được thiệp.');
+}

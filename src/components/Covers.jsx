@@ -1,10 +1,10 @@
 // Six cover layouts, one per template. They share facts (title, date, photo) but are composed completely differently.
 import { buildCoverFacts } from '../lib/templates.js';
+import { getTexts } from '../lib/i18n.js';
 
 export function renderCover(config) {
-  const facts = buildCoverFacts(config);
-  const isBirthday = config.type === 'birthday';
-  const highlightLabel = isBirthday && facts.highlight ? 'tuổi' : '';
+  const facts = { ...buildCoverFacts(config), coverPhotoAlt: getTexts(config.language).coverPhotoAlt };
+  const highlightLabel = facts.highlight ? facts.ageLabel : '';
   if (config.template === 'gold') return <GoldCover facts={facts} />;
   if (config.template === 'luxe') return <LuxeCover facts={facts} />;
   if (config.template === 'dream') return <DreamCover facts={facts} />;
@@ -27,7 +27,7 @@ function TitleWords({ words }) {
 
 function PhotoOrMonogram({ facts, className }) {
   return facts.photo
-    ? <img class={className} src={facts.photo} alt="Ảnh bìa thiệp" decoding="async" />
+    ? <img class={className} src={facts.photo} alt={facts.coverPhotoAlt} decoding="async" />
     : <span class={`${className} monogram`}>{facts.monogram}</span>;
 }
 
@@ -61,7 +61,7 @@ function GoldCover({ facts }) {
     <div class="cover cover-gold">
       <div class="crest" data-in><span>{facts.monogram}</span></div>
       <p class="kicker" data-in><i />{facts.kicker}<i /></p>
-      {facts.photo && <figure class="arch" data-in><img src={facts.photo} alt="Ảnh bìa thiệp" decoding="async" /></figure>}
+      {facts.photo && <figure class="arch" data-in><img src={facts.photo} alt={facts.coverPhotoAlt} decoding="async" /></figure>}
       <TitleWords words={facts.titleWords} />
       <svg class="ornament" viewBox="0 0 240 20" fill="none" stroke="currentColor" stroke-width="1" data-in aria-hidden="true">
         <path d="M0 10h96M144 10h96" /><path d="M120 2l8 8-8 8-8-8z" fill="currentColor" /><circle cx="100" cy="10" r="2" fill="currentColor" /><circle cx="140" cy="10" r="2" fill="currentColor" />
@@ -125,7 +125,7 @@ function PopCover({ facts, highlightLabel }) {
 
 // Boutique / cosmetics look: a quiet portrait photo with a thin offset frame, a round lettered seal, light serif type, lots of air.
 function LuxeCover({ facts }) {
-  const sealText = `${facts.dateShort} · ${facts.highlight ? `${facts.highlight} tuổi` : facts.issueLabel} · `;
+  const sealText = `${facts.dateShort} · ${facts.highlight ? `${facts.highlight} ${facts.ageLabel}` : facts.issueLabel} · `;
   return (
     <div class="cover cover-luxe">
       <p class="luxe-brand" data-in>{facts.issueLabel}</p>

@@ -17,6 +17,7 @@ export function GuestPage({ invitationId, isPreview }) {
         countOncePerVisit(invitationId, 'view');
         const normalized = normalizeConfig(loadedConfig);
         document.title = buildInvitationTitle(normalized);
+        document.documentElement.lang = normalized.language;
         setConfig(normalized);
       })
       .catch((error) => setErrorMessage(error.message));

@@ -1,8 +1,8 @@
 // Whitelist + clamp every field of an invitation config. Anything unknown is dropped.
 import { isGoogleMapsUrl } from '../src/lib/mapsLink.js';
 import { pickAutoplay } from '../src/lib/autoplay.js';
+import { pickLanguage } from '../src/lib/i18n.js';
 
-const TYPES = ['birthday', 'party', 'announcement', 'wedding'];
 const TEMPLATE_ID_PATTERN = /^[a-z0-9-]{2,30}$/;
 const COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
 const UPLOAD_URL_PATTERN = /^\/uploads\/[A-Za-z0-9_-]+\.[a-z0-9]{2,5}$/;
@@ -10,7 +10,6 @@ const UPLOAD_URL_PATTERN = /^\/uploads\/[A-Za-z0-9_-]+\.[a-z0-9]{2,5}$/;
 export function sanitizeInvitationConfig(rawConfig) {
   const config = rawConfig && typeof rawConfig === 'object' ? rawConfig : {};
   return {
-    type: TYPES.includes(config.type) ? config.type : 'birthday',
     template: TEMPLATE_ID_PATTERN.test(config.template) ? config.template : 'editorial',
     palette: TEMPLATE_ID_PATTERN.test(config.palette) ? config.palette : '',
     highlight: clampText(config.highlight, 6),
@@ -31,6 +30,7 @@ export function sanitizeInvitationConfig(rawConfig) {
       cover: pickUploadUrl(config.photos?.cover),
       gallery: (Array.isArray(config.photos?.gallery) ? config.photos.gallery : []).map(pickUploadUrl).filter(Boolean).slice(0, 4),
     },
+    language: pickLanguage(config.language),
     autoplay: pickAutoplay(config.autoplay),
     music: {
       mode: config.music?.mode === 'custom' ? 'custom' : 'off',

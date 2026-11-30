@@ -1,38 +1,79 @@
-// Invitation builder page: a form on the left, a live phone + desktop preview on the right, one button to save and get a link.
+// The management app. Home = the list of invitations. Click one (or add a new one) to go inside it: tabs "Soạn thiệp" and "Thống kê".
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { buildDefaultConfig, buildDisplayConfig, normalizeConfig } from '../lib/templates.js';
+import { buildDefaultConfig, buildDisplayConfig, normalizeConfig, buildInvitationTitle } from '../lib/templates.js';
 import { saveInvitation, loadInvitation } from '../lib/api.js';
 import { isGoogleMapsUrl } from '../lib/mapsLink.js';
 import { StatsPage } from './StatsPage.jsx';
+import { InvitationList } from './InvitationList.jsx';
 import { PreviewPanel } from './PreviewPanel.jsx';
-import { TemplateSection, PaletteSection, ContentSection, PhotoSection, MusicSection, AutoplaySection } from './EditorSections.jsx';
+import { TemplateSection, PaletteSection, LanguageSection, ContentSection, PhotoSection, MusicSection, AutoplaySection } from './EditorSections.jsx';
 import { loadEditorFonts } from '../lib/fonts.js';
 
-const DRAFT_KEY = 'sparkling:draft';
 const SAVES_KEY = 'sparkling:saves';
 
 export function Editor() {
-  const [config, setConfig] = useState(loadDraftOrDefault);
-  const [savedInvitation, setSavedInvitation] = useState(null); // { id, editKey } of the last save
+  const [view, setView] = useState('list'); // 'list' = home, 'detail' = inside one invitation
+  const [detailTab, setDetailTab] = useState('design'); // 'design' | 'content' | 'stats'
+  const [config, setConfig] = useState(buildDefaultConfig);
+  const [savedInvitation, setSavedInvitation] = useState(null); // { id, editKey } once the invitation exists
   const [saveState, setSaveState] = useState({ status: 'idle', message: '' });
   const [hasCopied, setHasCopied] = useState(false);
-  const [activeTab, setActiveTab] = useState('edit'); // 'edit' | 'stats'
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [isAskingToLeave, setIsAskingToLeave] = useState(false);
 
-  useEffect(() => { loadEditorFonts(); loadInvitationForEditing(setConfig, setSavedInvitation); }, []);
-  useEffect(() => { localStorage.setItem(DRAFT_KEY, JSON.stringify(config)); }, [config]);
+  useEffect(() => { loadEditorFonts(); openInvitationFromUrl(); }, []);
 
   function updateConfig(changes) {
     setConfig((current) => ({ ...current, ...changes }));
     setHasCopied(false);
+    setHasUnsavedChanges(true);
   }
 
-  function startNewInvitation() {
-    localStorage.removeItem(DRAFT_KEY);
+  // ---------- moving between the list and one invitation ----------
+
+  function createNewInvitation() {
     setConfig(buildDefaultConfig());
-    setSavedInvitation(null);
+    enterInvitation(null, 'content');
+  }
+
+  async function openInvitation(row, tab) {
+    try {
+      const loadedConfig = await loadInvitation(row.id);
+      const record = { id: row.id, editKey: row.editKey };
+      rememberEditKey(record);
+      setConfig(normalizeConfig(loadedConfig));
+      enterInvitation(record, tab);
+    } catch (error) {
+      setSaveState({ status: 'error', message: error.message });
+    }
+  }
+
+  async function openInvitationFromUrl() {
+    const editId = new URLSearchParams(location.search).get('edit');
+    const editKey = editId ? readSavedKeys()[editId] : '';
+    if (editId && editKey) await openInvitation({ id: editId, editKey }, 'content');
+  }
+
+  function enterInvitation(record, tab) {
+    setSavedInvitation(record);
     setSaveState({ status: 'idle', message: '' });
     setHasCopied(false);
+    setHasUnsavedChanges(false);
+    setIsAskingToLeave(false);
+    setDetailTab(tab);
+    setView('detail');
   }
+
+  function goBackToList() {
+    if (hasUnsavedChanges && !isAskingToLeave) {
+      setIsAskingToLeave(true);
+      return;
+    }
+    setIsAskingToLeave(false);
+    setView('list');
+  }
+
+  // ---------- saving ----------
 
   async function saveAndGetLink() {
     if (config.mapsUrl.trim() && !isGoogleMapsUrl(config.mapsUrl.trim())) {
@@ -49,6 +90,7 @@ export function Editor() {
       const result = await saveInvitation(config, savedInvitation);
       rememberEditKey(result);
       setSavedInvitation(result);
+      setHasUnsavedChanges(false);
       setSaveState({ status: 'saved', message: '' });
     } catch (error) {
       setSaveState({ status: 'error', message: error.message });
@@ -66,45 +108,83 @@ export function Editor() {
 
   const previewConfig = useMemo(() => buildDisplayConfig(config), [config]);
   const invitationUrl = savedInvitation ? buildInvitationUrl(savedInvitation.id) : '';
+
+  if (view === 'list') {
+    return (
+      <div class="editor-page">
+        <header class="editor-header">
+          <div class="header-row"><h1>Thiệp của tôi</h1></div>
+          <p>Bấm vào một thiệp để sửa hoặc xem thống kê, hoặc tạo thiệp mới.</p>
+        </header>
+        <InvitationList onCreate={createNewInvitation} onOpen={(row, tab) => openInvitation(row, tab === 'edit' ? 'content' : tab)} />
+      </div>
+    );
+  }
+
   return (
     <div class="editor-page">
       <header class="editor-header">
-        <div class="header-row"><h1>Tạo thiệp mời</h1><button type="button" class="btn small" onClick={startNewInvitation}>Làm thiệp mới</button></div>
-        <p>Chọn phong cách, điền thông tin, xem trước ngay bên cạnh rồi lưu để lấy link gửi bạn bè.</p>
+        <div class="header-row">
+          <div class="title-block">
+            <button type="button" class="back-link" onClick={goBackToList}>← Danh sách thiệp</button>
+            <h1>{savedInvitation || config.host ? buildInvitationTitle(config) : 'Thiệp mới'}</h1>
+          </div>
+          {detailTab !== 'stats' && (
+            <div class="header-actions">
+              <button type="button" class="btn primary" disabled={saveState.status === 'saving' || (Boolean(savedInvitation) && !hasUnsavedChanges)} onClick={saveAndGetLink}>
+                {saveState.status === 'saving' ? 'Đang lưu…' : savedInvitation ? (hasUnsavedChanges ? 'Lưu thay đổi' : 'Đã lưu ✓') : 'Lưu & lấy link'}
+              </button>
+              {saveState.status === 'error' && <p class="status-line save-error" role="alert">{saveState.message}</p>}
+            </div>
+          )}
+        </div>
+        {isAskingToLeave && (
+          <div class="leave-bar" role="alert">
+            <span>Bạn có thay đổi chưa lưu.</span>
+            <button type="button" class="btn small" onClick={() => setIsAskingToLeave(false)}>Ở lại</button>
+            <button type="button" class="btn small solid" onClick={goBackToList}>Thoát, không lưu</button>
+          </div>
+        )}
         <div class="page-tabs" role="tablist">
-          {[['edit', 'Soạn thiệp'], ['stats', 'Thống kê']].map(([tab, label]) => (
-            <button type="button" key={tab} role="tab" aria-selected={activeTab === tab} class={activeTab === tab ? 'tab is-active' : 'tab'} onClick={() => setActiveTab(tab)}>{label}</button>
+          {[['content', 'Nội dung'], ['design', 'Thiết kế']].map(([tab, label]) => (
+            <button type="button" key={tab} role="tab" aria-selected={detailTab === tab} class={detailTab === tab ? 'tab is-active' : 'tab'} onClick={() => setDetailTab(tab)}>{label}</button>
           ))}
+          <button type="button" role="tab" aria-selected={detailTab === 'stats'} class={detailTab === 'stats' ? 'tab is-active' : 'tab'} disabled={!savedInvitation} title={savedInvitation ? '' : 'Lưu thiệp trước để xem thống kê'} onClick={() => setDetailTab('stats')}>Thống kê</button>
         </div>
       </header>
-      {activeTab === 'stats' ? <StatsPage invitation={savedInvitation} /> : (
+      {detailTab === 'stats' && savedInvitation && <StatsPage invitation={savedInvitation} />}
+      {detailTab !== 'stats' && (
       <div class="editor-layout">
         <form class="editor-form" onSubmit={(event) => event.preventDefault()}>
-          <TemplateSection config={config} onChange={updateConfig} />
-          <PaletteSection config={config} onChange={updateConfig} />
-          <ContentSection config={config} onChange={updateConfig} />
-          <PhotoSection config={config} onChange={updateConfig} />
-          <MusicSection config={config} onChange={updateConfig} />
-          <AutoplaySection config={config} onChange={updateConfig} />
-          <div class="save-bar">
-            <button type="button" class="btn primary big" disabled={saveState.status === 'saving'} onClick={saveAndGetLink}>
-              {savedInvitation ? 'Lưu thay đổi' : 'Lưu & lấy link thiệp'}
-            </button>
-            {saveState.message && <p class="status-line" role="status">{saveState.message}</p>}
-            {savedInvitation && (
-              <div class="share-box" data-testid="share-box">
-                <p class="share-title">Thiệp đã sẵn sàng. Link của bạn:</p>
-                <input class="share-link" readOnly value={invitationUrl} onFocus={(event) => event.target.select()} aria-label="Link thiệp" />
-                <div class="share-actions">
-                  <button type="button" class="btn" onClick={copyLink}>{hasCopied ? 'Đã sao chép ✓' : 'Sao chép link'}</button>
-                  <a class="btn solid" href={invitationUrl} target="_blank" rel="noopener">Mở thiệp</a>
-                </div>
-                <p class="hint">Sửa tiếp rồi bấm "Lưu thay đổi" — link vẫn giữ nguyên.</p>
-              </div>
-            )}
-          </div>
+          {detailTab === 'content' && (
+            <>
+              <LanguageSection config={config} onChange={updateConfig} />
+              <ContentSection config={config} onChange={updateConfig} />
+              <PhotoSection config={config} onChange={updateConfig} />
+            </>
+          )}
+          {detailTab === 'design' && (
+            <>
+              <TemplateSection config={config} onChange={updateConfig} />
+              <PaletteSection config={config} onChange={updateConfig} />
+              <MusicSection config={config} onChange={updateConfig} />
+              <AutoplaySection config={config} onChange={updateConfig} />
+            </>
+          )}
         </form>
-        <PreviewPanel config={previewConfig} />
+        <div class="preview-column">
+          <PreviewPanel config={previewConfig} />
+          {savedInvitation && (
+            <div class="share-box" data-testid="share-box">
+              <p class="share-title">Link thiệp của bạn</p>
+              <div class="share-row">
+                <input class="share-link" readOnly value={invitationUrl} onFocus={(event) => event.target.select()} aria-label="Link thiệp" />
+                <button type="button" class="btn" onClick={copyLink}>{hasCopied ? 'Đã chép ✓' : 'Sao chép'}</button>
+                <a class="btn solid" href={invitationUrl} target="_blank" rel="noopener">Mở thiệp</a>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
       )}
     </div>
@@ -119,29 +199,6 @@ function listMissingRequiredFields(config) {
   if (!config.date) missing.push('ngày tổ chức');
   if (!config.place.trim()) missing.push('tên địa điểm');
   return missing;
-}
-
-function loadDraftOrDefault() {
-  try {
-    const draft = JSON.parse(localStorage.getItem(DRAFT_KEY));
-    if (draft) return normalizeConfig(draft);
-  } catch (error) {
-    // Corrupt draft: start fresh.
-  }
-  return buildDefaultConfig();
-}
-
-// /?edit=<id> reopens a saved invitation, but only on the browser that holds its edit key.
-async function loadInvitationForEditing(setConfig, setSavedInvitation) {
-  const editId = new URLSearchParams(location.search).get('edit');
-  if (!editId) return;
-  const editKey = readSavedKeys()[editId];
-  try {
-    setConfig(normalizeConfig(await loadInvitation(editId)));
-    if (editKey) setSavedInvitation({ id: editId, editKey });
-  } catch (error) {
-    // Unknown id: keep the current draft.
-  }
 }
 
 function rememberEditKey(result) {

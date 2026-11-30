@@ -9,11 +9,20 @@ const FONT_QUERIES = {
   retro: ['Lora:ital,wght@0,500;0,700;1,500;1,700', 'Space+Mono:wght@400;700'],
   pop: ['Bricolage+Grotesque:wght@500;800', 'Be+Vietnam+Pro:wght@400;500;600'],
 };
+// Korean and Chinese letters are not in the template fonts, so these are added (the browser downloads only the pieces it needs).
+const LANGUAGE_FONT_QUERIES = {
+  ko: ['Noto+Serif+KR:wght@400;600', 'Noto+Sans+KR:wght@400;500;700'],
+  zh: ['Noto+Serif+SC:wght@400;600', 'Noto+Sans+SC:wght@400;500;700'],
+};
 const EDITOR_FONT_QUERIES = ['Be+Vietnam+Pro:wght@400;500;600;700'];
 const loadedQueries = new Set();
 
 export function loadTemplateFonts(templateId) {
   (FONT_QUERIES[templateId] || []).forEach(appendFontLink);
+}
+
+export function loadLanguageFonts(languageId) {
+  (LANGUAGE_FONT_QUERIES[languageId] || []).forEach(appendFontLink);
 }
 
 export function loadEditorFonts() {

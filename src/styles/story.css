@@ -1,17 +1,17 @@
 /* Shared by every invitation template: structure, slider chrome, envelope. The look lives in the t-*.css files. */
 .story {
-  --font-display: 'Newsreader', Georgia, serif; --font-body: 'Inter', system-ui, sans-serif;
+  --font-display: 'Newsreader', var(--cjk-serif, Georgia), Georgia, serif; --font-body: 'Inter', var(--cjk-sans, system-ui), system-ui, sans-serif;
   --muted: color-mix(in srgb, var(--ink) 74%, transparent);
   --line: color-mix(in srgb, var(--ink) 20%, transparent);
   position: relative; width: 100%; height: 100vh; height: 100dvh; overflow: hidden;
   background: var(--bg); color: var(--ink); font-family: var(--font-body);
   user-select: none; -webkit-user-select: none; overscroll-behavior: none; text-rendering: optimizeLegibility;
 }
-.story[data-template='gold'] { --font-display: 'Cormorant Garamond', Georgia, serif; --font-body: 'Montserrat', system-ui, sans-serif; }
-.story[data-template='luxe'] { --font-display: 'Cormorant', Georgia, serif; --font-body: 'Be Vietnam Pro', system-ui, sans-serif; }
-.story[data-template='dream'] { --font-display: 'Fraunces', Georgia, serif; --font-body: 'Be Vietnam Pro', system-ui, sans-serif; }
-.story[data-template='retro'] { --font-display: 'Lora', Georgia, serif; --font-body: 'Space Mono', ui-monospace, monospace; }
-.story[data-template='pop'] { --font-display: 'Bricolage Grotesque', system-ui, sans-serif; --font-body: 'Be Vietnam Pro', system-ui, sans-serif; }
+.story[data-template='gold'] { --font-display: 'Cormorant Garamond', var(--cjk-serif, Georgia), Georgia, serif; --font-body: 'Montserrat', var(--cjk-sans, system-ui), system-ui, sans-serif; }
+.story[data-template='luxe'] { --font-display: 'Cormorant', var(--cjk-serif, Georgia), Georgia, serif; --font-body: 'Be Vietnam Pro', var(--cjk-sans, system-ui), system-ui, sans-serif; }
+.story[data-template='dream'] { --font-display: 'Fraunces', var(--cjk-serif, Georgia), Georgia, serif; --font-body: 'Be Vietnam Pro', var(--cjk-sans, system-ui), system-ui, sans-serif; }
+.story[data-template='retro'] { --font-display: 'Lora', var(--cjk-serif, Georgia), Georgia, serif; --font-body: 'Space Mono', var(--cjk-sans, ui-monospace), ui-monospace, monospace; }
+.story[data-template='pop'] { --font-display: 'Bricolage Grotesque', var(--cjk-sans, system-ui), system-ui, sans-serif; --font-body: 'Be Vietnam Pro', var(--cjk-sans, system-ui), system-ui, sans-serif; }
 
 .deck { position: absolute; inset: 0; touch-action: none; }
 .slide { position: absolute; inset: 0; overflow: hidden; background: var(--bg); color: var(--ink); }
@@ -165,3 +165,9 @@
 .rsvp input, .rsvp textarea { padding: 11px 12px; }
   .rsvp-title { font-size: 19px; }
 }
+
+/* Korean and Chinese: use the Noto families for those letters and never slant them (slanted CJK looks broken). */
+.story[data-lang='ko'] { --cjk-serif: 'Noto Serif KR'; --cjk-sans: 'Noto Sans KR'; }
+.story[data-lang='zh'] { --cjk-serif: 'Noto Serif SC'; --cjk-sans: 'Noto Sans SC'; }
+.story[data-lang='ko'] *, .story[data-lang='zh'] * { font-style: normal !important; letter-spacing: normal; }
+.story[data-lang='ko'] .kicker, .story[data-lang='zh'] .kicker { letter-spacing: .12em; }

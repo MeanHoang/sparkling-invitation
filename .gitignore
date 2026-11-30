@@ -4,3 +4,9 @@ data/
 uploads/
 _old/
 .DS_Store
+
+# secrets: never commit
+serviceAccount*.json
+*-firebase-adminsdk-*.json
+.env
+.env.*

@@ -4,8 +4,9 @@ import { findTemplate, findPalette, buildThemeVariables, buildSlideIds } from '.
 import { useSlideDeck } from '../lib/useSlideDeck.js';
 import { createConfetti } from '../lib/confetti.js';
 import { createMusicPlayer } from '../lib/music.js';
-import { loadTemplateFonts } from '../lib/fonts.js';
+import { loadTemplateFonts, loadLanguageFonts } from '../lib/fonts.js';
 import { getSlideSeconds } from '../lib/autoplay.js';
+import { getTexts } from '../lib/i18n.js';
 import { countOncePerVisit } from '../lib/api.js';
 import { CoverSlide, GallerySlide, WhenSlide, WhereSlide, FinalSlide } from './Slides.jsx';
 import { Envelope } from './Envelope.jsx';
@@ -15,6 +16,7 @@ export function Story({ config, embed, initialSlide = 0, invitationId = '' }) {
   const template = findTemplate(config.template);
   const palette = findPalette(template, config.palette);
   const slideIds = buildSlideIds(config);
+  const texts = getTexts(config.language);
   const storyRef = useRef(null);
   const deckRef = useRef(null);
   const confettiCanvasRef = useRef(null);
@@ -26,6 +28,7 @@ export function Story({ config, embed, initialSlide = 0, invitationId = '' }) {
   const activeIndex = slideIds.indexOf(activeId);
 
   useEffect(() => { loadTemplateFonts(template.id); }, [template.id]);
+  useEffect(() => { loadLanguageFonts(config.language); }, [config.language]);
 
   // Auto mode: move to the next slide after a pause that depends on the speed; stops on the last slide.
   // A new timer starts after every slide change, so a guest who scrolls by hand also gets the full pause.
@@ -117,13 +120,13 @@ export function Story({ config, embed, initialSlide = 0, invitationId = '' }) {
   }, [isLastSlide, isOpened]);
   const counter = `${String(activeIndex + 1).padStart(2, '0')} / ${String(slideIds.length).padStart(2, '0')}`;
   return (
-    <div class="story" ref={storyRef} data-template={template.id} data-transition={template.transition} data-embed={embed ? 'yes' : 'no'} style={buildThemeVariables(config)}>
+    <div class="story" ref={storyRef} data-template={template.id} data-transition={template.transition} data-lang={config.language} data-embed={embed ? 'yes' : 'no'} style={buildThemeVariables(config)}>
       <div class="deck" ref={deckRef}>
         {slideIds.map((slideId) => renderSlide(slideId))}
       </div>
       <canvas class="confetti-canvas" ref={confettiCanvasRef} aria-hidden="true" />
 
-      <nav class="progress" aria-label="Các trang của thiệp">
+      <nav class="progress" aria-label={texts.progressLabel}>
         <span class="progress-counter">{counter}</span>
         <span class="progress-bars">
           {slideIds.map((slideId, index) => (
@@ -132,13 +135,13 @@ export function Story({ config, embed, initialSlide = 0, invitationId = '' }) {
         </span>
       </nav>
       {!isLastSlide && isOpened && (
-        <button type="button" class="next-button" onClick={() => goToRelativeSlide(1)} aria-label="Trang tiếp theo">
-          <span>{activeIndex === 0 ? 'Vuốt để xem tiếp' : ''}</span>
+        <button type="button" class="next-button" onClick={() => goToRelativeSlide(1)} aria-label={texts.nextPage}>
+          <span>{activeIndex === 0 ? texts.swipeHint : ''}</span>
           <Icon name="chevron" size={22} />
         </button>
       )}
       {!embed && musicRef.current && musicRef.current.isAvailable && isOpened && (
-        <button type="button" class="music-button" onClick={() => toggleMusic()} aria-label={isMusicPlaying ? 'Tắt nhạc' : 'Bật nhạc'}>
+        <button type="button" class="music-button" onClick={() => toggleMusic()} aria-label={isMusicPlaying ? texts.musicOff : texts.musicOn}>
           <Icon name={isMusicPlaying ? 'volume' : 'mute'} size={20} />
         </button>
       )}

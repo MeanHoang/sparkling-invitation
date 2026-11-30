@@ -1,4 +1,5 @@
 import { pickAutoplay } from './autoplay.js';
+import { getTexts, pickLanguage } from './i18n.js';
 // Template catalogue. Each template is a separate art direction (layout, type, ornament, motion), not a recolour.
 // Every palette has four colours: bg (background), ink (main text), accent (main highlight), accent2 (second highlight).
 
@@ -65,16 +66,9 @@ export const TEMPLATES = [
   },
 ];
 
-export const EVENT_TYPES = {
-  birthday: { name: 'Sinh nhật', kicker: 'Trân trọng mời dự sinh nhật', issueLabel: 'Số đặc biệt · Sinh nhật', titleTemplate: 'Sinh nhật {host}' },
-  party: { name: 'Tiệc / Gặp mặt', kicker: 'Trân trọng mời dự tiệc', issueLabel: 'Số đặc biệt · Tiệc', titleTemplate: 'Tiệc của {host}' },
-  announcement: { name: 'Thông báo', kicker: 'Thông báo', issueLabel: 'Thông báo', titleTemplate: 'Thông báo từ {host}' },
-  wedding: { name: 'Đám cưới', kicker: 'Trân trọng kính mời', issueLabel: 'Lễ cưới', titleTemplate: 'Lễ cưới {host}' },
-};
-
 export function buildDefaultConfig() {
   return {
-    type: 'birthday',
+    language: 'vi',
     template: 'luxe',
     palette: 'pearl',
     host: '',
@@ -105,6 +99,7 @@ export function normalizeConfig(rawConfig) {
     photos: { cover: config.photos?.cover || '', gallery: config.photos?.gallery || [] },
     music: normalizeMusic(config.music, defaults.music),
     autoplay: pickAutoplay(config.autoplay),
+    language: pickLanguage(config.language),
   };
 }
 
@@ -116,12 +111,13 @@ function normalizeMusic(rawMusic, defaultMusic) {
 
 // For the editor preview only: empty fields show friendly sample text so the card never looks broken while being filled in.
 export function buildDisplayConfig(config) {
+  const sample = getTexts(config.language).sample;
   return {
     ...config,
-    host: config.host || 'Tên bạn',
+    host: config.host || sample.host,
     date: config.date || formatDateInput(new Date(Date.now() + 14 * 86400000)),
-    place: config.place || 'Tên địa điểm',
-    address: config.address || 'Địa chỉ buổi tiệc',
+    place: config.place || sample.place,
+    address: config.address || sample.address,
     note: config.note,
   };
 }
@@ -152,8 +148,7 @@ export function buildThemeVariables(config) {
 
 export function buildInvitationTitle(config) {
   if (config.title) return config.title;
-  const eventType = EVENT_TYPES[config.type] || EVENT_TYPES.birthday;
-  return eventType.titleTemplate.replace('{host}', config.host || '...');
+  return getTexts(config.language).event.titleTemplate.replace('{host}', config.host || '...');
 }
 
 export function buildSlideIds(config) {
@@ -165,12 +160,14 @@ export function buildSlideIds(config) {
 
 // Facts shared by every cover layout.
 export function buildCoverFacts(config) {
-  const eventType = EVENT_TYPES[config.type] || EVENT_TYPES.birthday;
+  const texts = getTexts(config.language);
+  const eventText = texts.event;
   const eventDate = parseEventDate(config.date, config.time);
   const pad = (number) => String(number).padStart(2, '0');
   return {
-    kicker: eventType.kicker,
-    issueLabel: eventType.issueLabel,
+    kicker: eventText.kicker,
+    issueLabel: eventText.issueLabel,
+    ageLabel: texts.ageLabel,
     titleWords: buildInvitationTitle(config).split(/\s+/).filter(Boolean),
     monogram: Array.from(config.host || 'T')[0].toUpperCase(),
     highlight: config.highlight,

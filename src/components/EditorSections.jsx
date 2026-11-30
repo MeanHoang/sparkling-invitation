@@ -1,6 +1,7 @@
 // The editor's form sections: style, palette, content, photos, music. Written for non-technical people (plain Vietnamese, big targets).
 import { useRef, useState } from 'preact/hooks';
-import { TEMPLATES, EVENT_TYPES, findTemplate, findPalette } from '../lib/templates.js';
+import { TEMPLATES, findTemplate, findPalette } from '../lib/templates.js';
+import { LANGUAGES } from '../lib/i18n.js';
 import { uploadImage, uploadAudio } from '../lib/api.js';
 import { Icon } from './Icon.jsx';
 import { isGoogleMapsUrl } from '../lib/mapsLink.js';
@@ -9,11 +10,6 @@ import { AUTOPLAY_SPEEDS, getSlideSeconds } from '../lib/autoplay.js';
 export function TemplateSection({ config, onChange }) {
   return (
     <Section number="1" title="Chọn phong cách">
-      <label class="field">Loại thiệp
-        <select value={config.type} onChange={(event) => onChange({ type: event.target.value })}>
-          {Object.entries(EVENT_TYPES).map(([typeId, eventType]) => <option key={typeId} value={typeId}>{eventType.name}</option>)}
-        </select>
-      </label>
       <div class="template-grid" role="radiogroup" aria-label="Phong cách">
         {TEMPLATES.map((template) => {
           const palette = template.palettes[0];
@@ -29,6 +25,18 @@ export function TemplateSection({ config, onChange }) {
             </button>
           );
         })}
+      </div>
+    </Section>
+  );
+}
+
+export function LanguageSection({ config, onChange }) {
+  return (
+    <Section number="1" title="Ngôn ngữ thiệp">
+      <div class="choice-row" role="radiogroup" aria-label="Ngôn ngữ của thiệp">
+        {LANGUAGES.map((language) => (
+          <button type="button" key={language.id} role="radio" aria-checked={config.language === language.id} class={config.language === language.id ? 'choice is-selected' : 'choice'} onClick={() => onChange({ language: language.id })}>{language.name}</button>
+        ))}
       </div>
     </Section>
   );
@@ -65,7 +73,7 @@ export function PaletteSection({ config, onChange }) {
 export function ContentSection({ config, onChange }) {
   const mapsLinkProblem = Boolean(config.mapsUrl && !isGoogleMapsUrl(config.mapsUrl.trim()));
   return (
-    <Section number="3" title="Nội dung thiệp">
+    <Section number="2" title="Nội dung thiệp">
       <label class="field">Tên người mời *<input value={config.host} maxLength={60} onInput={(event) => onChange({ host: event.target.value })} placeholder="Ví dụ: Bé Bông" /></label>
       <label class="field">Tiêu đề (để trống sẽ tự tạo)<input value={config.title} maxLength={90} onInput={(event) => onChange({ title: event.target.value })} placeholder="Ví dụ: Sinh nhật 5 tuổi của Bông" /></label>
       <label class="field">Con số nổi bật, ví dụ tuổi (tuỳ chọn)<input value={config.highlight} maxLength={6} inputMode="numeric" onInput={(event) => onChange({ highlight: event.target.value })} placeholder="Ví dụ: 5" /></label>
@@ -121,7 +129,7 @@ export function PhotoSection({ config, onChange }) {
   }
 
   return (
-    <Section number="4" title="Ảnh của bạn">
+    <Section number="3" title="Ảnh của bạn">
       <div class="photo-row">
         <div class="photo-slot">
           {config.photos.cover ? <img src={config.photos.cover} alt="Ảnh bìa" /> : <span class="photo-empty">Ảnh bìa</span>}
@@ -168,7 +176,7 @@ export function MusicSection({ config, onChange }) {
 
   const isMusicOn = config.music.mode === 'custom';
   return (
-    <Section number="5" title="Nhạc nền">
+    <Section number="3" title="Nhạc nền">
       <label class="check-row">
         <input type="checkbox" checked={isMusicOn} onChange={(event) => toggleMusic(event.target.checked)} />
         <span>Bật nhạc nền <small>Nhạc tự chạy khi khách mở thiệp và tự lặp lại khi hết bài</small></span>
@@ -194,7 +202,7 @@ export function MusicSection({ config, onChange }) {
 export function AutoplaySection({ config, onChange }) {
   const { enabled, speed } = config.autoplay;
   return (
-    <Section number="6" title="Cách xem thiệp">
+    <Section number="4" title="Cách xem thiệp">
       <label class="check-row">
         <input type="checkbox" checked={enabled} onChange={(event) => onChange({ autoplay: { enabled: event.target.checked, speed } })} />
         <span>Tự chạy <small>Thiệp tự chuyển trang, khách không cần lăn chuột hay vuốt (bỏ chọn thì khách tự lăn / vuốt)</small></span>
