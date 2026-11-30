@@ -27,7 +27,7 @@
   .luxe-main { flex-direction: row; gap: 8vw; }
   .luxe-photo { width: min(24vw, 340px); max-height: 56vh; }
   .luxe-text { align-items: flex-start; text-align: left; max-width: 44vw; }
-  .cover-luxe .title { font-size: clamp(54px, 6vw, 108px); }
+  .cover-luxe .title { font-size: clamp(54px, 6vw, 108px); text-wrap: balance; }
 }
 
 .story[data-template='luxe'] .when-card { gap: 10px; }
