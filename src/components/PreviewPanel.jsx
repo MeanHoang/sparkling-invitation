@@ -7,6 +7,7 @@ const PHONE_SIZE = { width: 390, height: 780 };
 export function PreviewPanel({ config }) {
   const [deviceKind, setDeviceKind] = useState('desktop');
   const [isExpanded, setIsExpanded] = useState(false);
+  const smallFrameStopRef = useRef(null);
   const isDesktop = deviceKind === 'desktop';
   return (
     <section class="preview-panel" aria-label="Xem trước thiệp">
@@ -16,7 +17,7 @@ export function PreviewPanel({ config }) {
         ))}
       </div>
       <div class={`preview-stage mode-${deviceKind}`}>
-        <ScaledFrame key={deviceKind} title={isDesktop ? 'Xem trước trên máy tính' : 'Xem trước trên điện thoại'} size={isDesktop ? DESKTOP_SIZE : PHONE_SIZE} config={config} kind={deviceKind} onExpand={() => setIsExpanded(true)} />
+        <ScaledFrame stopRef={smallFrameStopRef} key={deviceKind} title={isDesktop ? 'Xem trước trên máy tính' : 'Xem trước trên điện thoại'} size={isDesktop ? DESKTOP_SIZE : PHONE_SIZE} config={config} kind={deviceKind} onExpand={() => { if (smallFrameStopRef.current) smallFrameStopRef.current(); setIsExpanded(true); }} />
       </div>
       {isExpanded && <ExpandedPreview kind={deviceKind} config={config} onClose={() => setIsExpanded(false)} />}
     </section>
@@ -25,7 +26,7 @@ export function PreviewPanel({ config }) {
 
 // Full-screen preview at the device's real size, so the person can scroll through the invitation like a guest would.
 function ExpandedPreview({ kind, config, onClose }) {
-  const frameRef = usePreviewFrame(config);
+  const { frameRef, music, toggleMusic } = usePreviewFrame(config);
   useEffect(() => {
     const onKey = (event) => { if (event.key === 'Escape') onClose(); };
     const onFrameMessage = (event) => { if (event.data && event.data.type === 'preview-escape') onClose(); };
@@ -41,8 +42,9 @@ function ExpandedPreview({ kind, config, onClose }) {
   return (
     <div class={`preview-overlay overlay-${kind}`} role="dialog" aria-modal="true" aria-label="Xem trước toàn màn hình">
       <button type="button" class="overlay-close" onClick={onClose}>Đóng (Esc)</button>
+      <MusicToggle music={music} onToggle={toggleMusic} className="overlay-music" />
       <div class={`overlay-device device-${kind}`}>
-        <iframe ref={frameRef} src="/preview" title={kind === 'desktop' ? 'Máy tính toàn màn hình' : 'Điện thoại toàn màn hình'} />
+        <iframe ref={frameRef} src="/preview" allow="autoplay" title={kind === 'desktop' ? 'Máy tính toàn màn hình' : 'Điện thoại toàn màn hình'} />
       </div>
     </div>
   );
@@ -52,10 +54,13 @@ function ExpandedPreview({ kind, config, onClose }) {
 function usePreviewFrame(config) {
   const frameRef = useRef(null);
   const isReadyRef = useRef(false);
+  const [music, setMusic] = useState({ isPlaying: false, isAvailable: true });
 
   useEffect(() => {
     const onMessage = (event) => {
-      if (event.source !== frameRef.current?.contentWindow || event.data?.type !== 'preview-ready') return;
+      if (event.source !== frameRef.current?.contentWindow || !event.data) return;
+      if (event.data.type === 'preview-music-state') setMusic({ isPlaying: event.data.isPlaying, isAvailable: event.data.isAvailable });
+      if (event.data.type !== 'preview-ready') return;
       isReadyRef.current = true;
       sendConfig();
     };
@@ -71,13 +76,23 @@ function usePreviewFrame(config) {
     frameRef.current?.contentWindow?.postMessage({ type: 'preview-config', config }, '*');
   }
 
-  return frameRef;
+  function sendToFrame(type) {
+    frameRef.current?.contentWindow?.postMessage({ type }, '*');
+  }
+
+  return {
+    frameRef,
+    music,
+    toggleMusic: () => sendToFrame(music.isPlaying ? 'preview-music-off' : 'preview-music-on'),
+    stopMusic: () => sendToFrame('preview-music-off'),
+  };
 }
 
 // An iframe rendered at its real size (so the invitation lays out like on that device), then scaled down to fit.
-function ScaledFrame({ title, size, config, kind, onExpand }) {
+function ScaledFrame({ title, size, config, kind, onExpand, stopRef }) {
   const holderRef = useRef(null);
-  const frameRef = usePreviewFrame(config);
+  const { frameRef, music, toggleMusic, stopMusic } = usePreviewFrame(config);
+  if (stopRef) stopRef.current = stopMusic; // lets the panel silence this small frame when the full-screen one opens
   const [scale, setScale] = useState(0.4);
 
   useEffect(() => {
@@ -101,12 +116,23 @@ function ScaledFrame({ title, size, config, kind, onExpand }) {
     <div class={`frame-holder frame-${kind}`} ref={holderRef}>
       <div class="frame-box" style={{ width: `${size.width * scale}px`, height: `${size.height * scale}px` }}>
         <div class={`device device-${kind}`} style={{ width: `${size.width}px`, height: `${size.height}px`, transform: `scale(${scale})` }}>
-          <iframe ref={frameRef} src="/preview" title={title} loading="eager" />
+          <iframe ref={frameRef} src="/preview" allow="autoplay" title={title} loading="eager" />
         </div>
       </div>
       <div class="frame-footer">
+        <MusicToggle music={music} onToggle={toggleMusic} />
         <button type="button" class="expand-button" onClick={onExpand} aria-label={`Phóng to xem trước trên ${kind === 'desktop' ? 'máy tính' : 'điện thoại'}`}>⤢ Phóng to</button>
       </div>
     </div>
+  );
+}
+
+// "Listen to the music" button: shown only when the invitation has music; shows whether sound is really on.
+function MusicToggle({ music, onToggle, className = '' }) {
+  if (!music.isAvailable) return null;
+  return (
+    <button type="button" class={`expand-button music-toggle ${className}`} onClick={onToggle} aria-pressed={music.isPlaying}>
+      {music.isPlaying ? '🔊 Tắt nhạc' : '🔈 Nghe thử nhạc'}
+    </button>
   );
 }

@@ -93,6 +93,22 @@ export function Story({ config, embed, initialSlide = 0, invitationId = '' }) {
     }
   }
 
+  // Editor preview: the editor's own button controls the music of the frame, and the frame reports whether sound is really on.
+  useEffect(() => {
+    if (!embed) return undefined;
+    const onEditorMessage = (event) => {
+      if (event.source !== window.parent || !event.data) return;
+      // Explicit "on" / "off" (never "flip"), so a repeated message cannot undo itself.
+      if (event.data.type === 'preview-music-on' && !musicRef.current.isPlaying()) toggleMusic(true);
+      if (event.data.type === 'preview-music-off' && musicRef.current.isPlaying()) toggleMusic(false);
+    };
+    window.addEventListener('message', onEditorMessage);
+    return () => window.removeEventListener('message', onEditorMessage);
+  }, [embed]);
+  useEffect(() => {
+    if (embed) window.parent.postMessage({ type: 'preview-music-state', isPlaying: isMusicPlaying, isAvailable: config.music.mode !== 'off' }, '*');
+  }, [embed, isMusicPlaying, config.music.mode]);
+
   const isLastSlide = activeIndex === slideIds.length - 1;
   const counter = `${String(activeIndex + 1).padStart(2, '0')} / ${String(slideIds.length).padStart(2, '0')}`;
   return (

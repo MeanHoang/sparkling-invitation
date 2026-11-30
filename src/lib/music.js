@@ -47,10 +47,15 @@ function createMelodyPlayer() {
   let noteIndex = 0;
   let playing = false;
 
-  function start() {
+  async function start() {
     if (playing) return;
     audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
-    audioContext.resume();
+    try {
+      await audioContext.resume();
+    } catch (error) {
+      return;
+    }
+    if (audioContext.state !== 'running') return; // the browser blocked sound: report "not playing" instead of pretending
     playing = true;
     playNextNote();
   }
