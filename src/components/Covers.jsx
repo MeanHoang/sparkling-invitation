@@ -58,7 +58,7 @@ function EditorialCover({ facts }) {
 function GoldCover({ facts }) {
   return (
     <div class="cover cover-gold">
-      <div class="crest" data-in><span>{facts.monogram}</span></div>
+      <div class="crest" data-in><span>{facts.sealMark}</span></div>
       <p class="kicker" data-in><i />{facts.kicker}<i /></p>
       {facts.photo && <figure class="arch" data-in><img src={facts.photo} alt={facts.coverPhotoAlt} decoding="async" /></figure>}
       <TitleWords words={facts.titleWords} />
@@ -134,7 +134,7 @@ function LuxeCover({ facts }) {
           <svg class="luxe-seal" viewBox="0 0 120 120" aria-hidden="true">
             <defs><path id="luxe-seal-path" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0" /></defs>
             <text><textPath href="#luxe-seal-path" textLength="270" lengthAdjust="spacing">{sealText.toUpperCase()}</textPath></text>
-            <text class="seal-mark" x="60" y="68" text-anchor="middle">{facts.monogram}</text>
+            <text class="seal-mark" x="60" y="69" text-anchor="middle">{facts.sealMark}</text>
           </svg>
         </figure>
         <div class="luxe-text">

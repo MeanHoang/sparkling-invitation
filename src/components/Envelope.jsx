@@ -8,7 +8,7 @@ const LEAVE_ANIMATION_MS = 1100;
 
 export function Envelope({ config, onOpen }) {
   const [stage, setStage] = useState('closed'); // closed -> opening -> leaving -> gone
-  const { monogram } = buildCoverFacts(config);
+  const { sealMark } = buildCoverFacts(config);
   const texts = getTexts(config.language);
 
   function startOpening() {
@@ -25,11 +25,11 @@ export function Envelope({ config, onOpen }) {
   return (
     <div class={`envelope-screen stage-${stage}`} role="button" tabIndex={0} aria-label={texts.openInvitation} onClick={startOpening} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') startOpening(); }}>
       <div class="envelope">
-        <div class="letter"><span>{monogram}</span></div>
+        <div class="letter"><span>{sealMark}</span></div>
         <div class="env-back" />
         <div class="env-front" />
         <div class="env-flap" />
-        <div class="seal"><span>{monogram}</span></div>
+        <div class="seal"><span>{sealMark}</span></div>
       </div>
       <p class="env-title">{texts.envelopeTitle}</p>
       <p class="env-sub">{texts.envelopeSub}</p>
