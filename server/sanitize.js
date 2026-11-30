@@ -5,7 +5,8 @@ import { pickLanguage } from '../src/lib/i18n.js';
 
 const TEMPLATE_ID_PATTERN = /^[a-z0-9-]{2,30}$/;
 const COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
-const UPLOAD_URL_PATTERN = /^\/uploads\/[A-Za-z0-9_-]+\.[a-z0-9]{2,5}$/;
+// Local uploads, or files in this project's Vercel Blob store (https://<store>.public.blob.vercel-storage.com/...).
+const UPLOAD_URL_PATTERN = /^(\/uploads\/[A-Za-z0-9_-]+\.[a-z0-9]{2,5}|https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\/[A-Za-z0-9_\-./%]{1,200})$/;
 
 export function sanitizeInvitationConfig(rawConfig) {
   const config = rawConfig && typeof rawConfig === 'object' ? rawConfig : {};

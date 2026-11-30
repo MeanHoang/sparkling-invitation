@@ -9,6 +9,7 @@
     "start": "node server/index.js"
   },
   "dependencies": {
+    "@vercel/blob": "^2.9.0",
     "gsap": "3.15.1",
     "preact": "11.2.0"
   },

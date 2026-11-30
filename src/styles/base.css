@@ -250,3 +250,10 @@ button { font: inherit; color: inherit; }
 .editor-header.is-pinned { position: sticky; top: 0; z-index: 30; background: #f3f2ee; margin: 0 -20px 16px; padding: 14px 20px 10px; box-shadow: 0 1px 0 #e3e0d9; }
 .editor-header.is-pinned h1 { margin-bottom: 0; }
 @media (max-width: 640px) { .editor-header.is-pinned { margin-left: -14px; margin-right: -14px; padding-left: 14px; padding-right: 14px; } .preview-column { top: auto; } }
+
+.admin-gate { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.admin-gate form { width: min(380px, 100%); display: flex; flex-direction: column; gap: 12px; padding: 28px; background: #fff; border: 1px solid #e7e4de; border-radius: 20px; }
+.admin-gate h1 { margin: 0; font-size: 22px; }
+.admin-gate p { margin: 0; color: #6b6963; font-size: 14px; }
+.admin-gate input { padding: 12px 14px; border: 1px solid #dcd9d2; border-radius: 12px; font: inherit; font-size: 16px; }
+.admin-gate .btn.primary { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }

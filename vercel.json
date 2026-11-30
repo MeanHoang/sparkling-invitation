@@ -1,0 +1,9 @@
+{
+  "regions": ["iad1"],
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/handler" },
+    { "source": "/i/:id", "destination": "/index.html" },
+    { "source": "/preview", "destination": "/index.html" },
+    { "source": "/lab", "destination": "/index.html" }
+  ]
+}

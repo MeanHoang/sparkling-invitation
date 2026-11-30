@@ -1,0 +1,7 @@
+serviceAccount*.json
+*-firebase-adminsdk-*.json
+.env
+.env.*
+data
+uploads
+_old

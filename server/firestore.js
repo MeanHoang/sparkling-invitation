@@ -9,7 +9,9 @@ const SCOPE = 'https://www.googleapis.com/auth/datastore';
 let credentials = null;
 let cachedToken = { value: '', expiresAt: 0 };
 
+// On Vercel the key comes from the FIREBASE_SERVICE_ACCOUNT_JSON environment variable; locally from serviceAccount.json.
 export async function isFirestoreConfigured() {
+  if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) return true;
   try {
     await fs.access(KEY_FILE);
     return true;
@@ -115,7 +117,7 @@ async function getAccessToken() {
 
 async function loadCredentials() {
   if (!credentials) {
-    const file = JSON.parse(await fs.readFile(KEY_FILE, 'utf8'));
+    const file = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON || (await fs.readFile(KEY_FILE, 'utf8')));
     credentials = { projectId: file.project_id, clientEmail: file.client_email, privateKey: file.private_key, tokenUri: file.token_uri };
   }
   return credentials;

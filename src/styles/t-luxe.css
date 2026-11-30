@@ -58,3 +58,11 @@
 .story[data-template='luxe'] .summary-list { border-color: var(--line); }
 .story[data-template='luxe'] .summary-list .icon { color: var(--accent); }
 .story[data-template='luxe'] .rsvp-done { border: 1px solid var(--accent); border-radius: 0; background: color-mix(in srgb, var(--accent2) 30%, transparent); }
+
+/* countdown numbers use the same light serif as the big date, so the page reads as one typeface family */
+.story[data-template='luxe'] .countdown { font-size: 14px; letter-spacing: .06em; }
+.story[data-template='luxe'] .countdown b { font-family: var(--font-display); font-weight: 400; font-size: 24px; letter-spacing: 0; vertical-align: -1px; }
+@media (min-width: 1000px) and (min-aspect-ratio: 4 / 3) { .story[data-template='luxe'] .countdown b { font-size: 30px; } }
+
+/* Cormorant's default digits are old-style (3, 4, 7 sink below the line); lining digits all stand on the baseline. */
+.story[data-template='luxe'] { font-variant-numeric: lining-nums; font-feature-settings: 'lnum' 1; }

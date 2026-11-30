@@ -4,11 +4,10 @@ export async function saveInvitation(config, existingSave) {
   const isUpdate = Boolean(existingSave && existingSave.id);
   const response = await fetch(isUpdate ? `/api/invitations/${existingSave.id}` : '/api/invitations', {
     method: isUpdate ? 'PUT' : 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...adminHeaders() },
     body: JSON.stringify({ config, editKey: isUpdate ? existingSave.editKey : undefined }),
   });
-  const payload = await response.json();
-  if (!response.ok) throw new Error(payload.error || 'Không lưu được thiệp');
+  const payload = await readJsonOrFail(response, 'Không lưu được thiệp');
   return { id: payload.id, editKey: isUpdate ? existingSave.editKey : payload.editKey };
 }
 
@@ -60,7 +59,56 @@ export async function uploadImage(file) {
 }
 
 export async function uploadAudio(file) {
+  const config = await getAppConfig();
+  if (config.uploads === 'blob') return uploadAudioToBlob(file);
   return uploadFile(file, file.name, 'audio');
+}
+
+// ---------- shared management code ----------
+
+const ADMIN_CODE_KEY = 'sparkling:adminCode';
+
+export function adminHeaders() {
+  const code = localStorage.getItem(ADMIN_CODE_KEY);
+  return code ? { 'x-admin-code': code } : {};
+}
+
+export function saveAdminCode(code) {
+  localStorage.setItem(ADMIN_CODE_KEY, code);
+}
+
+export function forgetAdminCode() {
+  localStorage.removeItem(ADMIN_CODE_KEY);
+}
+
+let appConfigPromise = null;
+
+// { adminCodeRequired, uploads: 'blob' | 'disk' }
+export function getAppConfig() {
+  if (!appConfigPromise) {
+    appConfigPromise = fetch('/api/config').then((response) => response.json()).catch(() => {
+      appConfigPromise = null;
+      return { adminCodeRequired: false, uploads: 'disk' };
+    });
+  }
+  return appConfigPromise;
+}
+
+// true when the stored code is accepted (or no code is needed).
+export async function checkAdminCode() {
+  const response = await fetch('/api/admin/check', { headers: adminHeaders() });
+  return response.ok;
+}
+
+// A wrong or missing code asks the person to type it again instead of showing a raw error.
+async function readJsonOrFail(response, fallbackMessage) {
+  const payload = await response.json();
+  if (response.ok) return payload;
+  if (payload.needAdminCode) {
+    forgetAdminCode();
+    window.dispatchEvent(new Event('sparkling:admin-code-needed'));
+  }
+  throw new Error(payload.error || fallbackMessage);
 }
 
 // ---------- helpers ----------
@@ -74,13 +122,11 @@ async function uploadFile(body, fileName, kind) {
   try {
     const response = await fetch(`/api/uploads?kind=${kind}`, {
       method: 'POST',
-      headers: { 'x-file-name': encodeURIComponent(fileName), 'Content-Type': 'application/octet-stream' },
+      headers: { 'x-file-name': encodeURIComponent(fileName), 'Content-Type': 'application/octet-stream', ...adminHeaders() },
       body,
       signal: controller.signal,
     });
-    const payload = await response.json();
-    if (!response.ok) throw new Error(payload.error || 'Không tải lên được');
-    return payload;
+    return await readJsonOrFail(response, 'Không tải lên được');
   } catch (error) {
     if (error.name === 'AbortError') throw new Error('Tải lên quá lâu. Hãy kiểm tra mạng rồi thử lại.');
     if (error instanceof TypeError) throw new Error('Mất kết nối khi tải lên. Hãy thử lại.');
@@ -147,9 +193,8 @@ export function countOncePerVisit(invitationId, eventType) {
 }
 
 export async function loadInvitationList() {
-  const response = await fetch('/api/invitations');
-  const payload = await response.json();
-  if (!response.ok) throw new Error(payload.error || 'Không tải được danh sách thiệp.');
+  const response = await fetch('/api/invitations', { headers: adminHeaders() });
+  const payload = await readJsonOrFail(response, 'Không tải được danh sách thiệp.');
   return payload.invitations;
 }
 
@@ -157,4 +202,25 @@ export async function deleteInvitation(invitationId, editKey) {
   const response = await fetch(`/api/invitations/${invitationId}?editKey=${encodeURIComponent(editKey)}`, { method: 'DELETE' });
   const payload = await response.json();
   if (!response.ok) throw new Error(payload.error || 'Không xoá được thiệp.');
+}
+
+// Music can be up to 12MB, more than a Vercel function accepts, so the browser sends it straight to Blob.
+async function uploadAudioToBlob(file) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3 * UPLOAD_TIMEOUT_MS);
+  try {
+    const { upload } = await import('@vercel/blob/client');
+    const blob = await upload(`audios/${file.name.replace(/[^A-Za-z0-9._-]/g, '_')}`, file, {
+      access: 'public',
+      handleUploadUrl: '/api/blob-token',
+      headers: adminHeaders(),
+      abortSignal: controller.signal,
+    });
+    return { url: blob.url, name: file.name.slice(0, 80) };
+  } catch (error) {
+    if (error.name === 'AbortError') throw new Error('Tải nhạc quá lâu, hãy kiểm tra mạng rồi thử lại.');
+    throw new Error(/Cần mã quản lý|401/.test(String(error.message)) ? 'Cần nhập lại mã quản lý.' : 'Không tải nhạc lên được, hãy thử lại.');
+  } finally {
+    clearTimeout(timer);
+  }
 }

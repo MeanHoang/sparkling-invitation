@@ -1,10 +1,12 @@
 // HTTP handler shared by the Vite dev server and the production server.
-// Routes: POST/PUT/GET /api/invitations, POST /api/uploads, GET /uploads/<file>.
+// Routes: /api/config, /api/admin/check, /api/invitations (+ rsvp, events, stats), POST /api/uploads, POST /api/blob-token, GET /uploads/<file> (local only).
+// Management routes (create, list, upload) need the shared ADMIN_CODE when it is set; guest routes never do.
 import { promises as fs, createReadStream } from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { createInvitationRecord, updateInvitationRecord, findInvitationRecordById, addRsvpRecord, listRsvpRecords, recordEventRecord, getStatsRecord, listInvitationRecords, deleteInvitationRecord, EVENT_TYPES } from './storage.js';
 import { sanitizeInvitationConfig, sanitizeRsvp } from './sanitize.js';
+import { isAdminAllowed, isAdminCodeRequired, getClientAddress } from './auth.js';
 
 const UPLOAD_DIR = path.resolve('uploads');
 const JSON_LIMIT_BYTES = 64 * 1024;
@@ -21,8 +23,10 @@ const CONTENT_TYPES = {
 export async function handleApiRequest(request, response) {
   const url = new URL(request.url, 'http://localhost');
   try {
+    if (url.pathname === '/api/config' && request.method === 'GET') return sendConfig(response);
+    if (url.pathname === '/api/admin/check' && request.method === 'GET') return checkAdmin(request, response);
     if (url.pathname === '/api/invitations' && request.method === 'POST') return await createInvitation(request, response);
-    if (url.pathname === '/api/invitations' && request.method === 'GET') return await listInvitations(response);
+    if (url.pathname === '/api/invitations' && request.method === 'GET') return await listInvitations(request, response);
     const invitationMatch = url.pathname.match(/^\/api\/invitations\/([A-Za-z0-9_-]{4,20})$/);
     if (invitationMatch && request.method === 'GET') return await getInvitation(invitationMatch[1], response);
     if (invitationMatch && request.method === 'PUT') return await updateInvitation(invitationMatch[1], request, response);
@@ -35,18 +39,31 @@ export async function handleApiRequest(request, response) {
     const statsMatch = url.pathname.match(/^\/api\/invitations\/([A-Za-z0-9_-]{4,20})\/stats$/);
     if (statsMatch && request.method === 'GET') return await getStats(statsMatch[1], url, response);
     if (url.pathname === '/api/uploads' && request.method === 'POST') return await saveUpload(url, request, response);
+    if (url.pathname === '/api/blob-token' && request.method === 'POST') return await createBlobToken(request, response);
     if (url.pathname.startsWith('/uploads/') && request.method === 'GET') return await serveUpload(url.pathname, request, response);
     return false;
   } catch (error) {
     console.error('[api] failed', request.method, url.pathname, error.message);
-    sendJson(response, error.statusCode || 500, { error: error.statusCode ? error.message : 'Server error' });
+    sendJson(response, error.statusCode || 500, { error: error.statusCode ? error.message : 'Server error', needAdminCode: Boolean(error.needAdminCode) });
     return true;
   }
 }
 
 // ---------- routes ----------
 
+function sendConfig(response) {
+  sendJson(response, 200, { adminCodeRequired: isAdminCodeRequired(), uploads: isBlobMode() ? 'blob' : 'disk' });
+  return true;
+}
+
+function checkAdmin(request, response) {
+  requireAdmin(request);
+  sendJson(response, 200, { ok: true });
+  return true;
+}
+
 async function createInvitation(request, response) {
+  requireAdmin(request);
   const body = await readJsonBody(request);
   const record = await createInvitationRecord(sanitizeInvitationConfig(body.config));
   sendJson(response, 201, { id: record.id, editKey: record.editKey });
@@ -82,7 +99,8 @@ async function createRsvp(id, request, response) {
 
 // The shared management list (no login for now): every invitation with the key needed to edit it.
 // This is the one open door to lock behind a login later.
-async function listInvitations(response) {
+async function listInvitations(request, response) {
+  requireAdmin(request);
   const records = await listInvitationRecords();
   records.sort((first, second) => String(second.updatedAt).localeCompare(String(first.updatedAt)));
   sendJson(response, 200, {
@@ -135,6 +153,7 @@ async function getRsvps(id, url, response) {
 }
 
 async function saveUpload(url, request, response) {
+  requireAdmin(request);
   const kind = url.searchParams.get('kind');
   const rule = UPLOAD_RULES[kind];
   if (!rule) throw httpError(400, 'Loại file không hợp lệ');
@@ -142,12 +161,39 @@ async function saveUpload(url, request, response) {
   const extension = originalName.split('.').pop().toLowerCase();
   if (!rule.extensions.includes(extension)) throw httpError(400, `Chỉ nhận: ${rule.extensions.join(', ')}`);
 
-  const fileBuffer = await readRawBody(request, rule.maxBytes);
+  // On Vercel a request body is limited to 4.5MB, so stay under it (compressed photos are far smaller).
+  const maxBytes = isBlobMode() ? Math.min(rule.maxBytes, 4 * 1024 * 1024) : rule.maxBytes;
+  const fileBuffer = await readRawBody(request, maxBytes);
   if (!fileBuffer.length) throw httpError(400, 'File rỗng');
   const storedName = crypto.randomBytes(9).toString('base64url') + '.' + extension;
+  if (isBlobMode()) {
+    const { put } = await import('@vercel/blob');
+    const blob = await put(`${kind}s/${storedName}`, fileBuffer, { access: 'public', contentType: CONTENT_TYPES[extension], addRandomSuffix: false });
+    sendJson(response, 201, { url: blob.url, name: originalName.slice(0, 80) });
+    return true;
+  }
   await fs.mkdir(UPLOAD_DIR, { recursive: true });
   await fs.writeFile(path.join(UPLOAD_DIR, storedName), fileBuffer);
   sendJson(response, 201, { url: '/uploads/' + storedName, name: originalName.slice(0, 80) });
+  return true;
+}
+
+// Large files (music) go straight from the browser to Blob; this route only hands out the short-lived permission to do that.
+async function createBlobToken(request, response) {
+  requireAdmin(request);
+  if (!isBlobMode()) throw httpError(400, 'Blob chưa được bật');
+  const { handleUpload } = await import('@vercel/blob/client');
+  const body = await readJsonBody(request);
+  const result = await handleUpload({
+    body,
+    request,
+    onBeforeGenerateToken: async () => ({
+      allowedContentTypes: ['audio/mpeg', 'audio/mp4', 'audio/x-m4a', 'audio/wav', 'audio/x-wav', 'audio/ogg', 'audio/aac'],
+      maximumSizeInBytes: UPLOAD_RULES.audio.maxBytes,
+      addRandomSuffix: true,
+    }),
+  });
+  sendJson(response, 200, result);
   return true;
 }
 
@@ -182,10 +228,23 @@ async function serveUpload(pathname, request, response) {
 
 // ---------- helpers ----------
 
+function isBlobMode() {
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+}
+
+function requireAdmin(request) {
+  const clientAddress = getClientAddress(request);
+  if (isAdminAllowed(request)) return;
+  if (isRateLimited(request, clientAddress, 'admin-code', 30)) throw httpError(429, 'Nhập sai quá nhiều lần, hãy thử lại sau ít phút.');
+  const error = httpError(401, 'Cần mã quản lý');
+  error.needAdminCode = true;
+  throw error;
+}
+
 // At most `limit` calls per person per invitation per kind in 10 minutes (in memory; enough to stop a script flooding one invitation).
 const attemptsByKey = new Map();
 function isRateLimited(request, invitationId, kind, limit) {
-  const key = `${request.socket.remoteAddress}|${invitationId}|${kind}`;
+  const key = `${getClientAddress(request)}|${invitationId}|${kind}`;
   const now = Date.now();
   const recent = (attemptsByKey.get(key) || []).filter((time) => now - time < 10 * 60 * 1000);
   recent.push(now);
@@ -203,6 +262,12 @@ async function readJsonBody(request) {
 }
 
 function readRawBody(request, maxBytes) {
+  // Vercel may have read the body already and exposes it as request.body.
+  if (request.body !== undefined && request.body !== null) {
+    const alreadyRead = typeof request.body === 'string' || Buffer.isBuffer(request.body) ? Buffer.from(request.body) : Buffer.from(JSON.stringify(request.body));
+    if (alreadyRead.length > maxBytes) return Promise.reject(httpError(413, `File quá lớn (tối đa ${Math.round(maxBytes / 1024 / 1024)}MB)`));
+    return Promise.resolve(alreadyRead);
+  }
   return new Promise((resolve, reject) => {
     const chunks = [];
     let totalBytes = 0;

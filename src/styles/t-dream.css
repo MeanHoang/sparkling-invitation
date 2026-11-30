@@ -44,6 +44,7 @@
 .story[data-template='dream'] .slide[data-slide-id='gallery'] .slide-inner { border-radius: 38px; }
 @media (min-width: 1000px) and (min-aspect-ratio: 4 / 3) {
   .story[data-template='dream'] .slide-inner { width: min(660px, 46vw); }
+  .story[data-template='dream'] .slide[data-slide-id='gallery'] .slide-inner { width: min(940px, 78vw); }
   .story[data-template='dream'] .slide[data-slide-id='when'] .slide-inner { transform: translateX(-18vw); }
   .story[data-template='dream'] .slide[data-slide-id='where'] .slide-inner { transform: translateX(18vw); }
   .glass-card { width: min(640px, 48vw); }
