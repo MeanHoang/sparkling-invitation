@@ -54,7 +54,7 @@ export function WhenSlide({ config, active }) {
     if (!eventDate || !countdownRef.current) return undefined;
     const render = () => { countdownRef.current.innerHTML = buildCountdownHtml(eventDate); };
     render();
-    const timer = setInterval(render, 30000);
+    const timer = setInterval(render, 1000);
     return () => clearInterval(timer);
   }, [config.date, config.time]);
 
@@ -158,5 +158,6 @@ function buildCountdownHtml(eventDate) {
   const days = Math.floor(difference / 86400000);
   const hours = Math.floor((difference % 86400000) / 3600000);
   const minutes = Math.floor((difference % 3600000) / 60000);
-  return `Còn <b>${days}</b> ngày <b>${hours}</b> giờ <b>${minutes}</b> phút`;
+  const seconds = Math.floor((difference % 60000) / 1000);
+  return `Còn <b>${days}</b> ngày <b>${hours}</b> giờ <b>${minutes}</b> phút <b>${seconds}</b> giây`;
 }

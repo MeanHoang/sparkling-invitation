@@ -33,9 +33,17 @@ function listenForEditorConfig(setConfig) {
     if (event.source !== window.parent || !event.data || event.data.type !== 'preview-config') return;
     setConfig(normalizeConfig(event.data.config));
   };
+  // Keys pressed inside this frame never reach the editor, so pass Esc up (it closes the full-screen preview).
+  const onKeyDown = (event) => {
+    if (event.key === 'Escape') window.parent.postMessage({ type: 'preview-escape' }, '*');
+  };
   window.addEventListener('message', onMessage);
+  window.addEventListener('keydown', onKeyDown);
   window.parent.postMessage({ type: 'preview-ready' }, '*');
-  return () => window.removeEventListener('message', onMessage);
+  return () => {
+    window.removeEventListener('message', onMessage);
+    window.removeEventListener('keydown', onKeyDown);
+  };
 }
 
 // ---------- design lab (/lab) support ----------

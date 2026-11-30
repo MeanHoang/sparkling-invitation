@@ -138,3 +138,14 @@ button { font: inherit; color: inherit; }
 .rsvp-list b { font-weight: 600; font-size: 12px; }
 .rsvp-list b.yes { color: #1f7a3d; }
 .rsvp-list b.no { color: #8a877f; }
+
+.frame-footer { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 14px; }
+.frame-footer .frame-caption { margin: 0; }
+.expand-button { padding: 6px 14px; border: 1px solid #cfccc4; border-radius: 999px; background: #fff; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.expand-button:hover { background: #26262a; color: #fff; border-color: #26262a; }
+.preview-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(20, 20, 22, .92); display: grid; place-items: center; }
+.overlay-close { position: absolute; top: 14px; right: 16px; z-index: 2; padding: 9px 16px; border: 0; border-radius: 999px; background: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.overlay-device { position: relative; overflow: hidden; background: #000; }
+.overlay-device iframe { width: 100%; height: 100%; border: 0; display: block; }
+.overlay-desktop .overlay-device { width: min(100vw - 48px, (100vh - 90px) * 16 / 9); aspect-ratio: 16 / 9; border-radius: 12px; box-shadow: none; }
+.overlay-phone .overlay-device { height: calc(100vh - 80px); aspect-ratio: 390 / 780; max-width: calc(100vw - 32px); border-radius: 40px; box-shadow: 0 0 0 10px #1b1b1d; }
