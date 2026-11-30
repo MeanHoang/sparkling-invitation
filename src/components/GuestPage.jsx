@@ -8,6 +8,16 @@ export function GuestPage({ invitationId, isPreview }) {
   const sampleOptions = isPreview ? readSampleOptionsFromUrl() : null;
   const [config, setConfig] = useState(isPreview ? buildInitialPreviewConfig(sampleOptions) : null);
   const [errorMessage, setErrorMessage] = useState('');
+  const [replayCount, setReplayCount] = useState(0); // editor preview: a new count restarts the invitation at the sealed envelope
+
+  useEffect(() => {
+    if (!isPreview) return undefined;
+    const onReplayMessage = (event) => {
+      if (event.source === window.parent && event.data && event.data.type === 'preview-replay-envelope') setReplayCount((count) => count + 1);
+    };
+    window.addEventListener('message', onReplayMessage);
+    return () => window.removeEventListener('message', onReplayMessage);
+  }, [isPreview]);
 
   useEffect(() => {
     if (sampleOptions) return undefined; // design lab: the URL decides the content, no editor involved
@@ -26,7 +36,7 @@ export function GuestPage({ invitationId, isPreview }) {
 
   if (errorMessage) return <div class="guest-message"><h1>Rất tiếc 😢</h1><p>{errorMessage}</p><a href="/">Tạo thiệp mới</a></div>;
   if (!config) return <div class="guest-message"><p>Đang mở thiệp…</p></div>;
-  return <Story config={config} embed={Boolean(isPreview)} initialSlide={sampleOptions ? sampleOptions.slide : 0} invitationId={invitationId || ''} />;
+  return <Story key={replayCount} config={config} embed={Boolean(isPreview)} showEnvelope={!sampleOptions} initialSlide={sampleOptions ? sampleOptions.slide : 0} invitationId={invitationId || ''} />;
 }
 
 // The editor posts its current config into the preview frame; tell it we are ready first.
@@ -50,7 +60,7 @@ function listenForEditorConfig(setConfig) {
 
 // ---------- design lab (/lab) support ----------
 
-// /preview?template=gold&palette=wine&slide=2&photo=/uploads/a.jpg&gallery=/uploads/b.jpg,/uploads/c.jpg renders a full sample.
+// /preview?template=letter&palette=rose&slide=2&photo=/uploads/a.jpg&gallery=/uploads/b.jpg,/uploads/c.jpg renders a full sample.
 function readSampleOptionsFromUrl() {
   const params = new URLSearchParams(location.search);
   if (!params.get('template')) return null;

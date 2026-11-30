@@ -4,7 +4,7 @@ import { getTexts } from '../lib/i18n.js';
 
 export function renderCover(config) {
   const facts = { ...buildCoverFacts(config), coverPhotoAlt: getTexts(config.language).coverPhotoAlt };
-  if (config.template === 'gold') return <GoldCover facts={facts} />;
+  if (config.template === 'letter') return <LetterCover facts={facts} />;
   if (config.template === 'luxe') return <LuxeCover facts={facts} />;
   if (config.template === 'dream') return <DreamCover facts={facts} />;
   if (config.template === 'retro') return <RetroCover facts={facts} config={config} />;
@@ -55,16 +55,16 @@ function EditorialCover({ facts }) {
   );
 }
 
-// Formal invitation: centred, a monogram crest, a framed arch photo, fine ornaments.
-function GoldCover({ facts }) {
+// Handwritten letter: dark heart stamp, script greeting, taped snapshot, serif title, copper divider.
+function LetterCover({ facts }) {
   return (
-    <div class="cover cover-gold">
+    <div class="cover cover-letter">
       <div class="crest" data-in><span>{facts.sealMark}</span></div>
-      <p class="kicker" data-in><i />{facts.kicker}<i /></p>
-      {facts.photo && <figure class="arch" data-in><img src={facts.photo} alt={facts.coverPhotoAlt} decoding="async" /></figure>}
+      <p class="kicker" data-in>{facts.kicker}</p>
+      {facts.photo && <figure class="snapshot" data-in><i class="tape" /><img src={facts.photo} alt={facts.coverPhotoAlt} decoding="async" /></figure>}
       <TitleWords words={facts.titleWords} />
-      <svg class="ornament" viewBox="0 0 240 20" fill="none" stroke="currentColor" stroke-width="1" data-in aria-hidden="true">
-        <path d="M0 10h96M144 10h96" /><path d="M120 2l8 8-8 8-8-8z" fill="currentColor" /><circle cx="100" cy="10" r="2" fill="currentColor" /><circle cx="140" cy="10" r="2" fill="currentColor" />
+      <svg class="divider" viewBox="0 0 240 12" fill="none" stroke="currentColor" stroke-width="1" data-in aria-hidden="true">
+        <path d="M0 6h104M136 6h104" opacity=".55" /><path d="M120 1l5 5-5 5-5-5z" fill="currentColor" />
       </svg>
       <p class="date-line" data-in>{facts.dateSpaced}</p>
     </div>

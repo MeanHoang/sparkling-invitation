@@ -1,10 +1,10 @@
-// Background layer of every slide. One per template, each a different material: paper, gold frame, soft boutique glow, glass blobs, film, shapes.
+// Background layer of every slide. One per template, each a different material: paper, torn letter sheet, soft boutique glow, glass blobs, film, shapes.
 
 export function Backdrop({ templateId }) {
   return (
     <div class={`backdrop backdrop-${templateId}`} aria-hidden="true">
       {templateId === 'editorial' && <EditorialRules />}
-      {templateId === 'gold' && <GoldFrame />}
+      {templateId === 'letter' && <LetterPaper />}
       {templateId === 'luxe' && <LuxeLines />}
       {templateId === 'dream' && <GlowBlobs />}
       {templateId === 'retro' && <FilmEdges />}
@@ -18,19 +18,50 @@ function EditorialRules() {
   return <><i class="rule rule-left" /><i class="rule rule-right" /></>;
 }
 
-function GoldFrame() {
-  const corners = ['tl', 'tr', 'br', 'bl'];
+// A torn sheet of handmade paper on a mottled desk, two lavender sprigs and a few drifting petals.
+function LetterPaper() {
   return (
     <>
-      <div class="frame frame-outer" />
-      <div class="frame frame-inner" />
-      {corners.map((corner) => (
-        <svg key={corner} class={`corner corner-${corner}`} viewBox="0 0 90 90" fill="none" stroke="currentColor" stroke-width="1">
-          <path d="M1 89V1h88" /><path d="M10 89V10h79" opacity=".5" /><path d="M1 1l16 16" /><circle cx="1" cy="1" r="3" fill="currentColor" />
-        </svg>
-      ))}
-      <div class="dust">{Array.from({ length: 14 }, (_, index) => <span key={index} style={{ left: `${(index * 61) % 96}%`, animationDelay: `${-index * 1.7}s`, animationDuration: `${14 + (index % 5) * 3}s` }} />)}</div>
+      <div class="sheet-shadow"><div class="sheet" style={{ clipPath: TORN_EDGE }} /></div>
+      <Lavender className="sprig sprig-top" />
+      <Lavender className="sprig sprig-bottom" />
+      <div class="petals">{Array.from({ length: 9 }, (_, index) => <span key={index} style={{ left: `${(index * 43) % 94}%`, animationDelay: `${-index * 2.3}s`, animationDuration: `${15 + (index % 4) * 4}s` }} />)}</div>
     </>
+  );
+}
+
+// Irregular outline: points along the four sides, each pushed inwards by a fixed pseudo-random number of pixels.
+const TORN_EDGE = buildTornEdge();
+
+function buildTornEdge() {
+  const steps = 44;
+  const jitter = (index) => (Math.abs(Math.sin(index * 127.1) * 43758.5453) % 1 * 7).toFixed(1);
+  const at = (step) => `${((step / steps) * 100).toFixed(2)}%`;
+  const range = Array.from({ length: steps }, (_, step) => step);
+  const top = range.map((step) => `${at(step)} ${jitter(step)}px`);
+  const right = range.map((step) => `calc(100% - ${jitter(step + steps)}px) ${at(step)}`);
+  const bottom = range.map((step) => `${at(steps - step)} calc(100% - ${jitter(step + steps * 2)}px)`);
+  const left = range.map((step) => `${jitter(step + steps * 3)}px ${at(steps - step)}`);
+  return `polygon(${[...top, ...right, ...bottom, ...left].join(', ')})`;
+}
+
+function Lavender({ className }) {
+  const stems = [{ path: 'M62 150C52 108 34 76 18 34', x: 18, y: 34, angle: -28 }, { path: 'M66 150C60 108 58 72 56 22', x: 56, y: 22, angle: -4 }];
+  const buds = Array.from({ length: 14 }, (_, index) => {
+    const side = index === 0 ? 0 : index % 2 ? -1 : 1;
+    return { x: side * 4.5, y: index * 3.4 - 10, angle: side * 32, isDeep: index % 3 === 0 };
+  });
+  return (
+    <svg class={className} viewBox="0 0 90 160" fill="none">
+      {stems.map((stem) => (
+        <g key={stem.path}>
+          <path d={stem.path} stroke="#8a8a52" stroke-width="1.8" stroke-linecap="round" />
+          <g transform={`translate(${stem.x} ${stem.y}) rotate(${stem.angle})`}>
+            {buds.map((bud) => <ellipse key={bud.y} class={bud.isDeep ? 'bud bud-deep' : 'bud'} cx={bud.x} cy={bud.y} rx="3.2" ry="5.4" transform={`rotate(${bud.angle} ${bud.x} ${bud.y})`} />)}
+          </g>
+        </g>
+      ))}
+    </svg>
   );
 }
 

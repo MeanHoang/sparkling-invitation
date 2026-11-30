@@ -25,13 +25,13 @@ export const TEMPLATES = [
     ],
   },
   {
-    id: 'gold', name: 'Gold Gala', vibe: 'Sang trọng, khung viền vàng', transition: 'fade-zoom',
-    fonts: { display: 'Cormorant Garamond', body: 'Montserrat' },
+    id: 'letter', name: 'Thư Mộc', vibe: 'Giấy xé, dấu sáp đồng, hoa oải hương', transition: 'fade-zoom',
+    fonts: { display: 'Cormorant Garamond', body: 'Be Vietnam Pro' },
     palettes: [
-      { id: 'black-gold', name: 'Đen Vàng', bg: '#0c0b09', ink: '#f1e6c8', accent: '#c9a24d', accent2: '#f1e6c8' },
-      { id: 'moss', name: 'Xanh Rêu', bg: '#0d241c', ink: '#efe6cf', accent: '#d4b46a', accent2: '#efe6cf' },
-      { id: 'wine', name: 'Đỏ Rượu', bg: '#2a0e14', ink: '#f3e6d3', accent: '#d9ad63', accent2: '#f3e6d3' },
-      { id: 'pearl', name: 'Ngọc Trai', bg: '#f4eee6', ink: '#2b2216', accent: '#a67c2e', accent2: '#2b2216' },
+      { id: 'kraft', name: 'Nâu Thư Tay', bg: '#efe4d4', ink: '#4a3a31', accent: '#b0713a', accent2: '#d8b9a6' },
+      { id: 'lavender', name: 'Oải Hương', bg: '#e9e3ea', ink: '#43354a', accent: '#86619a', accent2: '#cdb8d6' },
+      { id: 'olive', name: 'Lá Ô Liu', bg: '#e8e7d6', ink: '#3a3d2b', accent: '#7c7b3c', accent2: '#c6c59c' },
+      { id: 'rose', name: 'Hồng Đất', bg: '#f1e0da', ink: '#52322e', accent: '#b0604f', accent2: '#e3b9ad' },
     ],
   },
   {
@@ -95,12 +95,18 @@ export function normalizeConfig(rawConfig) {
     ...defaults,
     ...config,
     title: config.title || config.host || '',
+    template: resolveTemplateId(config.template || defaults.template),
     colors: { ...defaults.colors, ...(config.colors || {}) },
     photos: { cover: config.photos?.cover || '', gallery: config.photos?.gallery || [] },
     music: normalizeMusic(config.music, defaults.music),
     autoplay: pickAutoplay(config.autoplay),
     language: pickLanguage(config.language),
   };
+}
+
+// Gold Gala was replaced by the paper letter design: invitations saved with the old id open in the new one.
+function resolveTemplateId(templateId) {
+  return templateId === 'gold' ? 'letter' : templateId;
 }
 
 // Old invitations may still say mode 'default' (the removed built-in melody): that now means no music.
@@ -123,7 +129,7 @@ export function buildDisplayConfig(config) {
 }
 
 export function findTemplate(templateId) {
-  return TEMPLATES.find((template) => template.id === templateId) || TEMPLATES[0];
+  return TEMPLATES.find((template) => template.id === resolveTemplateId(templateId)) || TEMPLATES[0];
 }
 
 export function findPalette(template, paletteId) {

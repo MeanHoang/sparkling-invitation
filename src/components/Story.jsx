@@ -13,9 +13,9 @@ import { Envelope } from './Envelope.jsx';
 import { Icon } from './Icon.jsx';
 
 // What falls or floats when the envelope opens, per template.
-const CELEBRATION_STYLE = { luxe: 'petals', gold: 'sparks', pop: 'shapes', dream: 'bubbles', retro: 'confetti', editorial: 'confetti' };
+const CELEBRATION_STYLE = { luxe: 'petals', letter: 'sparks', pop: 'shapes', dream: 'bubbles', retro: 'confetti', editorial: 'confetti' };
 
-export function Story({ config, embed, initialSlide = 0, invitationId = '' }) {
+export function Story({ config, embed, showEnvelope = !embed, initialSlide = 0, invitationId = '' }) {
   const template = findTemplate(config.template);
   const palette = findPalette(template, config.palette);
   const slideIds = buildSlideIds(config);
@@ -25,7 +25,7 @@ export function Story({ config, embed, initialSlide = 0, invitationId = '' }) {
   const confettiCanvasRef = useRef(null);
   const confettiRef = useRef(null);
   const musicRef = useRef(null);
-  const [isOpened, setIsOpened] = useState(embed);
+  const [isOpened, setIsOpened] = useState(!showEnvelope);
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
   const { activeId, goToSlide, goToRelativeSlide } = useSlideDeck({ deckRef, slideIds, transitionKind: template.transition, enabled: isOpened });
   const activeIndex = slideIds.indexOf(activeId);
@@ -154,7 +154,7 @@ export function Story({ config, embed, initialSlide = 0, invitationId = '' }) {
           <Icon name={isMusicPlaying ? 'volume' : 'mute'} size={20} />
         </button>
       )}
-      {!embed && <Envelope config={config} onOpen={openEnvelope} />}
+      {showEnvelope && <Envelope config={config} onOpen={openEnvelope} />}
     </div>
   );
 

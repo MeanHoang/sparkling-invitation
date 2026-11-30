@@ -29,7 +29,7 @@ export function PreviewPanel({ config, toolbarExtra }) {
 
 // Full-screen preview at the device's real size, so the person can scroll through the invitation like a guest would.
 function ExpandedPreview({ kind, config, onClose }) {
-  const { frameRef, music, toggleMusic } = usePreviewFrame(config);
+  const { frameRef, music, toggleMusic, replayEnvelope } = usePreviewFrame(config);
   useEffect(() => {
     const onKey = (event) => { if (event.key === 'Escape') onClose(); };
     const onFrameMessage = (event) => { if (event.data && event.data.type === 'preview-escape') onClose(); };
@@ -45,7 +45,10 @@ function ExpandedPreview({ kind, config, onClose }) {
   return (
     <div class={`preview-overlay overlay-${kind}`} role="dialog" aria-modal="true" aria-label="Xem trước toàn màn hình">
       <button type="button" class="overlay-close" onClick={onClose}>Đóng (Esc)</button>
-      <MusicToggle music={music} onToggle={toggleMusic} className="overlay-music" />
+      <div class="overlay-tools">
+        <ReplayButton onReplay={replayEnvelope} />
+        <MusicToggle music={music} onToggle={toggleMusic} />
+      </div>
       <div class={`overlay-device device-${kind}`}>
         <iframe ref={frameRef} src="/preview" allow="autoplay" title={kind === 'desktop' ? 'Máy tính toàn màn hình' : 'Điện thoại toàn màn hình'} />
       </div>
@@ -88,13 +91,14 @@ function usePreviewFrame(config) {
     music,
     toggleMusic: () => sendToFrame(music.isPlaying ? 'preview-music-off' : 'preview-music-on'),
     stopMusic: () => sendToFrame('preview-music-off'),
+    replayEnvelope: () => sendToFrame('preview-replay-envelope'),
   };
 }
 
 // An iframe rendered at its real size (so the invitation lays out like on that device), then scaled down to fit.
 function ScaledFrame({ title, size, config, kind, onExpand, stopRef }) {
   const holderRef = useRef(null);
-  const { frameRef, music, toggleMusic, stopMusic } = usePreviewFrame(config);
+  const { frameRef, music, toggleMusic, stopMusic, replayEnvelope } = usePreviewFrame(config);
   if (stopRef) stopRef.current = stopMusic; // lets the panel silence this small frame when the full-screen one opens
   const [scale, setScale] = useState(0.4);
 
@@ -132,6 +136,7 @@ function ScaledFrame({ title, size, config, kind, onExpand, stopRef }) {
         </div>
       </div>
       <div class="frame-footer">
+        <ReplayButton onReplay={replayEnvelope} />
         <MusicToggle music={music} onToggle={toggleMusic} />
         <button type="button" class="expand-button" onClick={onExpand} aria-label={`Phóng to xem trước trên ${kind === 'desktop' ? 'máy tính' : 'điện thoại'}`}>⤢ Phóng to</button>
       </div>
@@ -139,11 +144,16 @@ function ScaledFrame({ title, size, config, kind, onExpand, stopRef }) {
   );
 }
 
+// Seals the envelope again, so the opening can be watched as often as needed.
+function ReplayButton({ onReplay }) {
+  return <button type="button" class="expand-button" onClick={onReplay}>✉ Xem lại lá thư</button>;
+}
+
 // "Listen to the music" button: shown only when the invitation has music; shows whether sound is really on.
-function MusicToggle({ music, onToggle, className = '' }) {
+function MusicToggle({ music, onToggle }) {
   if (!music.isAvailable) return null;
   return (
-    <button type="button" class={`expand-button music-toggle ${className}`} onClick={onToggle} aria-pressed={music.isPlaying}>
+    <button type="button" class="expand-button music-toggle" onClick={onToggle} aria-pressed={music.isPlaying}>
       {music.isPlaying ? '🔊 Tắt nhạc' : '🔈 Nghe thử nhạc'}
     </button>
   );
