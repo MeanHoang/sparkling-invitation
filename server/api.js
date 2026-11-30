@@ -3,8 +3,8 @@
 import { promises as fs, createReadStream } from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { createInvitationRecord, updateInvitationRecord, findInvitationRecordById } from './storage.js';
-import { sanitizeInvitationConfig } from './sanitize.js';
+import { createInvitationRecord, updateInvitationRecord, findInvitationRecordById, addRsvpRecord, listRsvpRecords } from './storage.js';
+import { sanitizeInvitationConfig, sanitizeRsvp } from './sanitize.js';
 
 const UPLOAD_DIR = path.resolve('uploads');
 const JSON_LIMIT_BYTES = 64 * 1024;
@@ -25,6 +25,9 @@ export async function handleApiRequest(request, response) {
     const invitationMatch = url.pathname.match(/^\/api\/invitations\/([A-Za-z0-9_-]{4,20})$/);
     if (invitationMatch && request.method === 'GET') return await getInvitation(invitationMatch[1], response);
     if (invitationMatch && request.method === 'PUT') return await updateInvitation(invitationMatch[1], request, response);
+    const rsvpMatch = url.pathname.match(/^\/api\/invitations\/([A-Za-z0-9_-]{4,20})\/rsvps?$/);
+    if (rsvpMatch && request.method === 'POST') return await createRsvp(rsvpMatch[1], request, response);
+    if (rsvpMatch && request.method === 'GET') return await getRsvps(rsvpMatch[1], url, response);
     if (url.pathname === '/api/uploads' && request.method === 'POST') return await saveUpload(url, request, response);
     if (url.pathname.startsWith('/uploads/') && request.method === 'GET') return await serveUpload(url.pathname, request, response);
     return false;
@@ -57,6 +60,25 @@ async function getInvitation(id, response) {
   const record = await findInvitationRecordById(id);
   if (!record) sendJson(response, 404, { error: 'Không tìm thấy thiệp' });
   else sendJson(response, 200, { id: record.id, config: record.config });
+  return true;
+}
+
+async function createRsvp(id, request, response) {
+  if (isRsvpRateLimited(request, id)) throw httpError(429, 'Bạn gửi quá nhanh, hãy thử lại sau ít phút.');
+  const rsvp = sanitizeRsvp(await readJsonBody(request));
+  if (!rsvp) throw httpError(400, 'Hãy nhập tên và chọn tham dự hoặc không.');
+  const result = await addRsvpRecord(id, rsvp);
+  if (result.status === 'not-found') sendJson(response, 404, { error: 'Không tìm thấy thiệp' });
+  else if (result.status === 'full') sendJson(response, 409, { error: 'Thiệp này đã nhận đủ số lượng xác nhận.' });
+  else sendJson(response, 201, { ok: true });
+  return true;
+}
+
+async function getRsvps(id, url, response) {
+  const result = await listRsvpRecords(id, url.searchParams.get('editKey') || '');
+  if (result.status === 'not-found') sendJson(response, 404, { error: 'Không tìm thấy thiệp' });
+  else if (result.status === 'forbidden') sendJson(response, 403, { error: 'Sai khoá chỉnh sửa' });
+  else sendJson(response, 200, { rsvps: result.rsvps });
   return true;
 }
 
@@ -107,6 +129,17 @@ async function serveUpload(pathname, request, response) {
 }
 
 // ---------- helpers ----------
+
+// At most 8 answers per person per invitation in 10 minutes (in memory; enough to stop a script flooding one invitation).
+const rsvpAttempts = new Map();
+function isRsvpRateLimited(request, invitationId) {
+  const key = `${request.socket.remoteAddress}|${invitationId}`;
+  const now = Date.now();
+  const recent = (rsvpAttempts.get(key) || []).filter((time) => now - time < 10 * 60 * 1000);
+  recent.push(now);
+  rsvpAttempts.set(key, recent);
+  return recent.length > 8;
+}
 
 async function readJsonBody(request) {
   const rawBody = await readRawBody(request, JSON_LIMIT_BYTES);

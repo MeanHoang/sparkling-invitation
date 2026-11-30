@@ -1,4 +1,6 @@
 // Whitelist + clamp every field of an invitation config. Anything unknown is dropped.
+import { isGoogleMapsUrl } from '../src/lib/mapsLink.js';
+
 const TYPES = ['birthday', 'party', 'announcement', 'wedding'];
 const TEMPLATE_ID_PATTERN = /^[a-z0-9-]{2,30}$/;
 const COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
@@ -17,6 +19,7 @@ export function sanitizeInvitationConfig(rawConfig) {
     time: /^\d{2}:\d{2}$/.test(config.time) ? config.time : '',
     place: clampText(config.place, 90),
     address: clampText(config.address, 160),
+    mapsUrl: typeof config.mapsUrl === 'string' && isGoogleMapsUrl(config.mapsUrl.trim()) ? config.mapsUrl.trim() : '',
     note: clampText(config.note, 280),
     contact: clampText(config.contact, 30),
     colors: {
@@ -45,4 +48,12 @@ function pickColor(value) {
 
 function pickUploadUrl(value) {
   return typeof value === 'string' && UPLOAD_URL_PATTERN.test(value) ? value : '';
+}
+
+// A guest's answer. Returns null when the answer is not usable.
+export function sanitizeRsvp(rawRsvp) {
+  const name = clampText(rawRsvp && rawRsvp.name, 60);
+  const attending = rawRsvp && rawRsvp.attending;
+  if (!name || (attending !== 'yes' && attending !== 'no')) return null;
+  return { name, attending, wish: clampText(rawRsvp.wish, 240) };
 }

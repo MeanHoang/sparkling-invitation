@@ -6,7 +6,7 @@ import './styles/base.css';
 import './styles/story.css';
 import './styles/t-editorial.css';
 import './styles/t-gold.css';
-import './styles/t-neon.css';
+import './styles/t-luxe.css';
 import './styles/t-dream.css';
 import './styles/t-retro.css';
 import './styles/t-pop.css';

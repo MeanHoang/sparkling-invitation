@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { buildDefaultConfig, buildDisplayConfig, normalizeConfig } from '../lib/templates.js';
 import { saveInvitation, loadInvitation } from '../lib/api.js';
+import { isGoogleMapsUrl } from '../lib/mapsLink.js';
+import { RsvpList } from './RsvpList.jsx';
 import { PreviewPanel } from './PreviewPanel.jsx';
 import { TemplateSection, PaletteSection, ContentSection, PhotoSection, MusicSection } from './EditorSections.jsx';
 import { loadEditorFonts } from '../lib/fonts.js';
@@ -32,6 +34,10 @@ export function Editor() {
   }
 
   async function saveAndGetLink() {
+    if (config.mapsUrl.trim() && !isGoogleMapsUrl(config.mapsUrl.trim())) {
+      setSaveState({ status: 'error', message: 'Link Google Maps chưa đúng. Hãy dán lại link từ Google Maps hoặc xoá ô đó đi.' });
+      return;
+    }
     const missingFields = listMissingRequiredFields(config);
     if (missingFields.length) {
       setSaveState({ status: 'error', message: `Bạn còn thiếu: ${missingFields.join(', ')}.` });
@@ -88,6 +94,7 @@ export function Editor() {
                 <p class="hint">Sửa tiếp rồi bấm "Lưu thay đổi" — link vẫn giữ nguyên.</p>
               </div>
             )}
+            {savedInvitation && <RsvpList invitation={savedInvitation} />}
           </div>
         </form>
         <PreviewPanel config={previewConfig} />

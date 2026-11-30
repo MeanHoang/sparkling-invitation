@@ -3,6 +3,7 @@ import { useRef, useState } from 'preact/hooks';
 import { TEMPLATES, EVENT_TYPES, findTemplate, findPalette } from '../lib/templates.js';
 import { uploadImage, uploadAudio } from '../lib/api.js';
 import { Icon } from './Icon.jsx';
+import { isGoogleMapsUrl } from '../lib/mapsLink.js';
 
 export function TemplateSection({ config, onChange }) {
   return (
@@ -61,6 +62,7 @@ export function PaletteSection({ config, onChange }) {
 }
 
 export function ContentSection({ config, onChange }) {
+  const mapsLinkProblem = Boolean(config.mapsUrl && !isGoogleMapsUrl(config.mapsUrl.trim()));
   return (
     <Section number="3" title="Nội dung thiệp">
       <label class="field">Tên người mời *<input value={config.host} maxLength={60} onInput={(event) => onChange({ host: event.target.value })} placeholder="Ví dụ: Bé Bông" /></label>
@@ -71,7 +73,11 @@ export function ContentSection({ config, onChange }) {
         <label class="field">Giờ<input type="time" value={config.time} onInput={(event) => onChange({ time: event.target.value })} /></label>
       </div>
       <label class="field">Tên địa điểm *<input value={config.place} maxLength={90} onInput={(event) => onChange({ place: event.target.value })} placeholder="Ví dụ: Nhà hàng Hoa Sen" /></label>
-      <label class="field">Địa chỉ (dùng để mở Google Maps)<input value={config.address} maxLength={160} onInput={(event) => onChange({ address: event.target.value })} placeholder="Ví dụ: 25 Lê Lợi, Quận 1, TP.HCM" /></label>
+      <label class="field">Link Google Maps (nên có)<input type="url" inputMode="url" value={config.mapsUrl} maxLength={500} onInput={(event) => onChange({ mapsUrl: event.target.value })} placeholder="Dán link từ Google Maps" /></label>
+      {mapsLinkProblem
+        ? <p class="field-warning" role="alert">Link này chưa phải link Google Maps. Hãy dán link bắt đầu bằng maps.app.goo.gl hoặc google.com/maps.</p>
+        : <p class="hint">Mở Google Maps, chọn địa điểm, bấm Chia sẻ, Sao chép liên kết rồi dán vào đây. Khách bấm "Mở bản đồ" sẽ tới đúng chỗ đó.</p>}
+      <label class="field">Địa chỉ hiển thị (tuỳ chọn)<input value={config.address} maxLength={160} onInput={(event) => onChange({ address: event.target.value })} placeholder="Ví dụ: 25 Lê Lợi, Quận 1, TP.HCM" /></label>
       <label class="field">Lời nhắn<textarea rows={3} maxLength={280} value={config.note} placeholder="Ví dụ: Mời cả nhà đến chung vui nhé!" onInput={(event) => onChange({ note: event.target.value })} /></label>
       <label class="field">Số điện thoại để khách xác nhận (tuỳ chọn)<input inputMode="tel" value={config.contact} maxLength={30} onInput={(event) => onChange({ contact: event.target.value })} placeholder="Ví dụ: 0901234567" /></label>
     </Section>

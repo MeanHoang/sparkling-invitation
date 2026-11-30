@@ -28,7 +28,6 @@
 .story[data-template='editorial'] .month-year { font-family: var(--font-display); font-style: italic; font-size: clamp(26px, 6.4vw, 72px); line-height: 1; color: var(--ink); white-space: normal; }
 .story[data-template='editorial'] .weekday { font-size: clamp(11px, 1.6vw, 15px); letter-spacing: .24em; text-transform: uppercase; }
 .story[data-template='editorial'] .day-number { font-size: clamp(110px, 30vw, 300px); }
-.story[data-template='editorial'] .sign { width: 100%; max-width: 440px; border-top: 1px solid var(--ink); padding-top: 10px; color: var(--ink); font-size: 26px; }
 .story[data-template='editorial'] .figure-caption, .cover-figure figcaption { font-size: 11px; color: var(--muted); }
 .story[data-template='editorial'] .time-chip { border-radius: 0; background: transparent; color: var(--ink); border: 1px solid var(--ink); font-style: italic; }
 .story[data-template='editorial'] .place { font-weight: 400; font-size: clamp(44px, 10vw, 120px); letter-spacing: -.03em; }
@@ -47,3 +46,10 @@
   .cover-figure { max-height: 40vh; }
   .ticker { padding-bottom: 66px; }
 }
+
+.story[data-template='editorial'] .rsvp input, .story[data-template='editorial'] .rsvp textarea { border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; background: transparent; padding-left: 0; }
+.story[data-template='editorial'] .rsvp-choice { border-radius: 0; border-color: var(--ink); }
+.story[data-template='editorial'] .rsvp-choice[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.story[data-template='editorial'] .summary-title, .story[data-template='editorial'] .rsvp-title { text-align: left; }
+.story[data-template='editorial'] .summary-list { border-top: 3px solid var(--ink); border-bottom-color: var(--ink); }
+.story[data-template='editorial'] .rsvp-done { border: 1px solid var(--ink); border-radius: 0; align-items: flex-start; text-align: left; }

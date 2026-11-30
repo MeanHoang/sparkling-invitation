@@ -1,11 +1,11 @@
-// Background layer of every slide. One per template, each a different material: paper, gold frame, neon glow, glass blobs, film, shapes.
+// Background layer of every slide. One per template, each a different material: paper, gold frame, soft boutique glow, glass blobs, film, shapes.
 
 export function Backdrop({ templateId }) {
   return (
     <div class={`backdrop backdrop-${templateId}`} aria-hidden="true">
       {templateId === 'editorial' && <EditorialRules />}
       {templateId === 'gold' && <GoldFrame />}
-      {templateId === 'neon' && <GlowBlobs />}
+      {templateId === 'luxe' && <LuxeLines />}
       {templateId === 'dream' && <GlowBlobs />}
       {templateId === 'retro' && <FilmEdges />}
       {templateId === 'pop' && <PopShapes />}
@@ -32,6 +32,10 @@ function GoldFrame() {
       <div class="dust">{Array.from({ length: 14 }, (_, index) => <span key={index} style={{ left: `${(index * 61) % 96}%`, animationDelay: `${-index * 1.7}s`, animationDuration: `${14 + (index % 5) * 3}s` }} />)}</div>
     </>
   );
+}
+
+function LuxeLines() {
+  return <><i class="hairline hairline-top" /><i class="hairline hairline-bottom" /><i class="glow" /></>;
 }
 
 function GlowBlobs() {

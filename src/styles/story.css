@@ -8,7 +8,7 @@
   user-select: none; -webkit-user-select: none; overscroll-behavior: none; text-rendering: optimizeLegibility;
 }
 .story[data-template='gold'] { --font-display: 'Cormorant Garamond', Georgia, serif; --font-body: 'Montserrat', system-ui, sans-serif; }
-.story[data-template='neon'] { --font-display: 'Unbounded', system-ui, sans-serif; --font-body: 'Manrope', system-ui, sans-serif; }
+.story[data-template='luxe'] { --font-display: 'Cormorant', Georgia, serif; --font-body: 'Be Vietnam Pro', system-ui, sans-serif; }
 .story[data-template='dream'] { --font-display: 'Fraunces', Georgia, serif; --font-body: 'Be Vietnam Pro', system-ui, sans-serif; }
 .story[data-template='retro'] { --font-display: 'Lora', Georgia, serif; --font-body: 'Space Mono', ui-monospace, monospace; }
 .story[data-template='pop'] { --font-display: 'Bricolage Grotesque', system-ui, sans-serif; --font-body: 'Be Vietnam Pro', system-ui, sans-serif; }
@@ -30,7 +30,6 @@
 .place { margin: 0; font-family: var(--font-display); font-weight: 500; line-height: 1.02; font-size: clamp(36px, 9vw, 88px); overflow-wrap: anywhere; letter-spacing: -.01em; }
 .address { margin: 0; font-size: 15px; max-width: 34ch; color: var(--muted); line-height: 1.5; }
 .note { margin: 0; max-width: 22ch; font-family: var(--font-display); font-weight: 500; line-height: 1.16; font-size: clamp(28px, 6.4vw, 54px); }
-.closing { margin: 8px 0 0; font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: clamp(20px, 4.4vw, 30px); color: var(--accent); max-width: 26ch; }
 .action-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px; }
 
 /* when */
@@ -102,8 +101,6 @@
   .envelope, .next-button { animation: none; }
 }
 
-.final-mark { display: none; }
-.sign { margin: 6px 0 0; font-family: var(--font-display); font-style: italic; font-size: 20px; color: var(--muted); }
 
 /* big screens get bigger type and more generous spacing, not just the phone layout in the middle of a large canvas */
 @media (min-width: 1000px) and (min-aspect-ratio: 4 / 3) {
@@ -112,8 +109,6 @@
   .place { font-size: clamp(64px, 7.4vw, 132px); }
   .address { font-size: 20px; max-width: 40ch; }
   .note { font-size: clamp(42px, 4.6vw, 84px); max-width: 26ch; }
-  .closing { font-size: clamp(28px, 2.6vw, 42px); }
-  .sign { font-size: 26px; }
   .month-year { font-size: 24px; }
   .weekday { font-size: 18px; }
   .time-chip { font-size: 34px; padding: 14px 32px; }
@@ -124,4 +119,49 @@
   .gallery-grid { max-width: 880px; gap: 22px; }
   .progress-counter { font-size: 13px; }
   .env-title { font-size: 40px; }
+}
+
+/* last slide: a summary of the whole invitation + the guest's reply form */
+.final-inner { max-width: 620px; gap: 10px; align-items: stretch; text-align: left; }
+.final-inner .kicker { text-align: center; }
+.summary { display: flex; flex-direction: column; gap: 12px; }
+.summary-title { margin: 0; text-align: center; font-family: var(--font-display); font-weight: 500; font-size: clamp(28px, 6.6vw, 46px); line-height: 1.04; overflow-wrap: anywhere; }
+.summary-list { list-style: none; margin: 2px 0 0; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+.summary-list li { display: grid; grid-template-columns: 22px 1fr; gap: 12px; font-size: 14px; line-height: 1.4; align-items: start; }
+.summary-list .icon { color: var(--accent); margin-top: 1px; }
+.summary-list small { display: block; color: var(--muted); font-size: 13px; margin-top: 1px; }
+.summary-link { display: block; width: fit-content; margin-top: 2px; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; font-size: 13px; }
+.summary-note { margin: 0; text-align: center; font-family: var(--font-display); font-style: italic; font-size: 17px; line-height: 1.3; color: var(--ink); }
+
+.rsvp { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.rsvp-title { margin: 0; text-align: center; font-family: var(--font-display); font-weight: 500; font-size: 22px; }
+.rsvp input, .rsvp textarea { width: 100%; padding: 13px 14px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--bg) 60%, transparent); color: var(--ink); font: inherit; font-size: 16px; user-select: text; -webkit-user-select: text; }
+.rsvp input::placeholder, .rsvp textarea::placeholder { color: var(--muted); }
+.rsvp input:focus, .rsvp textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.rsvp-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rsvp-choice { padding: 12px 8px; border: 1.5px solid var(--line); border-radius: 12px; background: transparent; color: var(--ink); cursor: pointer; font-size: 13.5px; font-weight: 500; line-height: 1.25; }
+.rsvp-choice[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.rsvp-message { margin: 0; font-size: 13px; color: var(--accent); text-align: center; }
+.rsvp-done { align-items: center; text-align: center; gap: 6px; padding: 20px 14px; border: 1px dashed var(--line); border-radius: 16px; }
+.rsvp-done strong { font-family: var(--font-display); font-weight: 500; font-size: 26px; }
+.rsvp-note { font-size: 12px; color: var(--muted); }
+.rsvp-wish { font-family: var(--font-display); font-style: italic; font-size: 16px; line-height: 1.3; max-width: 34ch; }
+.rsvp textarea { resize: none; min-height: 64px; line-height: 1.4; }
+.rsvp .btn.solid { width: 100%; }
+@media (min-width: 1000px) and (min-aspect-ratio: 4 / 3) {
+  .final-inner { max-width: 1120px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px 72px; align-items: center; }
+  .final-inner .kicker { grid-column: 1 / -1; }
+  .summary-title { text-align: left; font-size: clamp(36px, 3.8vw, 64px); }
+  .summary-note { text-align: left; font-size: 20px; }
+  .summary-list li { font-size: 16px; }
+  .rsvp-title { font-size: 28px; }
+}
+@media (max-height: 700px) and (max-width: 600px) {
+  .final-inner { gap: 6px; padding-top: 56px; padding-bottom: 60px; }
+  .summary { gap: 8px; }
+  .summary-list { padding: 8px 0; gap: 6px; }
+  .summary-note { font-size: 15px; }
+  .rsvp { gap: 8px; }
+.rsvp input, .rsvp textarea { padding: 11px 12px; }
+  .rsvp-title { font-size: 19px; }
 }

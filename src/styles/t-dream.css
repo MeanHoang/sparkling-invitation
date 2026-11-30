@@ -42,7 +42,6 @@
 .story[data-template='dream'] .slide[data-slide-id='where'] .slide-inner { border-radius: 38px 120px 38px 120px; }
 .story[data-template='dream'] .slide[data-slide-id='final'] .slide-inner { border-radius: 200px 200px 38px 38px; padding-top: 64px; }
 .story[data-template='dream'] .slide[data-slide-id='gallery'] .slide-inner { border-radius: 38px; }
-.story[data-template='dream'] .sign { color: var(--accent); font-weight: 600; }
 @media (min-width: 1000px) and (min-aspect-ratio: 4 / 3) {
   .story[data-template='dream'] .slide-inner { width: min(660px, 46vw); }
   .story[data-template='dream'] .slide[data-slide-id='when'] .slide-inner { transform: translateX(-18vw); }
@@ -51,3 +50,10 @@
   .cover-dream .title { font-size: clamp(48px, 5.4vw, 92px); }
   .orb { width: clamp(150px, 20vh, 220px); }
 }
+
+.story[data-template='dream'] .rsvp input, .story[data-template='dream'] .rsvp textarea { background: color-mix(in srgb, #fff 62%, transparent); border: 1px solid #fff; border-radius: 16px; }
+.story[data-template='dream'] .rsvp-choice { background: color-mix(in srgb, #fff 45%, transparent); border-color: #fff; border-radius: 16px; }
+.story[data-template='dream'] .rsvp-choice[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); }
+.story[data-template='dream'] .slide[data-slide-id='final'] .slide-inner { width: min(580px, calc(100% - 24px)); padding: 52px 24px 28px; border-radius: 48px; }
+.story[data-template='dream'] .summary-list { border-color: color-mix(in srgb, var(--ink) 14%, transparent); }
+.story[data-template='dream'] .rsvp-done { border-color: #fff; border-radius: 20px; background: color-mix(in srgb, #fff 40%, transparent); }

@@ -17,7 +17,7 @@
   background: linear-gradient(175deg, color-mix(in srgb, var(--accent) 55%, #fff) 5%, var(--accent) 45%, color-mix(in srgb, var(--accent) 65%, #000) 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
 }
-.cover-gold { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 1.6vh, 16px); padding: 56px 40px; text-align: center; }
+.cover-gold { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(6px, 1.4vh, 16px); padding: 48px 40px 84px; text-align: center; }
 .cover-gold .title { font-size: clamp(42px, 9.5vw, 96px); line-height: 1.02; }
 .crest { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--accent); box-shadow: 0 0 0 5px var(--bg), 0 0 0 6px var(--accent); font-family: var(--font-display); font-style: italic; font-size: 30px; color: var(--accent); margin-bottom: 8px; }
 .cover-gold .kicker { display: flex; align-items: center; gap: 14px; color: var(--accent); letter-spacing: .34em; font-size: 11px; }
@@ -42,8 +42,6 @@
 .story[data-template='gold'] .next-button { bottom: 54px; }
 .story[data-template='gold'] .music-button { top: 34px; right: 34px; border-color: var(--accent); color: var(--accent); }
 
-.story[data-template='gold'] .final-mark { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--accent); box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px var(--accent); font-family: var(--font-display); font-style: italic; font-size: 26px; color: var(--accent); margin-top: 6px; }
-.story[data-template='gold'] .sign { letter-spacing: .3em; text-transform: uppercase; font-style: normal; font-size: 12px; font-family: var(--font-body); color: var(--accent); }
 @media (min-width: 1000px) and (min-aspect-ratio: 4 / 3) {
   .cover-gold .title { font-size: clamp(64px, 6.6vw, 118px); }
   .crest { width: 78px; height: 78px; font-size: 36px; }
@@ -52,3 +50,10 @@
   .story[data-template='gold'] .day-number { font-size: clamp(160px, 22vw, 340px); }
   .story[data-template='gold'] .frame-inner { opacity: .55; }
 }
+
+.story[data-template='gold'] .rsvp input, .story[data-template='gold'] .rsvp textarea { border: 1px solid var(--accent); border-radius: 0; background: transparent; text-align: center; }
+.story[data-template='gold'] .rsvp-choice { border-color: var(--accent); border-radius: 0; color: var(--ink); letter-spacing: .06em; }
+.story[data-template='gold'] .rsvp-choice[aria-pressed='true'] { background: var(--accent); color: var(--bg); }
+.story[data-template='gold'] .summary-title { font-style: italic; background: linear-gradient(175deg, color-mix(in srgb, var(--accent) 55%, #fff), var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.story[data-template='gold'] .summary-list { border-color: var(--accent); }
+.story[data-template='gold'] .rsvp-done { border: 1px solid var(--accent); border-radius: 0; }

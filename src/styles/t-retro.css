@@ -39,7 +39,6 @@
 .story[data-template='retro'] .route-line { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 100; }
 .story[data-template='retro'] .pin-dot { fill: var(--accent); }
 .story[data-template='retro'] .note { font-style: italic; font-weight: 500; font-size: clamp(24px, 5.4vw, 44px); }
-.story[data-template='retro'] .closing { font-family: var(--font-body); font-style: normal; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
 .story[data-template='retro'] .btn { border-radius: 4px; border: 2px solid var(--ink); font-weight: 700; }
 .story[data-template='retro'] .btn.solid { border-color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
 .story[data-template='retro'] .gallery-photo { background: #fffaf0; padding: 8px 8px 28px; box-shadow: 0 12px 24px rgba(50, 30, 10, .3); aspect-ratio: 4 / 5; }
@@ -53,4 +52,13 @@
 .story[data-template='retro'] .place { margin-bottom: 8px; font-size: clamp(32px, 8vw, 84px); }
 .story[data-template='retro'] .address { color: var(--ink); font-size: 14px; letter-spacing: -.01em; }
 .story[data-template='retro'] .slide-inner { max-width: calc(100% - 20px); }
-.story[data-template='retro'] .sign { font-family: var(--font-display); color: var(--accent); text-decoration: underline wavy; text-underline-offset: 6px; }
+
+.story[data-template='retro'] .final-inner { background: #fffaf0; color: #2a2118; padding: 38px 28px 30px; box-shadow: 0 16px 34px rgba(50, 30, 10, .3); transform: rotate(-.6deg); }
+.story[data-template='retro'] .final-inner .kicker, .story[data-template='retro'] .summary-list li, .story[data-template='retro'] .summary-list small { color: #2a2118; }
+.story[data-template='retro'] .summary-list { border-top: 2px dashed rgba(42, 33, 24, .4); border-bottom: 2px dashed rgba(42, 33, 24, .4); }
+.story[data-template='retro'] .summary-note, .story[data-template='retro'] .summary-title, .story[data-template='retro'] .rsvp-title { color: #2a2118; }
+.story[data-template='retro'] .rsvp input, .story[data-template='retro'] .rsvp textarea { background: transparent; color: #2a2118; border: 0; border-bottom: 2px solid #2a2118; border-radius: 0; font-family: var(--font-body); }
+.story[data-template='retro'] .rsvp-choice { border: 2px solid #2a2118; border-radius: 3px; color: #2a2118; font-family: var(--font-body); font-weight: 700; }
+.story[data-template='retro'] .rsvp-choice[aria-pressed='true'] { background: var(--accent); border-color: #2a2118; color: #fffaf0; }
+.story[data-template='retro'] .rsvp-done { color: #2a2118; border-color: #2a2118; }
+@media (max-width: 600px) { .story[data-template='retro'] .final-inner { width: calc(100% - 64px); padding: 30px 18px 22px; } }

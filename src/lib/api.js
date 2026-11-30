@@ -19,6 +19,24 @@ export async function loadInvitation(id) {
   return payload.config;
 }
 
+export async function submitRsvp(invitationId, answer) {
+  const response = await fetch(`/api/invitations/${invitationId}/rsvp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(answer),
+  });
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload.error || 'Không gửi được, hãy thử lại.');
+  return payload;
+}
+
+export async function loadRsvps(invitationId, editKey) {
+  const response = await fetch(`/api/invitations/${invitationId}/rsvps?editKey=${encodeURIComponent(editKey)}`);
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload.error || 'Không tải được danh sách.');
+  return payload.rsvps;
+}
+
 export async function uploadImage(file) {
   const compressedBlob = await compressImage(file, 1600, 0.82);
   return uploadFile(compressedBlob, replaceExtension(file.name, 'jpg'), 'image');

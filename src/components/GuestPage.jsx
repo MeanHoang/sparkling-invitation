@@ -24,7 +24,7 @@ export function GuestPage({ invitationId, isPreview }) {
 
   if (errorMessage) return <div class="guest-message"><h1>Rất tiếc 😢</h1><p>{errorMessage}</p><a href="/">Tạo thiệp mới</a></div>;
   if (!config) return <div class="guest-message"><p>Đang mở thiệp…</p></div>;
-  return <Story config={config} embed={Boolean(isPreview)} initialSlide={sampleOptions ? sampleOptions.slide : 0} />;
+  return <Story config={config} embed={Boolean(isPreview)} initialSlide={sampleOptions ? sampleOptions.slide : 0} invitationId={invitationId || ''} />;
 }
 
 // The editor posts its current config into the preview frame; tell it we are ready first.

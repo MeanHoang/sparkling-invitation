@@ -3,6 +3,16 @@
 
 export const TEMPLATES = [
   {
+    id: 'luxe', name: 'Luxe Blanc', vibe: 'Trắng tinh tế, nữ tính, như shop mỹ phẩm', transition: 'veil',
+    fonts: { display: 'Cormorant', body: 'Be Vietnam Pro' },
+    palettes: [
+      { id: 'pearl', name: 'Trắng Ngọc Trai', bg: '#fbf8f5', ink: '#2b2523', accent: '#b0826f', accent2: '#ecd9d0' },
+      { id: 'blush', name: 'Hồng Phấn', bg: '#f7ebe8', ink: '#3a2a28', accent: '#b4746a', accent2: '#f0cfc8' },
+      { id: 'champagne', name: 'Champagne', bg: '#f6f0e5', ink: '#2d2619', accent: '#a98f5e', accent2: '#e8dcc0' },
+      { id: 'white', name: 'Trắng Tinh', bg: '#ffffff', ink: '#1c1c1c', accent: '#8f7f76', accent2: '#ece6e2' },
+    ],
+  },
+  {
     id: 'editorial', name: 'Editorial', vibe: 'Bìa tạp chí, chữ lớn, nét mảnh', transition: 'wipe',
     fonts: { display: 'Newsreader', body: 'Inter' },
     palettes: [
@@ -20,16 +30,6 @@ export const TEMPLATES = [
       { id: 'moss', name: 'Xanh Rêu', bg: '#0d241c', ink: '#efe6cf', accent: '#d4b46a', accent2: '#efe6cf' },
       { id: 'wine', name: 'Đỏ Rượu', bg: '#2a0e14', ink: '#f3e6d3', accent: '#d9ad63', accent2: '#f3e6d3' },
       { id: 'pearl', name: 'Ngọc Trai', bg: '#f4eee6', ink: '#2b2216', accent: '#a67c2e', accent2: '#2b2216' },
-    ],
-  },
-  {
-    id: 'neon', name: 'Neon Club', vibe: 'Tiệc đêm, ánh sáng, chữ viền', transition: 'slide-up',
-    fonts: { display: 'Unbounded', body: 'Manrope' },
-    palettes: [
-      { id: 'electric', name: 'Tím Điện', bg: '#0b0620', ink: '#f4f0ff', accent: '#b46bff', accent2: '#38e8ff' },
-      { id: 'pink', name: 'Hồng Đêm', bg: '#120514', ink: '#fff0fa', accent: '#ff3fa4', accent2: '#ffd23f' },
-      { id: 'laser', name: 'Xanh Laser', bg: '#03141a', ink: '#e8fffb', accent: '#2bffc6', accent2: '#4d7cff' },
-      { id: 'ember', name: 'Cam Cháy', bg: '#140a05', ink: '#fff3e8', accent: '#ff6a1a', accent2: '#ffd23f' },
     ],
   },
   {
@@ -65,17 +65,17 @@ export const TEMPLATES = [
 ];
 
 export const EVENT_TYPES = {
-  birthday: { name: 'Sinh nhật', kicker: 'Trân trọng mời dự sinh nhật', issueLabel: 'Số đặc biệt · Sinh nhật', titleTemplate: 'Sinh nhật {host}', closing: 'Hẹn gặp bạn nhé' },
-  party: { name: 'Tiệc / Gặp mặt', kicker: 'Trân trọng mời dự tiệc', issueLabel: 'Số đặc biệt · Tiệc', titleTemplate: 'Tiệc của {host}', closing: 'Rất mong gặp bạn' },
-  announcement: { name: 'Thông báo', kicker: 'Thông báo', issueLabel: 'Thông báo', titleTemplate: 'Thông báo từ {host}', closing: 'Hẹn gặp bạn' },
-  wedding: { name: 'Đám cưới', kicker: 'Trân trọng kính mời', issueLabel: 'Lễ cưới', titleTemplate: 'Lễ cưới {host}', closing: 'Sự hiện diện của bạn là niềm vui của chúng tôi' },
+  birthday: { name: 'Sinh nhật', kicker: 'Trân trọng mời dự sinh nhật', issueLabel: 'Số đặc biệt · Sinh nhật', titleTemplate: 'Sinh nhật {host}' },
+  party: { name: 'Tiệc / Gặp mặt', kicker: 'Trân trọng mời dự tiệc', issueLabel: 'Số đặc biệt · Tiệc', titleTemplate: 'Tiệc của {host}' },
+  announcement: { name: 'Thông báo', kicker: 'Thông báo', issueLabel: 'Thông báo', titleTemplate: 'Thông báo từ {host}' },
+  wedding: { name: 'Đám cưới', kicker: 'Trân trọng kính mời', issueLabel: 'Lễ cưới', titleTemplate: 'Lễ cưới {host}' },
 };
 
 export function buildDefaultConfig() {
   return {
     type: 'birthday',
-    template: 'editorial',
-    palette: 'paper',
+    template: 'luxe',
+    palette: 'pearl',
     host: '',
     title: '',
     highlight: '',
@@ -83,6 +83,7 @@ export function buildDefaultConfig() {
     time: '18:00',
     place: '',
     address: '',
+    mapsUrl: '',
     note: '',
     contact: '',
     colors: { background: '', accent: '' },

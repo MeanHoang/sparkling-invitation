@@ -1,6 +1,6 @@
 // The invitation a guest sees: envelope intro, then a full-screen slider of slides.
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { findTemplate, findPalette, buildThemeVariables, buildSlideIds, buildInvitationTitle } from '../lib/templates.js';
+import { findTemplate, findPalette, buildThemeVariables, buildSlideIds } from '../lib/templates.js';
 import { useSlideDeck } from '../lib/useSlideDeck.js';
 import { createConfetti } from '../lib/confetti.js';
 import { createMusicPlayer } from '../lib/music.js';
@@ -9,7 +9,7 @@ import { CoverSlide, GallerySlide, WhenSlide, WhereSlide, FinalSlide } from './S
 import { Envelope } from './Envelope.jsx';
 import { Icon } from './Icon.jsx';
 
-export function Story({ config, embed, initialSlide = 0 }) {
+export function Story({ config, embed, initialSlide = 0, invitationId = '' }) {
   const template = findTemplate(config.template);
   const palette = findPalette(template, config.palette);
   const slideIds = buildSlideIds(config);
@@ -79,23 +79,6 @@ export function Story({ config, embed, initialSlide = 0 }) {
     }
   }
 
-  async function shareInvitation() {
-    const url = embed ? window.parent.location.href : location.href;
-    if (navigator.share && !embed) {
-      try {
-        await navigator.share({ title: buildInvitationTitle(config), url });
-        return;
-      } catch (error) {
-        if (error.name === 'AbortError') return;
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-    } catch (error) {
-      // Clipboard blocked (for example inside an iframe): nothing else to do.
-    }
-  }
-
   const isLastSlide = activeIndex === slideIds.length - 1;
   const counter = `${String(activeIndex + 1).padStart(2, '0')} / ${String(slideIds.length).padStart(2, '0')}`;
   return (
@@ -133,6 +116,6 @@ export function Story({ config, embed, initialSlide = 0 }) {
     if (slideId === 'gallery') return <GallerySlide key={slideId} config={config} />;
     if (slideId === 'when') return <WhenSlide key={slideId} config={config} active={activeId === 'when'} />;
     if (slideId === 'where') return <WhereSlide key={slideId} config={config} active={activeId === 'where'} />;
-    return <FinalSlide key={slideId} config={config} active={activeId === 'final'} onShare={shareInvitation} />;
+    return <FinalSlide key={slideId} config={config} invitationId={invitationId} isPreview={embed} />;
   }
 }

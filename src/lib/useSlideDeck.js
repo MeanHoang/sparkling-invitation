@@ -100,6 +100,7 @@ function createInputListeners(goToRelativeSlide) {
       if (Math.abs(dominant) >= SWIPE_THRESHOLD_PX) goToRelativeSlide(dominant > 0 ? 1 : -1);
     },
     onKeyDown(event) {
+      if (event.target.closest && event.target.closest('input, textarea, select')) return; // typing a name must not change slides
       if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(event.key)) {
         event.preventDefault();
         goToRelativeSlide(1);

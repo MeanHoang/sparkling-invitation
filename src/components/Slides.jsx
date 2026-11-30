@@ -1,8 +1,9 @@
 // The slides of an invitation. Each root has data-slide-id; children marked data-in animate in when the slide appears.
 import { useEffect, useRef } from 'preact/hooks';
 import { gsap } from 'gsap';
-import { EVENT_TYPES, parseEventDate } from '../lib/templates.js';
-import { downloadCalendarFile } from '../lib/calendar.js';
+import { buildInvitationTitle, parseEventDate } from '../lib/templates.js';
+import { buildMapsLink } from '../lib/mapsLink.js';
+import { RsvpForm } from './Rsvp.jsx';
 import { Backdrop } from './Backdrop.jsx';
 import { Icon } from './Icon.jsx';
 import { renderCover } from './Covers.jsx';
@@ -78,7 +79,7 @@ export function WhenSlide({ config, active }) {
 export function WhereSlide({ config, active }) {
   const routeRef = useRef(null);
   const pinRef = useRef(null);
-  const mapsUrl = config.address ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(config.address) : '';
+  const mapsUrl = buildMapsLink(config);
 
   // Draw the route line and drop the pin each time this slide appears.
   useEffect(() => {
@@ -94,7 +95,7 @@ export function WhereSlide({ config, active }) {
       <div class="slide-inner">
         <p class="kicker" data-in>Địa điểm</p>
         <h2 class="place" data-in>{config.place}</h2>
-        <p class="address" data-in>{config.address}</p>
+        {config.address && <p class="address" data-in>{config.address}</p>}
         <svg class="route" viewBox="0 0 300 90" aria-hidden="true" data-in>
           <path ref={routeRef} class="route-line" pathLength="100" d="M8 78 C 70 78, 70 22, 140 40 S 232 80, 270 26" />
           <g class="pin-holder"><circle class="pin-dot" ref={pinRef} cx="270" cy="26" r="7" /></g>
@@ -105,35 +106,35 @@ export function WhereSlide({ config, active }) {
   );
 }
 
-export function FinalSlide({ config, active, onShare }) {
-  const eventType = EVENT_TYPES[config.type] || EVENT_TYPES.birthday;
-  const noteRef = useRef(null);
+export function FinalSlide({ config, invitationId, isPreview }) {
+  const eventDate = parseEventDate(config.date, config.time);
+  const mapsLink = buildMapsLink(config);
   const phoneNumber = (config.contact || '').replace(/[^\d+]/g, '');
-  const hasDate = Boolean(parseEventDate(config.date, config.time));
-
-  // Light the note up word by word each time this slide appears.
-  useEffect(() => {
-    if (!active || !noteRef.current) return undefined;
-    const words = noteRef.current.querySelectorAll('.note-word');
-    const tween = gsap.fromTo(words, { opacity: 0.18 }, { opacity: 1, stagger: 0.1, duration: 0.4, delay: 0.7 });
-    return () => tween.kill();
-  }, [active, config.note]);
+  const dateText = eventDate
+    ? `${eventDate.toLocaleDateString('vi-VN', { weekday: 'long' })}, ${eventDate.getDate()} tháng ${eventDate.getMonth() + 1}, ${eventDate.getFullYear()}${config.time ? ` · ${config.time}` : ''}`
+    : '';
 
   return (
     <SlideShell id="final" config={config}>
-      <div class="slide-inner">
-        <p class="kicker" data-in>Lời nhắn</p>
-        <p class="note" ref={noteRef} data-in>
-          {(config.note || '').split(/\s+/).filter(Boolean).map((word, index) => <span class="note-word" key={index}>{word} </span>)}
-        </p>
-        <div class="final-mark" data-in aria-hidden="true"><span>{Array.from(config.host || 'T')[0].toUpperCase()}</span></div>
-        <h2 class="closing" data-in>{eventType.closing}</h2>
-        <p class="sign" data-in>{config.host}</p>
-        <div class="action-row" data-in>
-          {phoneNumber && <a class="btn solid" href={`tel:${phoneNumber}`}>Xác nhận tham dự<Icon name="arrow" size={18} /></a>}
-          {hasDate && <button type="button" class="btn" onClick={() => downloadCalendarFile(config)}><Icon name="calendar" size={18} />Thêm vào lịch</button>}
-          <button type="button" class="btn" onClick={onShare}>Chia sẻ</button>
+      <div class="slide-inner final-inner">
+        <p class="kicker" data-in>Tóm tắt thiệp mời</p>
+        <div class="summary" data-in>
+          <h2 class="summary-title">{buildInvitationTitle(config)}</h2>
+          <ul class="summary-list">
+            {dateText && <li><Icon name="calendar" size={20} /><span>{dateText}</span></li>}
+            <li>
+              <Icon name="pin" size={20} />
+              <span>
+                {config.place}
+                {config.address && <small>{config.address}</small>}
+                {mapsLink && <a class="summary-link" href={mapsLink} target="_blank" rel="noopener">Mở bản đồ</a>}
+              </span>
+            </li>
+            {phoneNumber && <li><Icon name="phone" size={20} /><span>Liên hệ: <a class="summary-link" href={`tel:${phoneNumber}`}>{config.contact}</a></span></li>}
+          </ul>
+          {config.note && <p class="summary-note">“{config.note}”</p>}
         </div>
+        <RsvpForm invitationId={invitationId} isPreview={isPreview} />
       </div>
     </SlideShell>
   );

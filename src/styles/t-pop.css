@@ -38,7 +38,6 @@
 .story[data-template='pop'] .route-line { stroke: var(--ink); stroke-width: 4; stroke-dasharray: 100; }
 .story[data-template='pop'] .pin-dot { fill: var(--accent); stroke: var(--ink); stroke-width: 4; }
 .story[data-template='pop'] .note { font-weight: 800; letter-spacing: -.03em; }
-.story[data-template='pop'] .closing { font-style: normal; font-weight: 800; color: var(--accent2); }
 .story[data-template='pop'] .btn { border: 3px solid var(--ink); border-radius: 14px; box-shadow: 4px 4px 0 var(--ink); color: var(--ink); background: #fff; font-weight: 700; }
 .story[data-template='pop'] .btn:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
 .story[data-template='pop'] .btn.solid { background: var(--accent); color: var(--on-accent); border-color: var(--ink); }
@@ -47,5 +46,13 @@
 .story[data-template='pop'] .bar.is-active::after { background: var(--ink); }
 .story[data-template='pop'] .music-button { background: #fff; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
 
-.story[data-template='pop'] .sign { font-style: normal; font-weight: 800; background: var(--accent2); color: #fff; padding: 6px 18px; border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); transform: rotate(-3deg); font-size: 18px; margin-top: 12px; }
 .story[data-template='pop'] .countdown { font-weight: 600; color: var(--ink); }
+
+.story[data-template='pop'] .final-inner { background: #fff; border: 4px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); border-radius: 26px; padding: 40px 26px 26px; width: calc(100% - 32px); }
+.story[data-template='pop'] .summary-title { color: var(--ink); text-shadow: .04em .04em 0 var(--accent); font-weight: 800; letter-spacing: -.03em; }
+.story[data-template='pop'] .summary-list { border-color: var(--ink); border-width: 3px 0; }
+.story[data-template='pop'] .rsvp input, .story[data-template='pop'] .rsvp textarea { border: 3px solid var(--ink); border-radius: 14px; background: #fff; box-shadow: 4px 4px 0 var(--ink); }
+.story[data-template='pop'] .rsvp-choice { border: 3px solid var(--ink); border-radius: 14px; background: #fff; box-shadow: 3px 3px 0 var(--ink); font-weight: 700; }
+.story[data-template='pop'] .rsvp-choice[aria-pressed='true'] { background: var(--accent2); color: #fff; }
+.story[data-template='pop'] .rsvp-done { border: 3px solid var(--ink); border-radius: 18px; background: var(--accent); color: var(--on-accent); }
+.story[data-template='pop'] .rsvp-note { color: var(--on-accent); }

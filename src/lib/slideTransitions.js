@@ -25,6 +25,9 @@ export function playSlideTransition(kind, outgoingSlide, incomingSlide, directio
     const hiddenInset = direction > 0 ? 'inset(0% 0% 100% 0%)' : 'inset(100% 0% 0% 0%)';
     timeline.fromTo(incomingSlide, { clipPath: hiddenInset }, { clipPath: 'inset(0% 0% 0% 0%)', duration: DURATION + 0.15, ease: 'power4.inOut' }, 0);
     timeline.to(outgoingSlide, { scale: 1.06, duration: DURATION + 0.15, ease: 'power2.inOut' }, 0);
+  } else if (effectiveKind === 'veil') {
+    timeline.fromTo(incomingSlide, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: DURATION + 0.2, ease: 'power2.out' }, 0.15);
+    timeline.to(outgoingSlide, { autoAlpha: 0, y: -28, duration: DURATION, ease: 'power2.in' }, 0);
   } else if (effectiveKind === 'circle') {
     timeline.fromTo(incomingSlide, { clipPath: 'circle(0% at 50% 55%)' }, { clipPath: 'circle(150% at 50% 55%)', duration: DURATION + 0.2, ease: 'power3.inOut' }, 0);
     timeline.to(outgoingSlide, { scale: 0.94, duration: DURATION + 0.2, ease: 'power2.inOut' }, 0);
@@ -56,8 +59,8 @@ export function playSlideContentEntrance(slide) {
 }
 
 function finish(outgoingSlide, incomingSlide, onDone) {
-  gsap.set(outgoingSlide, { autoAlpha: 0, clearProps: 'transform,clipPath,scale,zIndex' });
-  gsap.set(incomingSlide, { clearProps: 'transform,clipPath,scale,zIndex' });
+  gsap.set(outgoingSlide, { autoAlpha: 0, clearProps: 'transform,clipPath,scale,zIndex,y' });
+  gsap.set(incomingSlide, { clearProps: 'transform,clipPath,scale,zIndex,y' });
   gsap.set(incomingSlide, { autoAlpha: 1 });
   onDone();
 }

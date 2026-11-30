@@ -6,7 +6,7 @@ export function renderCover(config) {
   const isBirthday = config.type === 'birthday';
   const highlightLabel = isBirthday && facts.highlight ? 'tuổi' : '';
   if (config.template === 'gold') return <GoldCover facts={facts} />;
-  if (config.template === 'neon') return <NeonCover facts={facts} />;
+  if (config.template === 'luxe') return <LuxeCover facts={facts} />;
   if (config.template === 'dream') return <DreamCover facts={facts} />;
   if (config.template === 'retro') return <RetroCover facts={facts} config={config} />;
   if (config.template === 'pop') return <PopCover facts={facts} highlightLabel={highlightLabel} />;
@@ -71,22 +71,6 @@ function GoldCover({ facts }) {
   );
 }
 
-// Night club flyer: giant ghost numeral behind, outlined wide type, glowing duotone photo.
-function NeonCover({ facts }) {
-  const ghost = facts.highlight || facts.monogram;
-  return (
-    <div class="cover cover-neon">
-      <div class="ghost" aria-hidden="true">{ghost}</div>
-      <p class="kicker" data-in>{facts.kicker}</p>
-      <div class="neon-body">
-        {facts.photo && <figure class="duotone" data-in><img src={facts.photo} alt="Ảnh bìa thiệp" decoding="async" /></figure>}
-        <TitleWords words={facts.titleWords} />
-      </div>
-      <div class="ticker" aria-hidden="true"><div class="ticker-track">{[0, 1, 2, 3].map((copy) => <span key={copy}>{facts.dateShort}  //  {facts.time}  //  {facts.place}  //  </span>)}</div></div>
-    </div>
-  );
-}
-
 // Soft frosted card floating on drifting colour.
 function DreamCover({ facts }) {
   return (
@@ -135,6 +119,32 @@ function PopCover({ facts, highlightLabel }) {
       <p class="kicker" data-in>{facts.kicker}</p>
       <TitleWords words={facts.titleWords} />
       <figure class="pop-photo" data-in><PhotoOrMonogram facts={facts} className="pop-media" /></figure>
+    </div>
+  );
+}
+
+// Boutique / cosmetics look: a quiet portrait photo with a thin offset frame, a round lettered seal, light serif type, lots of air.
+function LuxeCover({ facts }) {
+  const sealText = `${facts.dateShort} · ${facts.highlight ? `${facts.highlight} tuổi` : facts.issueLabel} · `;
+  return (
+    <div class="cover cover-luxe">
+      <p class="luxe-brand" data-in>{facts.issueLabel}</p>
+      <div class="luxe-main">
+        <figure class="luxe-photo" data-in>
+          <PhotoOrMonogram facts={facts} className="luxe-media" />
+          <svg class="luxe-seal" viewBox="0 0 120 120" aria-hidden="true">
+            <defs><path id="luxe-seal-path" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0" /></defs>
+            <text><textPath href="#luxe-seal-path" textLength="270" lengthAdjust="spacing">{sealText.toUpperCase()}</textPath></text>
+            <text class="seal-mark" x="60" y="68" text-anchor="middle">{facts.monogram}</text>
+          </svg>
+        </figure>
+        <div class="luxe-text">
+          <p class="kicker" data-in>{facts.kicker}</p>
+          <TitleWords words={facts.titleWords} />
+          <i class="luxe-rule" data-in />
+          <p class="luxe-date" data-in>{facts.dateSpaced}</p>
+        </div>
+      </div>
     </div>
   );
 }
