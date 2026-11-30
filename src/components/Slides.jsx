@@ -118,7 +118,7 @@ export function WhereSlide({ config, active }) {
         <p class="address" data-in>{config.address}</p>
         <svg class="route" viewBox="0 0 300 120" aria-hidden="true" data-in>
           <path ref={routeRef} class="route-line" pathLength="100" d="M10 104 C 70 104, 70 28, 140 50 S 235 104, 276 40" />
-          <g ref={pinRef} transform="translate(276 40)"><text font-size="30" text-anchor="middle" y="-4">📍</text></g>
+          <g transform="translate(276 40)"><g ref={pinRef}><text font-size="30" text-anchor="middle" y="-4">📍</text></g></g>
         </svg>
         {mapsUrl && <a class="btn solid" data-in href={mapsUrl} target="_blank" rel="noopener">Mở bản đồ</a>}
       </div>

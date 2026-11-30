@@ -172,7 +172,7 @@ button { font: inherit; }
 @media (max-height: 640px) { .gallery-grid { gap: 10px; width: min(70vw, 360px); } }
 
 /* when / where / final */
-.day-number { font-family: var(--font-title); font-weight: 800; line-height: .9; font-size: clamp(120px, 34vw, 280px); color: var(--accent); font-variant-numeric: tabular-nums; }
+.day-number { font-family: var(--font-title); font-weight: 800; line-height: 1; margin-bottom: 6px; font-size: clamp(120px, 34vw, 280px); color: var(--accent); font-variant-numeric: tabular-nums; }
 .month-year { margin: 0; font-size: 22px; font-weight: 600; }
 .weekday { margin: 0; text-transform: capitalize; opacity: .9; }
 .time-chip { margin-top: 10px; padding: 10px 26px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-family: var(--font-title); font-size: 30px; font-weight: 800; }
