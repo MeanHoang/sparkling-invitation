@@ -209,8 +209,8 @@ async function uploadAudioToBlob(file) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 3 * UPLOAD_TIMEOUT_MS);
   try {
-    const { upload } = await import('@vercel/blob/client');
-    const blob = await upload(`audios/${file.name.replace(/[^A-Za-z0-9._-]/g, '_')}`, file, {
+    const { uploadPresigned } = await import('@vercel/blob/client');
+    const blob = await uploadPresigned(`audios/${file.name.replace(/[^A-Za-z0-9._-]/g, '_')}`, file, {
       access: 'public',
       handleUploadUrl: '/api/blob-token',
       headers: adminHeaders(),
