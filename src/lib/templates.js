@@ -113,7 +113,7 @@ export function buildDisplayConfig(config) {
     date: config.date || formatDateInput(new Date(Date.now() + 14 * 86400000)),
     place: config.place || 'Tên địa điểm',
     address: config.address || 'Địa chỉ buổi tiệc',
-    note: config.note || 'Lời nhắn của bạn sẽ hiện ở đây.',
+    note: config.note,
   };
 }
 
