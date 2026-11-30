@@ -1,6 +1,6 @@
 // The management app. Home = the list of invitations. Click one (or add a new one) to go inside it: tabs "Soạn thiệp" and "Thống kê".
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { buildDefaultConfig, buildDisplayConfig, normalizeConfig, buildInvitationTitle } from '../lib/templates.js';
+import { buildDefaultConfig, buildDisplayConfig, normalizeConfig } from '../lib/templates.js';
 import { saveInvitation, loadInvitation } from '../lib/api.js';
 import { isGoogleMapsUrl } from '../lib/mapsLink.js';
 import { StatsPage } from './StatsPage.jsx';
@@ -127,7 +127,7 @@ export function Editor() {
         <div class="header-row">
           <div class="title-block">
             <button type="button" class="back-link" onClick={goBackToList}>← Danh sách thiệp</button>
-            <h1>{savedInvitation || config.host ? buildInvitationTitle(config) : 'Thiệp mới'}</h1>
+            <h1>{config.title.trim() ? config.title : 'Thiệp mới'}</h1>
           </div>
           {detailTab !== 'stats' && (
             <div class="header-actions">
@@ -173,17 +173,13 @@ export function Editor() {
           )}
         </form>
         <div class="preview-column">
-          <PreviewPanel config={previewConfig} />
-          {savedInvitation && (
-            <div class="share-box" data-testid="share-box">
-              <p class="share-title">Link thiệp của bạn</p>
-              <div class="share-row">
-                <input class="share-link" readOnly value={invitationUrl} onFocus={(event) => event.target.select()} aria-label="Link thiệp" />
-                <button type="button" class="btn" onClick={copyLink}>{hasCopied ? 'Đã chép ✓' : 'Sao chép'}</button>
-                <a class="btn solid" href={invitationUrl} target="_blank" rel="noopener">Mở thiệp</a>
-              </div>
+          <PreviewPanel config={previewConfig} toolbarExtra={savedInvitation && (
+            <div class="share-row" data-testid="share-box">
+              <input class="share-link" readOnly value={invitationUrl} onFocus={(event) => event.target.select()} aria-label="Link thiệp" />
+              <button type="button" class="btn" onClick={copyLink}>{hasCopied ? 'Đã chép ✓' : 'Sao chép'}</button>
+              <a class="btn solid" href={invitationUrl} target="_blank" rel="noopener">Mở thiệp</a>
             </div>
-          )}
+          )} />
         </div>
       </div>
       )}
@@ -195,7 +191,7 @@ export function Editor() {
 
 function listMissingRequiredFields(config) {
   const missing = [];
-  if (!config.host.trim()) missing.push('tên người mời');
+  if (!config.title.trim()) missing.push('tiêu đề thiệp');
   if (!config.date) missing.push('ngày tổ chức');
   if (!config.place.trim()) missing.push('tên địa điểm');
   return missing;

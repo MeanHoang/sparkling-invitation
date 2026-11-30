@@ -71,7 +71,6 @@ export function buildDefaultConfig() {
     language: 'vi',
     template: 'luxe',
     palette: 'pearl',
-    host: '',
     title: '',
     highlight: '',
     date: '',
@@ -95,6 +94,7 @@ export function normalizeConfig(rawConfig) {
   return {
     ...defaults,
     ...config,
+    title: config.title || config.host || '',
     colors: { ...defaults.colors, ...(config.colors || {}) },
     photos: { cover: config.photos?.cover || '', gallery: config.photos?.gallery || [] },
     music: normalizeMusic(config.music, defaults.music),
@@ -114,7 +114,7 @@ export function buildDisplayConfig(config) {
   const sample = getTexts(config.language).sample;
   return {
     ...config,
-    host: config.host || sample.host,
+    title: config.title || sample.title,
     date: config.date || formatDateInput(new Date(Date.now() + 14 * 86400000)),
     place: config.place || sample.place,
     address: config.address || sample.address,
@@ -147,8 +147,7 @@ export function buildThemeVariables(config) {
 }
 
 export function buildInvitationTitle(config) {
-  if (config.title) return config.title;
-  return getTexts(config.language).event.titleTemplate.replace('{host}', config.host || '...');
+  return config.title || '';
 }
 
 export function buildSlideIds(config) {
@@ -167,9 +166,8 @@ export function buildCoverFacts(config) {
   return {
     kicker: eventText.kicker,
     issueLabel: eventText.issueLabel,
-    ageLabel: texts.ageLabel,
     titleWords: buildInvitationTitle(config).split(/\s+/).filter(Boolean),
-    monogram: Array.from(config.host || 'T')[0].toUpperCase(),
+    monogram: Array.from(config.title || 'T')[0].toUpperCase(),
     highlight: config.highlight,
     dateShort: eventDate ? `${pad(eventDate.getDate())}.${pad(eventDate.getMonth() + 1)}.${eventDate.getFullYear()}` : '',
     dateSpaced: eventDate ? `${pad(eventDate.getDate())} · ${pad(eventDate.getMonth() + 1)} · ${eventDate.getFullYear()}` : '',

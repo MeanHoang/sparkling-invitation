@@ -69,7 +69,7 @@ function buildInitialPreviewConfig(sampleOptions) {
     ...buildDefaultConfig(),
     template: sampleOptions.template,
     palette: sampleOptions.palette,
-    host: 'Bé Bông',
+    title: 'Sinh nhật của Bông',
     highlight: '5',
     date: '2026-12-20',
     time: '17:30',

@@ -1,7 +1,7 @@
 // "Danh sách thiệp" tab: every invitation in one table, with add, edit, open and stats actions.
 import { useEffect, useState } from 'preact/hooks';
 import { loadInvitationList, loadStats, deleteInvitation } from '../lib/api.js';
-import { findTemplate, buildInvitationTitle } from '../lib/templates.js';
+import { findTemplate } from '../lib/templates.js';
 
 export function InvitationList({ onCreate, onOpen }) {
   const [invitations, setInvitations] = useState(null);
@@ -102,7 +102,7 @@ export function InvitationList({ onCreate, onOpen }) {
 }
 
 function buildRowTitle(invitation) {
-  return buildInvitationTitle(invitation) || 'Thiệp chưa đặt tên';
+  return invitation.title || 'Thiệp chưa đặt tên';
 }
 
 function describeKind(invitation) {

@@ -4,12 +4,11 @@ import { getTexts } from '../lib/i18n.js';
 
 export function renderCover(config) {
   const facts = { ...buildCoverFacts(config), coverPhotoAlt: getTexts(config.language).coverPhotoAlt };
-  const highlightLabel = facts.highlight ? facts.ageLabel : '';
   if (config.template === 'gold') return <GoldCover facts={facts} />;
   if (config.template === 'luxe') return <LuxeCover facts={facts} />;
   if (config.template === 'dream') return <DreamCover facts={facts} />;
   if (config.template === 'retro') return <RetroCover facts={facts} config={config} />;
-  if (config.template === 'pop') return <PopCover facts={facts} highlightLabel={highlightLabel} />;
+  if (config.template === 'pop') return <PopCover facts={facts} />;
   return <EditorialCover facts={facts} />;
 }
 
@@ -112,10 +111,10 @@ function RetroCover({ facts, config }) {
 }
 
 // Flat graphic poster: chunky outlined title, sticker badge with the number, bold photo shape.
-function PopCover({ facts, highlightLabel }) {
+function PopCover({ facts }) {
   return (
     <div class="cover cover-pop">
-      <div class="sticker" data-in><b>{facts.highlight || '★'}</b>{highlightLabel && <small>{highlightLabel}</small>}</div>
+      <div class="sticker" data-in><b>{facts.highlight || '★'}</b></div>
       <p class="kicker" data-in>{facts.kicker}</p>
       <TitleWords words={facts.titleWords} />
       <figure class="pop-photo" data-in><PhotoOrMonogram facts={facts} className="pop-media" /></figure>
@@ -125,7 +124,7 @@ function PopCover({ facts, highlightLabel }) {
 
 // Boutique / cosmetics look: a quiet portrait photo with a thin offset frame, a round lettered seal, light serif type, lots of air.
 function LuxeCover({ facts }) {
-  const sealText = `${facts.dateShort} · ${facts.highlight ? `${facts.highlight} ${facts.ageLabel}` : facts.issueLabel} · `;
+  const sealText = `${facts.dateShort} · ${facts.highlight || facts.issueLabel} · `;
   return (
     <div class="cover cover-luxe">
       <p class="luxe-brand" data-in>{facts.issueLabel}</p>

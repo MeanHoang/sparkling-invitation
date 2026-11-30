@@ -4,17 +4,20 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 const DESKTOP_SIZE = { width: 1280, height: 720 };
 const PHONE_SIZE = { width: 390, height: 780 };
 
-export function PreviewPanel({ config }) {
+export function PreviewPanel({ config, toolbarExtra }) {
   const [deviceKind, setDeviceKind] = useState('desktop');
   const [isExpanded, setIsExpanded] = useState(false);
   const smallFrameStopRef = useRef(null);
   const isDesktop = deviceKind === 'desktop';
   return (
     <section class="preview-panel" aria-label="Xem trước thiệp">
-      <div class="preview-tabs" role="tablist">
-        {[['desktop', 'Máy tính'], ['phone', 'Điện thoại']].map(([kind, label]) => (
-          <button type="button" key={kind} role="tab" aria-selected={deviceKind === kind} class={deviceKind === kind ? 'tab is-active' : 'tab'} onClick={() => setDeviceKind(kind)}>{label}</button>
-        ))}
+      <div class="preview-toolbar">
+        <div class="preview-tabs" role="tablist">
+          {[['desktop', 'Máy tính'], ['phone', 'Điện thoại']].map(([kind, label]) => (
+            <button type="button" key={kind} role="tab" aria-selected={deviceKind === kind} class={deviceKind === kind ? 'tab is-active' : 'tab'} onClick={() => setDeviceKind(kind)}>{label}</button>
+          ))}
+        </div>
+        {toolbarExtra}
       </div>
       <div class={`preview-stage mode-${deviceKind}`}>
         <ScaledFrame stopRef={smallFrameStopRef} key={deviceKind} title={isDesktop ? 'Xem trước trên máy tính' : 'Xem trước trên điện thoại'} size={isDesktop ? DESKTOP_SIZE : PHONE_SIZE} config={config} kind={deviceKind} onExpand={() => { if (smallFrameStopRef.current) smallFrameStopRef.current(); setIsExpanded(true); }} />

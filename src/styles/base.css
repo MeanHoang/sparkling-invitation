@@ -95,7 +95,7 @@ button { font: inherit; color: inherit; }
 /* preview */
 .preview-column { position: sticky; top: 12px; }
 .preview-panel { position: static; }
-.preview-tabs { display: inline-flex; gap: 4px; padding: 4px; background: #e6e3dc; border-radius: 999px; margin-bottom: 14px; }
+.preview-tabs { display: inline-flex; gap: 4px; padding: 4px; background: #e6e3dc; border-radius: 999px; flex: none; }
 .tab { border: 0; background: transparent; padding: 8px 16px; border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 500; color: #5b5953; }
 .tab.is-active { background: #fff; color: #111; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
 .preview-stage { display: flex; gap: 24px; align-items: flex-end; }
@@ -239,3 +239,9 @@ button { font: inherit; color: inherit; }
 .title-block { min-width: 0; }
 .title-block h1 { overflow-wrap: anywhere; }
 .header-actions { flex: none; }
+
+.preview-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.preview-toolbar .share-row { flex: 1; min-width: 260px; flex-wrap: nowrap; }
+.preview-toolbar .share-link { margin-top: 0; padding: 9px 12px; }
+.preview-toolbar .btn { padding: 9px 16px; white-space: nowrap; }
+@media (max-width: 640px) { .preview-toolbar .share-row { flex-wrap: wrap; } }

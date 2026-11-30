@@ -74,8 +74,7 @@ export function ContentSection({ config, onChange }) {
   const mapsLinkProblem = Boolean(config.mapsUrl && !isGoogleMapsUrl(config.mapsUrl.trim()));
   return (
     <Section number="2" title="Nội dung thiệp">
-      <label class="field">Tên người mời *<input value={config.host} maxLength={60} onInput={(event) => onChange({ host: event.target.value })} placeholder="Ví dụ: Bé Bông" /></label>
-      <label class="field">Tiêu đề (để trống sẽ tự tạo)<input value={config.title} maxLength={90} onInput={(event) => onChange({ title: event.target.value })} placeholder="Ví dụ: Sinh nhật 5 tuổi của Bông" /></label>
+      <label class="field">Tiêu đề thiệp *<input value={config.title} maxLength={90} onInput={(event) => onChange({ title: event.target.value })} placeholder="Ví dụ: Sinh nhật của Bông" /></label>
       <label class="field">Con số nổi bật, ví dụ tuổi (tuỳ chọn)<input value={config.highlight} maxLength={6} inputMode="numeric" onInput={(event) => onChange({ highlight: event.target.value })} placeholder="Ví dụ: 5" /></label>
       <div class="field-row">
         <label class="field">Ngày tổ chức *<input type="date" value={config.date} onInput={(event) => onChange({ date: event.target.value })} /></label>
