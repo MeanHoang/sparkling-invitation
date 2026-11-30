@@ -99,15 +99,24 @@ function ScaledFrame({ title, size, config, kind, onExpand, stopRef }) {
   const [scale, setScale] = useState(0.4);
 
   useEffect(() => {
+    // Fit the whole device (plus the toolbar above and the buttons below) inside the visible screen, so no scrolling is needed to see it all.
     const measure = () => {
       const holder = holderRef.current;
       if (!holder) return; // the frame was just removed: nothing to measure
-      const maxHeight = Math.max(260, window.innerHeight - 150);
-      setScale(Math.min(1, holder.clientWidth / size.width, maxHeight / size.height));
+      const panel = holder.closest('.preview-panel');
+      const toolbarHeight = panel ? panel.querySelector('.preview-toolbar').offsetHeight + 14 : 60;
+      const footer = holder.querySelector('.frame-footer');
+      const footerHeight = footer ? footer.offsetHeight + 14 : 56;
+      const pinnedHeaderHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pinned-header-height')) || 0;
+      const deviceRing = kind === 'phone' ? 26 : 18; // the dark frame drawn around the screen
+      const maxHeight = Math.max(220, window.innerHeight - pinnedHeaderHeight - 12 - toolbarHeight - footerHeight - deviceRing - 16);
+      setScale(Math.min(1, (holder.clientWidth - deviceRing) / size.width, maxHeight / size.height));
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(holderRef.current);
+    const pinnedHeader = document.querySelector('.editor-header.is-pinned');
+    if (pinnedHeader) observer.observe(pinnedHeader);
     window.addEventListener('resize', measure);
     return () => {
       observer.disconnect();
