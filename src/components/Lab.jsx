@@ -1,11 +1,12 @@
 // Design lab (dev tool, /lab): every template side by side, as phone and as desktop, so the whole set can be judged at once.
-// /lab?slide=2&palette=1 shows slide 2 (0-based) with the 2nd palette of each template.
+// /lab?slide=2&palette=1&only=phone|tablet|desktop shows slide 2 (0-based) with the 2nd palette of each template.
 import { TEMPLATES } from '../lib/templates.js';
 
 const PHONE = { width: 390, height: 780, scale: 0.46 };
 const DESKTOP = { width: 1280, height: 720, scale: 0.28 };
 const ONLY_PHONE = { width: 390, height: 780, scale: 0.5 };
 const ONLY_DESKTOP = { width: 1280, height: 720, scale: 0.3 };
+const ONLY_TABLET = { width: 768, height: 1024, scale: 0.36 };
 
 export function Lab() {
   const params = new URLSearchParams(location.search);
@@ -14,7 +15,7 @@ export function Lab() {
   const photo = params.get('photo') || '';
   const gallery = params.get('gallery') || '';
   const only = params.get('only'); // 'phone' or 'desktop': one size per template so a whole set fits on one screen
-  const sizes = only === 'phone' ? [ONLY_PHONE] : only === 'desktop' ? [ONLY_DESKTOP] : [PHONE, DESKTOP];
+  const sizes = only === 'phone' ? [ONLY_PHONE] : only === 'desktop' ? [ONLY_DESKTOP] : only === 'tablet' ? [ONLY_TABLET] : [PHONE, DESKTOP];
   return (
     <div class={`lab lab-${only || 'both'}`}>
       {TEMPLATES.map((template) => {

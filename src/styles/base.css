@@ -123,3 +123,4 @@ button { font: inherit; color: inherit; }
 .lab-frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: top left; }
 .lab-phone { grid-template-columns: repeat(6, auto); gap: 14px; padding: 10px; }
 .lab-desktop { grid-template-columns: repeat(3, auto); gap: 14px 18px; padding: 10px; }
+.lab-tablet { grid-template-columns: repeat(6, auto); gap: 14px; padding: 10px; }
