@@ -10,8 +10,16 @@ export const TEMPLATES = [
   { id: 'retro', name: 'Retro Polaroid', vibe: 'Ảnh lưu niệm, hoài cổ', background: '#f4d9a8', accent: '#c0392b', font: 'hand', photoFrame: 'polaroid', decor: 'confetti-dots', transition: 'slide-left', balloons: ['#c0392b', '#e8a33d', '#2f7d6d'] },
 ];
 
-export const BACKGROUND_SWATCHES = ['#ff6a88', '#e0c3fc', '#4facfe', '#51cf66', '#ffd43b', '#f4d9a8', '#f6f3ee', '#1a0638', '#14110a'];
-export const ACCENT_SWATCHES = ['#fff176', '#7c5cc4', '#ff6b6b', '#5ef2ff', '#d9b45a', '#c0392b', '#111111', '#ffffff', '#2f9e44'];
+export const BACKGROUND_SWATCHES = [
+  { hex: '#ff6a88', name: 'Hồng' }, { hex: '#e0c3fc', name: 'Tím nhạt' }, { hex: '#4facfe', name: 'Xanh dương' },
+  { hex: '#51cf66', name: 'Xanh lá' }, { hex: '#ffd43b', name: 'Vàng' }, { hex: '#f4d9a8', name: 'Kem' },
+  { hex: '#f6f3ee', name: 'Trắng ngà' }, { hex: '#1a0638', name: 'Tím đậm' }, { hex: '#14110a', name: 'Đen' },
+];
+export const ACCENT_SWATCHES = [
+  { hex: '#fff176', name: 'Vàng chanh' }, { hex: '#7c5cc4', name: 'Tím' }, { hex: '#ff6b6b', name: 'Đỏ san hô' },
+  { hex: '#5ef2ff', name: 'Xanh ngọc' }, { hex: '#d9b45a', name: 'Vàng đồng' }, { hex: '#c0392b', name: 'Đỏ' },
+  { hex: '#111111', name: 'Đen' }, { hex: '#ffffff', name: 'Trắng' }, { hex: '#2f9e44', name: 'Xanh lá' },
+];
 
 export const EVENT_TYPES = {
   birthday: { name: 'Sinh nhật', emoji: '🎂', kicker: 'Bạn được mời dự sinh nhật', titleTemplate: 'Sinh nhật {host}', closing: 'Hẹn gặp bạn nhé!' },
@@ -24,13 +32,13 @@ export function buildDefaultConfig() {
   return {
     type: 'birthday',
     template: 'confetti',
-    host: 'Minh',
+    host: '',
     title: '',
-    date: formatDateInput(new Date(Date.now() + 14 * 86400000)),
+    date: '',
     time: '18:00',
-    place: 'Nhà hàng ABC',
-    address: '123 Nguyễn Huệ, Quận 1, TP.HCM',
-    note: 'Mang theo nụ cười nhé! Không cần quà, chỉ cần có mặt.',
+    place: '',
+    address: '',
+    note: '',
     contact: '',
     colors: { background: '', accent: '' },
     photos: { cover: '', gallery: [] },
@@ -48,6 +56,18 @@ export function normalizeConfig(rawConfig) {
     colors: { ...defaults.colors, ...(config.colors || {}) },
     photos: { cover: config.photos?.cover || '', gallery: config.photos?.gallery || [] },
     music: { ...defaults.music, ...(config.music || {}) },
+  };
+}
+
+// For the editor preview only: empty fields show friendly sample text so the card never looks broken while being filled in.
+export function buildDisplayConfig(config) {
+  return {
+    ...config,
+    host: config.host || 'Tên bạn',
+    date: config.date || formatDateInput(new Date(Date.now() + 14 * 86400000)),
+    place: config.place || 'Tên địa điểm',
+    address: config.address || 'Địa chỉ buổi tiệc',
+    note: config.note || 'Lời nhắn của bạn sẽ hiện ở đây.',
   };
 }
 

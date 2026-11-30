@@ -10,10 +10,10 @@ export function Decor({ template }) {
 function Balloons({ colors }) {
   const balloons = Array.from({ length: 9 }, (_, index) => ({
     color: colors[index % colors.length],
-    left: 4 + ((index * 37) % 90),
+    left: [2, 88, 9, 93, 5, 85, 12, 90, 1][index],
     duration: 16 + (index % 5) * 3,
     delay: -((index * 2.3) % 14),
-    size: 34 + (index % 3) * 14,
+    size: 28 + (index % 3) * 10,
   }));
   return (
     <div class="decor" aria-hidden="true">

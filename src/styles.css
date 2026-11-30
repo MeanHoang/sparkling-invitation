@@ -241,3 +241,9 @@ button { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .balloon, .flame, .twinkle, .sparkle, .envelope, .next-button { animation: none; }
 }
+
+.header-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.header-row h1 { margin: 0 0 4px; }
+.btn.small { padding: 7px 14px; min-height: 36px; font-size: 13px; background: #fff; color: #444; border-color: #ccc; }
+.field-label strong { color: #ff4d6d; }
+@media (max-width: 600px) { .balloon:nth-child(n+6) { display: none; } .balloon { opacity: .65; } }

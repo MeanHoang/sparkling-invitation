@@ -1,6 +1,6 @@
 // Invitation builder page: a form on the left, a live phone + desktop preview on the right, one button to save and get a link.
-import { useEffect, useState } from 'preact/hooks';
-import { buildDefaultConfig, normalizeConfig } from '../lib/templates.js';
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import { buildDefaultConfig, buildDisplayConfig, normalizeConfig } from '../lib/templates.js';
 import { saveInvitation, loadInvitation } from '../lib/api.js';
 import { PreviewPanel } from './PreviewPanel.jsx';
 import { TemplateSection, ContentSection, PhotoSection, ColorSection, MusicSection } from './EditorSections.jsx';
@@ -22,7 +22,20 @@ export function Editor() {
     setHasCopied(false);
   }
 
+  function startNewInvitation() {
+    localStorage.removeItem(DRAFT_KEY);
+    setConfig(buildDefaultConfig());
+    setSavedInvitation(null);
+    setSaveState({ status: 'idle', message: '' });
+    setHasCopied(false);
+  }
+
   async function saveAndGetLink() {
+    const missingFields = listMissingRequiredFields(config);
+    if (missingFields.length) {
+      setSaveState({ status: 'error', message: `Bạn còn thiếu: ${missingFields.join(', ')}.` });
+      return;
+    }
     setSaveState({ status: 'saving', message: 'Đang lưu…' });
     try {
       const result = await saveInvitation(config, savedInvitation);
@@ -43,11 +56,12 @@ export function Editor() {
     }
   }
 
+  const previewConfig = useMemo(() => buildDisplayConfig(config), [config]);
   const invitationUrl = savedInvitation ? buildInvitationUrl(savedInvitation.id) : '';
   return (
     <div class="editor-page">
       <header class="editor-header">
-        <h1>✨ Tạo thiệp mời</h1>
+        <div class="header-row"><h1>✨ Tạo thiệp mời</h1><button type="button" class="btn small" onClick={startNewInvitation}>Làm thiệp mới</button></div>
         <p>Chọn phong cách, điền thông tin, xem trước ngay bên cạnh rồi lưu để lấy link gửi bạn bè.</p>
       </header>
       <div class="editor-layout">
@@ -75,13 +89,21 @@ export function Editor() {
             )}
           </div>
         </form>
-        <PreviewPanel config={config} />
+        <PreviewPanel config={previewConfig} />
       </div>
     </div>
   );
 }
 
 // ---------- helpers ----------
+
+function listMissingRequiredFields(config) {
+  const missing = [];
+  if (!config.host.trim()) missing.push('tên người mời');
+  if (!config.date) missing.push('ngày tổ chức');
+  if (!config.place.trim()) missing.push('tên địa điểm');
+  return missing;
+}
 
 function loadDraftOrDefault() {
   try {

@@ -27,15 +27,15 @@ export function TemplateSection({ config, onChange }) {
 export function ContentSection({ config, onChange }) {
   return (
     <Section number="2" title="Nội dung thiệp">
-      <label class="field">Tên người mời<input value={config.host} maxLength={60} onInput={(event) => onChange({ host: event.target.value })} placeholder="Ví dụ: Minh" /></label>
-      <label class="field">Tiêu đề (để trống sẽ tự tạo)<input value={config.title} maxLength={90} onInput={(event) => onChange({ title: event.target.value })} placeholder="Sinh nhật Minh" /></label>
+      <label class="field">Tên người mời *<input value={config.host} maxLength={60} onInput={(event) => onChange({ host: event.target.value })} placeholder="Ví dụ: Bé Bông" /></label>
+      <label class="field">Tiêu đề (để trống sẽ tự tạo)<input value={config.title} maxLength={90} onInput={(event) => onChange({ title: event.target.value })} placeholder="Ví dụ: Sinh nhật 5 tuổi của Bông" /></label>
       <div class="field-row">
-        <label class="field">Ngày<input type="date" value={config.date} onInput={(event) => onChange({ date: event.target.value })} /></label>
+        <label class="field">Ngày tổ chức *<input type="date" value={config.date} onInput={(event) => onChange({ date: event.target.value })} /></label>
         <label class="field">Giờ<input type="time" value={config.time} onInput={(event) => onChange({ time: event.target.value })} /></label>
       </div>
-      <label class="field">Tên địa điểm<input value={config.place} maxLength={90} onInput={(event) => onChange({ place: event.target.value })} placeholder="Nhà hàng ABC" /></label>
-      <label class="field">Địa chỉ (dùng để mở Google Maps)<input value={config.address} maxLength={160} onInput={(event) => onChange({ address: event.target.value })} placeholder="123 Nguyễn Huệ, Quận 1" /></label>
-      <label class="field">Lời nhắn<textarea rows={3} maxLength={280} value={config.note} onInput={(event) => onChange({ note: event.target.value })} /></label>
+      <label class="field">Tên địa điểm *<input value={config.place} maxLength={90} onInput={(event) => onChange({ place: event.target.value })} placeholder="Ví dụ: Nhà hàng Hoa Sen" /></label>
+      <label class="field">Địa chỉ (dùng để mở Google Maps)<input value={config.address} maxLength={160} onInput={(event) => onChange({ address: event.target.value })} placeholder="Ví dụ: 25 Lê Lợi, Quận 1, TP.HCM" /></label>
+      <label class="field">Lời nhắn<textarea rows={3} maxLength={280} value={config.note} placeholder="Ví dụ: Mời cả nhà đến chung vui nhé!" onInput={(event) => onChange({ note: event.target.value })} /></label>
       <label class="field">Số điện thoại để khách xác nhận (tuỳ chọn)<input inputMode="tel" value={config.contact} maxLength={30} onInput={(event) => onChange({ contact: event.target.value })} placeholder="0901234567" /></label>
     </Section>
   );
@@ -164,12 +164,13 @@ export function MusicSection({ config, onChange }) {
 // ---------- shared pieces ----------
 
 function ColorPicker({ label, value, swatches, onPick }) {
+  const selectedSwatch = swatches.find((swatch) => swatch.hex.toLowerCase() === value.toLowerCase());
   return (
     <div class="color-picker">
-      <p class="field-label">{label}</p>
+      <p class="field-label">{label}: <strong>{selectedSwatch ? selectedSwatch.name : 'Màu tuỳ chọn'}</strong></p>
       <div class="swatch-row">
-        {swatches.map((color) => (
-          <button type="button" key={color} class={color.toLowerCase() === value.toLowerCase() ? 'swatch is-selected' : 'swatch'} style={{ background: color }} aria-label={`Chọn màu ${color}`} onClick={() => onPick(color)} />
+        {swatches.map((swatch) => (
+          <button type="button" key={swatch.hex} class={swatch === selectedSwatch ? 'swatch is-selected' : 'swatch'} style={{ background: swatch.hex }} title={swatch.name} aria-label={`Chọn màu ${swatch.name}`} onClick={() => onPick(swatch.hex)} />
         ))}
         <label class="swatch custom" title="Chọn màu khác">
           <input type="color" value={value} onInput={(event) => onPick(event.target.value)} aria-label={`${label}: màu tuỳ chọn`} />
