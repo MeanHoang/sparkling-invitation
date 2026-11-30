@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Thiệp mời nhanh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Playfair+Display:wght@500;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Editor view: form on the left, live preview on the right -->
+  <main id="editor" class="editor" hidden>
+    <form id="form" class="panel" autocomplete="off">
+      <h1>Tạo thiệp mời</h1>
+      <p class="hint">Điền thông tin, xem trước bên cạnh, rồi sao chép link gửi bạn bè.</p>
+
+      <label>Loại thiệp
+        <select name="type" id="f-type"></select>
+      </label>
+
+      <div class="field">
+        <span class="label">Mẫu thiệp</span>
+        <div id="themes" class="themes"></div>
+      </div>
+
+      <label>Tên người mời
+        <input name="host" placeholder="Minh" />
+      </label>
+      <label>Tiêu đề (để trống sẽ tự tạo)
+        <input name="title" placeholder="Sinh nhật Minh" />
+      </label>
+      <div class="row">
+        <label>Ngày <input type="date" name="date" /></label>
+        <label>Giờ <input type="time" name="time" /></label>
+      </div>
+      <label>Tên địa điểm
+        <input name="place" placeholder="Nhà hàng ABC" />
+      </label>
+      <label>Địa chỉ (dùng để mở Google Maps)
+        <input name="address" placeholder="123 Nguyễn Huệ, Quận 1" />
+      </label>
+      <label>Lời nhắn
+        <textarea name="note" rows="3"></textarea>
+      </label>
+      <label>Số điện thoại xác nhận tham dự (tuỳ chọn)
+        <input name="contact" inputmode="tel" placeholder="0901234567" />
+      </label>
+
+      <div class="actions">
+        <button type="button" id="copy" class="btn primary">Sao chép link thiệp</button>
+        <a id="open" class="btn" target="_blank" rel="noopener">Mở thiệp</a>
+      </div>
+      <p id="copied" class="hint" aria-live="polite"></p>
+    </form>
+
+    <section class="preview-wrap" aria-label="Xem trước">
+      <div class="preview-label">Xem trước (cuộn trong khung)</div>
+      <div class="phone"><iframe id="preview-frame" title="Xem trước thiệp"></iframe></div>
+    </section>
+  </main>
+
+  <!-- Guest view: opened from a shared link -->
+  <main id="guest" class="guest" hidden>
+    <div id="story-host"></div>
+  </main>
+
+  <script src="templates.js"></script>
+  <script src="story.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
