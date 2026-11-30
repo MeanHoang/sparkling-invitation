@@ -41,3 +41,14 @@
 .story[data-template='gold'] .progress-counter { display: none; }
 .story[data-template='gold'] .next-button { bottom: 54px; }
 .story[data-template='gold'] .music-button { top: 34px; right: 34px; border-color: var(--accent); color: var(--accent); }
+
+.story[data-template='gold'] .final-mark { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--accent); box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px var(--accent); font-family: var(--font-display); font-style: italic; font-size: 26px; color: var(--accent); margin-top: 6px; }
+.story[data-template='gold'] .sign { letter-spacing: .3em; text-transform: uppercase; font-style: normal; font-size: 12px; font-family: var(--font-body); color: var(--accent); }
+@media (min-width: 1000px) and (min-aspect-ratio: 4 / 3) {
+  .cover-gold .title { font-size: clamp(64px, 6.6vw, 118px); }
+  .crest { width: 78px; height: 78px; font-size: 36px; }
+  .arch { width: min(20vw, 250px); max-height: 36vh; }
+  .date-line { font-size: 14px; }
+  .story[data-template='gold'] .day-number { font-size: clamp(160px, 22vw, 340px); }
+  .story[data-template='gold'] .frame-inner { opacity: .55; }
+}

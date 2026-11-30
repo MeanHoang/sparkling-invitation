@@ -126,7 +126,9 @@ export function FinalSlide({ config, active, onShare }) {
         <p class="note" ref={noteRef} data-in>
           {(config.note || '').split(/\s+/).filter(Boolean).map((word, index) => <span class="note-word" key={index}>{word} </span>)}
         </p>
+        <div class="final-mark" data-in aria-hidden="true"><span>{Array.from(config.host || 'T')[0].toUpperCase()}</span></div>
         <h2 class="closing" data-in>{eventType.closing}</h2>
+        <p class="sign" data-in>{config.host}</p>
         <div class="action-row" data-in>
           {phoneNumber && <a class="btn solid" href={`tel:${phoneNumber}`}>Xác nhận tham dự<Icon name="arrow" size={18} /></a>}
           {hasDate && <button type="button" class="btn" onClick={() => downloadCalendarFile(config)}><Icon name="calendar" size={18} />Thêm vào lịch</button>}

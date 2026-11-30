@@ -24,8 +24,12 @@
 .story[data-template='editorial'] .kicker::after { content: ''; flex: 1; height: 1px; background: var(--ink); }
 .story[data-template='editorial'] .when-card { flex-direction: row; align-items: flex-end; gap: 20px; width: 100%; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 8px 0 4px; }
 .story[data-template='editorial'] .day-number { font-weight: 400; font-style: italic; }
-.story[data-template='editorial'] .when-meta { padding-bottom: 14px; }
-.story[data-template='editorial'] .month-year { font-size: 15px; }
+.story[data-template='editorial'] .when-meta { align-self: center; display: flex; flex-direction: column; gap: 4px; border-left: 1px solid var(--ink); padding-left: clamp(14px, 3vw, 36px); }
+.story[data-template='editorial'] .month-year { font-family: var(--font-display); font-style: italic; font-size: clamp(26px, 6.4vw, 72px); line-height: 1; color: var(--ink); white-space: normal; }
+.story[data-template='editorial'] .weekday { font-size: clamp(11px, 1.6vw, 15px); letter-spacing: .24em; text-transform: uppercase; }
+.story[data-template='editorial'] .day-number { font-size: clamp(110px, 30vw, 300px); }
+.story[data-template='editorial'] .sign { width: 100%; max-width: 440px; border-top: 1px solid var(--ink); padding-top: 10px; color: var(--ink); font-size: 26px; }
+.story[data-template='editorial'] .figure-caption, .cover-figure figcaption { font-size: 11px; color: var(--muted); }
 .story[data-template='editorial'] .time-chip { border-radius: 0; background: transparent; color: var(--ink); border: 1px solid var(--ink); font-style: italic; }
 .story[data-template='editorial'] .place { font-weight: 400; font-size: clamp(44px, 10vw, 120px); letter-spacing: -.03em; }
 .story[data-template='editorial'] .route { margin-left: 0; }

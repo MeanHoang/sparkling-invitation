@@ -12,8 +12,7 @@
   border: 1px solid color-mix(in srgb, #fff 70%, transparent); border-radius: 38px;
   box-shadow: 0 30px 80px color-mix(in srgb, var(--ink) 14%, transparent), inset 0 1px 0 rgba(255, 255, 255, .7);
 }
-.story[data-template='dream'] .slide-content { padding: 0 16px; }
-.story[data-template='dream'] .slide-inner { width: min(560px, calc(100% - 32px)); padding: 40px 28px 40px; margin-top: 12px; }
+.story[data-template='dream'] .slide-inner { width: min(560px, calc(100% - 32px)); margin: 12px auto 0; padding: 40px 28px; }
 
 .cover-dream { position: absolute; inset: 0; display: grid; place-items: center; padding: 64px 18px 74px; }
 .glass-card { width: min(520px, 100%); padding: clamp(24px, 4vh, 40px) 28px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
@@ -37,3 +36,18 @@
 .story[data-template='dream'] .gallery-photo { transform: none; border-radius: 26px; border: 4px solid #fff; box-shadow: 0 14px 34px color-mix(in srgb, var(--ink) 18%, transparent); }
 .story[data-template='dream'] .gallery-grid { gap: 10px; width: 100%; }
 .story[data-template='dream'] .progress-bars .bar::after { border-radius: 2px; }
+
+/* each slide gets its own glass shape and, on big screens, its own position */
+.story[data-template='dream'] .slide[data-slide-id='when'] .slide-inner { border-radius: 120px 38px 120px 38px; }
+.story[data-template='dream'] .slide[data-slide-id='where'] .slide-inner { border-radius: 38px 120px 38px 120px; }
+.story[data-template='dream'] .slide[data-slide-id='final'] .slide-inner { border-radius: 200px 200px 38px 38px; padding-top: 64px; }
+.story[data-template='dream'] .slide[data-slide-id='gallery'] .slide-inner { border-radius: 38px; }
+.story[data-template='dream'] .sign { color: var(--accent); font-weight: 600; }
+@media (min-width: 1000px) and (min-aspect-ratio: 4 / 3) {
+  .story[data-template='dream'] .slide-inner { width: min(660px, 46vw); }
+  .story[data-template='dream'] .slide[data-slide-id='when'] .slide-inner { transform: translateX(-18vw); }
+  .story[data-template='dream'] .slide[data-slide-id='where'] .slide-inner { transform: translateX(18vw); }
+  .glass-card { width: min(640px, 48vw); }
+  .cover-dream .title { font-size: clamp(48px, 5.4vw, 92px); }
+  .orb { width: clamp(150px, 20vh, 220px); }
+}

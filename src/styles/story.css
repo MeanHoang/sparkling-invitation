@@ -1,7 +1,7 @@
 /* Shared by every invitation template: structure, slider chrome, envelope. The look lives in the t-*.css files. */
 .story {
   --font-display: 'Newsreader', Georgia, serif; --font-body: 'Inter', system-ui, sans-serif;
-  --muted: color-mix(in srgb, var(--ink) 62%, transparent);
+  --muted: color-mix(in srgb, var(--ink) 74%, transparent);
   --line: color-mix(in srgb, var(--ink) 20%, transparent);
   position: relative; width: 100%; height: 100vh; height: 100dvh; overflow: hidden;
   background: var(--bg); color: var(--ink); font-family: var(--font-body);
@@ -23,7 +23,7 @@
 .grain { position: absolute; inset: -60%; opacity: .09; mix-blend-mode: multiply; background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
 /* type */
-.kicker { margin: 0; font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.kicker { margin: 0; font-size: 13px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
 .title { margin: 0; font-family: var(--font-display); font-weight: 500; line-height: .98; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .word-clip { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .05em .14em; margin: 0 .2em -.14em 0; }
 .word { display: inline-block; }
@@ -39,7 +39,7 @@
 .month-year { margin: 0; font-size: 18px; font-weight: 500; letter-spacing: .04em; white-space: nowrap; }
 .weekday { margin: 0; text-transform: capitalize; color: var(--muted); font-size: 15px; white-space: nowrap; }
 .time-chip { display: inline-flex; align-items: center; gap: 10px; margin-top: 10px; padding: 11px 24px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-family: var(--font-display); font-size: 26px; font-weight: 500; }
-.countdown { margin: 10px 0 0; font-size: 13px; color: var(--muted); letter-spacing: .04em; }
+.countdown { margin: 10px 0 0; font-size: 14px; color: var(--muted); letter-spacing: .04em; }
 .countdown b { font-size: 18px; color: var(--ink); font-weight: 600; }
 
 /* where */
@@ -62,7 +62,7 @@
 
 /* slider chrome */
 .progress { position: absolute; z-index: 20; left: 24px; bottom: 22px; display: flex; align-items: center; gap: 14px; }
-.progress-counter { font-size: 11px; letter-spacing: .2em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.progress-counter { font-size: 12px; letter-spacing: .2em; color: var(--muted); font-variant-numeric: tabular-nums; }
 .progress-bars { display: flex; gap: 4px; }
 .bar { position: relative; width: 30px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; }
 .bar::after { content: ''; position: absolute; left: 0; right: 0; top: 10px; height: 2px; background: var(--line); transition: background .3s; }
@@ -100,4 +100,28 @@
 
 @media (prefers-reduced-motion: reduce) {
   .envelope, .next-button { animation: none; }
+}
+
+.final-mark { display: none; }
+.sign { margin: 6px 0 0; font-family: var(--font-display); font-style: italic; font-size: 20px; color: var(--muted); }
+
+/* big screens get bigger type and more generous spacing, not just the phone layout in the middle of a large canvas */
+@media (min-width: 1000px) and (min-aspect-ratio: 4 / 3) {
+  .slide-inner { max-width: 1240px; gap: 16px; }
+  .kicker { font-size: 15px; letter-spacing: .28em; }
+  .place { font-size: clamp(64px, 7.4vw, 132px); }
+  .address { font-size: 20px; max-width: 40ch; }
+  .note { font-size: clamp(42px, 4.6vw, 84px); max-width: 26ch; }
+  .closing { font-size: clamp(28px, 2.6vw, 42px); }
+  .sign { font-size: 26px; }
+  .month-year { font-size: 24px; }
+  .weekday { font-size: 18px; }
+  .time-chip { font-size: 34px; padding: 14px 32px; }
+  .countdown { font-size: 16px; }
+  .countdown b { font-size: 22px; }
+  .story .btn { font-size: 16px; padding: 14px 30px; min-height: 52px; }
+  .route { width: min(560px, 40vw); }
+  .gallery-grid { max-width: 880px; gap: 22px; }
+  .progress-counter { font-size: 13px; }
+  .env-title { font-size: 40px; }
 }
