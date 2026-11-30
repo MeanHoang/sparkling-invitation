@@ -33,7 +33,7 @@ export function sanitizeInvitationConfig(rawConfig) {
     },
     autoplay: pickAutoplay(config.autoplay),
     music: {
-      mode: ['default', 'custom', 'off'].includes(config.music?.mode) ? config.music.mode : 'default',
+      mode: config.music?.mode === 'custom' ? 'custom' : 'off',
       url: pickUploadUrl(config.music?.url),
       name: clampText(config.music?.name, 80),
     },

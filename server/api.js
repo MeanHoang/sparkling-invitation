@@ -3,7 +3,7 @@
 import { promises as fs, createReadStream } from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { createInvitationRecord, updateInvitationRecord, findInvitationRecordById, addRsvpRecord, listRsvpRecords } from './storage.js';
+import { createInvitationRecord, updateInvitationRecord, findInvitationRecordById, addRsvpRecord, listRsvpRecords, recordEventRecord, getStatsRecord, EVENT_TYPES } from './storage.js';
 import { sanitizeInvitationConfig, sanitizeRsvp } from './sanitize.js';
 
 const UPLOAD_DIR = path.resolve('uploads');
@@ -28,6 +28,10 @@ export async function handleApiRequest(request, response) {
     const rsvpMatch = url.pathname.match(/^\/api\/invitations\/([A-Za-z0-9_-]{4,20})\/rsvps?$/);
     if (rsvpMatch && request.method === 'POST') return await createRsvp(rsvpMatch[1], request, response);
     if (rsvpMatch && request.method === 'GET') return await getRsvps(rsvpMatch[1], url, response);
+    const eventsMatch = url.pathname.match(/^\/api\/invitations\/([A-Za-z0-9_-]{4,20})\/events$/);
+    if (eventsMatch && request.method === 'POST') return await createEvent(eventsMatch[1], request, response);
+    const statsMatch = url.pathname.match(/^\/api\/invitations\/([A-Za-z0-9_-]{4,20})\/stats$/);
+    if (statsMatch && request.method === 'GET') return await getStats(statsMatch[1], url, response);
     if (url.pathname === '/api/uploads' && request.method === 'POST') return await saveUpload(url, request, response);
     if (url.pathname.startsWith('/uploads/') && request.method === 'GET') return await serveUpload(url.pathname, request, response);
     return false;
@@ -64,13 +68,30 @@ async function getInvitation(id, response) {
 }
 
 async function createRsvp(id, request, response) {
-  if (isRsvpRateLimited(request, id)) throw httpError(429, 'Bạn gửi quá nhanh, hãy thử lại sau ít phút.');
+  if (isRateLimited(request, id, 'rsvp', 8)) throw httpError(429, 'Bạn gửi quá nhanh, hãy thử lại sau ít phút.');
   const rsvp = sanitizeRsvp(await readJsonBody(request));
   if (!rsvp) throw httpError(400, 'Hãy nhập tên và chọn tham dự hoặc không.');
   const result = await addRsvpRecord(id, rsvp);
   if (result.status === 'not-found') sendJson(response, 404, { error: 'Không tìm thấy thiệp' });
   else if (result.status === 'full') sendJson(response, 409, { error: 'Thiệp này đã nhận đủ số lượng xác nhận.' });
   else sendJson(response, 201, { ok: true });
+  return true;
+}
+
+async function createEvent(id, request, response) {
+  if (isRateLimited(request, id, 'event', 40)) throw httpError(429, 'Quá nhiều yêu cầu.');
+  const body = await readJsonBody(request);
+  if (!body || !EVENT_TYPES.includes(body.type)) throw httpError(400, 'Loại sự kiện không hợp lệ.');
+  const result = await recordEventRecord(id, body.type);
+  sendJson(response, result.status === 'ok' ? 201 : 404, result.status === 'ok' ? { ok: true } : { error: 'Không tìm thấy thiệp' });
+  return true;
+}
+
+async function getStats(id, url, response) {
+  const result = await getStatsRecord(id, url.searchParams.get('editKey') || '');
+  if (result.status === 'not-found') sendJson(response, 404, { error: 'Không tìm thấy thiệp' });
+  else if (result.status === 'forbidden') sendJson(response, 403, { error: 'Sai khoá chỉnh sửa' });
+  else sendJson(response, 200, result.stats);
   return true;
 }
 
@@ -130,15 +151,15 @@ async function serveUpload(pathname, request, response) {
 
 // ---------- helpers ----------
 
-// At most 8 answers per person per invitation in 10 minutes (in memory; enough to stop a script flooding one invitation).
-const rsvpAttempts = new Map();
-function isRsvpRateLimited(request, invitationId) {
-  const key = `${request.socket.remoteAddress}|${invitationId}`;
+// At most `limit` calls per person per invitation per kind in 10 minutes (in memory; enough to stop a script flooding one invitation).
+const attemptsByKey = new Map();
+function isRateLimited(request, invitationId, kind, limit) {
+  const key = `${request.socket.remoteAddress}|${invitationId}|${kind}`;
   const now = Date.now();
-  const recent = (rsvpAttempts.get(key) || []).filter((time) => now - time < 10 * 60 * 1000);
+  const recent = (attemptsByKey.get(key) || []).filter((time) => now - time < 10 * 60 * 1000);
   recent.push(now);
-  rsvpAttempts.set(key, recent);
-  return recent.length > 8;
+  attemptsByKey.set(key, recent);
+  return recent.length > limit;
 }
 
 async function readJsonBody(request) {

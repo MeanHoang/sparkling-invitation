@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { buildDefaultConfig, buildDisplayConfig, normalizeConfig } from '../lib/templates.js';
 import { saveInvitation, loadInvitation } from '../lib/api.js';
 import { isGoogleMapsUrl } from '../lib/mapsLink.js';
-import { RsvpList } from './RsvpList.jsx';
+import { StatsPage } from './StatsPage.jsx';
 import { PreviewPanel } from './PreviewPanel.jsx';
 import { TemplateSection, PaletteSection, ContentSection, PhotoSection, MusicSection, AutoplaySection } from './EditorSections.jsx';
 import { loadEditorFonts } from '../lib/fonts.js';
@@ -16,6 +16,7 @@ export function Editor() {
   const [savedInvitation, setSavedInvitation] = useState(null); // { id, editKey } of the last save
   const [saveState, setSaveState] = useState({ status: 'idle', message: '' });
   const [hasCopied, setHasCopied] = useState(false);
+  const [activeTab, setActiveTab] = useState('edit'); // 'edit' | 'stats'
 
   useEffect(() => { loadEditorFonts(); loadInvitationForEditing(setConfig, setSavedInvitation); }, []);
   useEffect(() => { localStorage.setItem(DRAFT_KEY, JSON.stringify(config)); }, [config]);
@@ -70,7 +71,13 @@ export function Editor() {
       <header class="editor-header">
         <div class="header-row"><h1>Tạo thiệp mời</h1><button type="button" class="btn small" onClick={startNewInvitation}>Làm thiệp mới</button></div>
         <p>Chọn phong cách, điền thông tin, xem trước ngay bên cạnh rồi lưu để lấy link gửi bạn bè.</p>
+        <div class="page-tabs" role="tablist">
+          {[['edit', 'Soạn thiệp'], ['stats', 'Thống kê']].map(([tab, label]) => (
+            <button type="button" key={tab} role="tab" aria-selected={activeTab === tab} class={activeTab === tab ? 'tab is-active' : 'tab'} onClick={() => setActiveTab(tab)}>{label}</button>
+          ))}
+        </div>
       </header>
+      {activeTab === 'stats' ? <StatsPage invitation={savedInvitation} /> : (
       <div class="editor-layout">
         <form class="editor-form" onSubmit={(event) => event.preventDefault()}>
           <TemplateSection config={config} onChange={updateConfig} />
@@ -95,11 +102,11 @@ export function Editor() {
                 <p class="hint">Sửa tiếp rồi bấm "Lưu thay đổi" — link vẫn giữ nguyên.</p>
               </div>
             )}
-            {savedInvitation && <RsvpList invitation={savedInvitation} />}
           </div>
         </form>
         <PreviewPanel config={previewConfig} />
       </div>
+      )}
     </div>
   );
 }

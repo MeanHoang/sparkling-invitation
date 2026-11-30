@@ -7,6 +7,7 @@ import crypto from 'node:crypto';
 
 const INVITATIONS_FILE = path.resolve('data/invitations.json');
 const RSVPS_FILE = path.resolve('data/rsvps.json');
+const EVENTS_FILE = path.resolve('data/events.json');
 const MAX_RSVPS_PER_INVITATION = 300;
 
 export async function createInvitationRecord(invitationConfig) {
@@ -57,6 +58,42 @@ export async function listRsvpRecords(invitationId, editKey) {
   if (record.editKey !== editKey) return { status: 'forbidden', rsvps: [] };
   const allRsvps = await readJsonFile(RSVPS_FILE);
   return { status: 'ok', rsvps: allRsvps[invitationId] || [] };
+}
+
+// Guest activity counters: 'view' (opened the link), 'open' (opened the envelope), 'finish' (reached the last page).
+// Firestore plan: document "invitations/{id}/stats/summary" with the same counters, incremented with FieldValue.increment.
+export const EVENT_TYPES = ['view', 'open', 'finish'];
+
+export async function recordEventRecord(invitationId, eventType) {
+  if (!(await findInvitationRecordById(invitationId))) return { status: 'not-found' };
+  const allEvents = await readJsonFile(EVENTS_FILE);
+  const events = allEvents[invitationId] || { totals: { view: 0, open: 0, finish: 0 }, byDay: {} };
+  const day = new Date().toISOString().slice(0, 10);
+  events.totals[eventType] += 1;
+  if (eventType === 'view') events.byDay[day] = (events.byDay[day] || 0) + 1;
+  allEvents[invitationId] = events;
+  await writeJsonFile(EVENTS_FILE, allEvents);
+  return { status: 'ok' };
+}
+
+export async function getStatsRecord(invitationId, editKey) {
+  const record = await findInvitationRecordById(invitationId);
+  if (!record) return { status: 'not-found' };
+  if (record.editKey !== editKey) return { status: 'forbidden' };
+  const allEvents = await readJsonFile(EVENTS_FILE);
+  const events = allEvents[invitationId] || { totals: { view: 0, open: 0, finish: 0 }, byDay: {} };
+  const rsvps = (await readJsonFile(RSVPS_FILE))[invitationId] || [];
+  return {
+    status: 'ok',
+    stats: {
+      views: events.totals.view,
+      opens: events.totals.open,
+      finishes: events.totals.finish,
+      rsvpYes: rsvps.filter((rsvp) => rsvp.attending === 'yes').length,
+      rsvpNo: rsvps.filter((rsvp) => rsvp.attending === 'no').length,
+      viewsByDay: events.byDay,
+    },
+  };
 }
 
 // ---------- helpers ----------

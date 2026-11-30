@@ -6,6 +6,7 @@ import { createConfetti } from '../lib/confetti.js';
 import { createMusicPlayer } from '../lib/music.js';
 import { loadTemplateFonts } from '../lib/fonts.js';
 import { getSlideSeconds } from '../lib/autoplay.js';
+import { countOncePerVisit } from '../lib/api.js';
 import { CoverSlide, GallerySlide, WhenSlide, WhereSlide, FinalSlide } from './Slides.jsx';
 import { Envelope } from './Envelope.jsx';
 import { Icon } from './Icon.jsx';
@@ -70,6 +71,7 @@ export function Story({ config, embed, initialSlide = 0, invitationId = '' }) {
   }, []);
 
   function openEnvelope() {
+    if (!embed && invitationId) countOncePerVisit(invitationId, 'open');
     setIsOpened(true);
     celebrate();
     toggleMusic(true);
@@ -106,10 +108,13 @@ export function Story({ config, embed, initialSlide = 0, invitationId = '' }) {
     return () => window.removeEventListener('message', onEditorMessage);
   }, [embed]);
   useEffect(() => {
-    if (embed) window.parent.postMessage({ type: 'preview-music-state', isPlaying: isMusicPlaying, isAvailable: config.music.mode !== 'off' }, '*');
+    if (embed) window.parent.postMessage({ type: 'preview-music-state', isPlaying: isMusicPlaying, isAvailable: musicRef.current.isAvailable }, '*');
   }, [embed, isMusicPlaying, config.music.mode]);
 
   const isLastSlide = activeIndex === slideIds.length - 1;
+  useEffect(() => {
+    if (!embed && invitationId && isOpened && isLastSlide) countOncePerVisit(invitationId, 'finish');
+  }, [isLastSlide, isOpened]);
   const counter = `${String(activeIndex + 1).padStart(2, '0')} / ${String(slideIds.length).padStart(2, '0')}`;
   return (
     <div class="story" ref={storyRef} data-template={template.id} data-transition={template.transition} data-embed={embed ? 'yes' : 'no'} style={buildThemeVariables(config)}>

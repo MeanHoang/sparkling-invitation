@@ -30,6 +30,23 @@ export async function submitRsvp(invitationId, answer) {
   return payload;
 }
 
+// Fire-and-forget: counting a visit must never break the invitation the guest is looking at.
+export function trackEvent(invitationId, type) {
+  fetch(`/api/invitations/${invitationId}/events`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type }),
+    keepalive: true,
+  }).catch(() => {});
+}
+
+export async function loadStats(invitationId, editKey) {
+  const response = await fetch(`/api/invitations/${invitationId}/stats?editKey=${encodeURIComponent(editKey)}`);
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload.error || 'Không tải được thống kê.');
+  return payload;
+}
+
 export async function loadRsvps(invitationId, editKey) {
   const response = await fetch(`/api/invitations/${invitationId}/rsvps?editKey=${encodeURIComponent(editKey)}`);
   const payload = await response.json();
@@ -119,4 +136,12 @@ function decodeWithImageElement(file) {
 
 function replaceExtension(fileName, extension) {
   return fileName.replace(/\.[^.]+$/, '') + '.' + extension;
+}
+
+// Counts one visit per browser tab session, so a refresh does not inflate the numbers.
+export function countOncePerVisit(invitationId, eventType) {
+  const key = `sparkling:counted:${invitationId}:${eventType}`;
+  if (sessionStorage.getItem(key)) return;
+  sessionStorage.setItem(key, '1');
+  trackEvent(invitationId, eventType);
 }

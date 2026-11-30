@@ -1,7 +1,7 @@
 // What a guest opens (/i/<id>), and the live-preview page (/preview) that the editor shows inside its phone and desktop frames.
 import { useEffect, useState } from 'preact/hooks';
 import { Story } from './Story.jsx';
-import { loadInvitation } from '../lib/api.js';
+import { loadInvitation, countOncePerVisit } from '../lib/api.js';
 import { buildDefaultConfig, buildDisplayConfig, normalizeConfig, buildInvitationTitle } from '../lib/templates.js';
 
 export function GuestPage({ invitationId, isPreview }) {
@@ -14,6 +14,7 @@ export function GuestPage({ invitationId, isPreview }) {
     if (isPreview) return listenForEditorConfig(setConfig);
     loadInvitation(invitationId)
       .then((loadedConfig) => {
+        countOncePerVisit(invitationId, 'view');
         const normalized = normalizeConfig(loadedConfig);
         document.title = buildInvitationTitle(normalized);
         setConfig(normalized);
@@ -79,3 +80,4 @@ function buildInitialPreviewConfig(sampleOptions) {
     music: { mode: 'off', url: '', name: '' },
   });
 }
+

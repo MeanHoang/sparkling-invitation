@@ -89,7 +89,7 @@ export function buildDefaultConfig() {
     contact: '',
     colors: { background: '', accent: '' },
     photos: { cover: '', gallery: [] },
-    music: { mode: 'default', url: '', name: '' },
+    music: { mode: 'off', url: '', name: '' },
     autoplay: { enabled: false, speed: 1 },
   };
 }
@@ -103,9 +103,15 @@ export function normalizeConfig(rawConfig) {
     ...config,
     colors: { ...defaults.colors, ...(config.colors || {}) },
     photos: { cover: config.photos?.cover || '', gallery: config.photos?.gallery || [] },
-    music: { ...defaults.music, ...(config.music || {}) },
+    music: normalizeMusic(config.music, defaults.music),
     autoplay: pickAutoplay(config.autoplay),
   };
+}
+
+// Old invitations may still say mode 'default' (the removed built-in melody): that now means no music.
+function normalizeMusic(rawMusic, defaultMusic) {
+  const music = { ...defaultMusic, ...(rawMusic || {}) };
+  return { ...music, mode: music.mode === 'custom' ? 'custom' : 'off' };
 }
 
 // For the editor preview only: empty fields show friendly sample text so the card never looks broken while being filled in.

@@ -166,18 +166,18 @@ export function MusicSection({ config, onChange }) {
     event.target.value = '';
   }
 
+  const isMusicOn = config.music.mode === 'custom';
   return (
     <Section number="5" title="Nhạc nền">
-      <div class="choice-row" role="radiogroup" aria-label="Nhạc nền">
-        {[['default', 'Nhạc có sẵn'], ['custom', 'Nhạc của tôi'], ['off', 'Không nhạc']].map(([mode, label]) => (
-          <button type="button" key={mode} role="radio" aria-checked={config.music.mode === mode} class={config.music.mode === mode ? 'choice is-selected' : 'choice'} onClick={() => selectMode(mode)}>{label}</button>
-        ))}
-      </div>
-      {config.music.mode === 'custom' && (
+      <label class="check-row">
+        <input type="checkbox" checked={isMusicOn} onChange={(event) => toggleMusic(event.target.checked)} />
+        <span>Bật nhạc nền <small>Nhạc tự chạy khi khách mở thiệp và tự lặp lại khi hết bài</small></span>
+      </label>
+      {isMusicOn && (
         <div class="music-upload">
           <button type="button" class="btn" onClick={() => audioInputRef.current.click()}>{config.music.url ? 'Đổi file nhạc' : 'Chọn file nhạc'}</button>
-          <span class="music-name">{config.music.url ? config.music.name : 'Nhận mp3, m4a, wav, ogg (tối đa 12MB)'}</span>
-          {config.music.url && <audio class="music-preview" controls src={config.music.url} />}
+          <span class="music-name">{config.music.url ? config.music.name : 'Nhận mp3, m4a, wav, ogg (tối đa 12MB). Chưa chọn file thì thiệp không có nhạc.'}</span>
+          {config.music.url && <audio class="music-preview" controls loop src={config.music.url} />}
         </div>
       )}
       <input ref={audioInputRef} data-testid="audio-input" type="file" accept="audio/*" hidden onChange={uploadMusic} />
@@ -185,9 +185,9 @@ export function MusicSection({ config, onChange }) {
     </Section>
   );
 
-  function selectMode(mode) {
-    onChange({ music: { ...config.music, mode } });
-    if (mode === 'custom' && !config.music.url) setTimeout(() => audioInputRef.current.click(), 0);
+  function toggleMusic(isChecked) {
+    onChange({ music: { ...config.music, mode: isChecked ? 'custom' : 'off' } });
+    if (isChecked && !config.music.url) setTimeout(() => audioInputRef.current.click(), 0);
   }
 }
 
@@ -195,11 +195,10 @@ export function AutoplaySection({ config, onChange }) {
   const { enabled, speed } = config.autoplay;
   return (
     <Section number="6" title="Cách xem thiệp">
-      <div class="choice-row" role="radiogroup" aria-label="Cách chuyển slide">
-        {[[false, 'Khách tự lăn chuột / vuốt'], [true, 'Tự chạy']].map(([isAuto, label]) => (
-          <button type="button" key={label} role="radio" aria-checked={enabled === isAuto} class={enabled === isAuto ? 'choice is-selected' : 'choice'} onClick={() => onChange({ autoplay: { enabled: isAuto, speed } })}>{label}</button>
-        ))}
-      </div>
+      <label class="check-row">
+        <input type="checkbox" checked={enabled} onChange={(event) => onChange({ autoplay: { enabled: event.target.checked, speed } })} />
+        <span>Tự chạy <small>Thiệp tự chuyển trang, khách không cần lăn chuột hay vuốt (bỏ chọn thì khách tự lăn / vuốt)</small></span>
+      </label>
       {enabled && (
         <>
           <p class="hint">Tốc độ (số càng lớn càng nhanh). Mỗi trang dừng khoảng {getSlideSeconds(speed).toFixed(1).replace('.0', '')} giây, đến trang cuối thì dừng.</p>
