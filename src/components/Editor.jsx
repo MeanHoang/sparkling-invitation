@@ -1,5 +1,5 @@
 // The management app. Home = the list of invitations. Click one (or add a new one) to go inside it: tabs "Soạn thiệp" and "Thống kê".
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { buildDefaultConfig, buildDisplayConfig, normalizeConfig } from '../lib/templates.js';
 import { saveInvitation, loadInvitation } from '../lib/api.js';
 import { isGoogleMapsUrl } from '../lib/mapsLink.js';
@@ -20,8 +20,23 @@ export function Editor() {
   const [hasCopied, setHasCopied] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [isAskingToLeave, setIsAskingToLeave] = useState(false);
+  const detailHeaderRef = useRef(null);
 
   useEffect(() => { loadEditorFonts(); openInvitationFromUrl(); }, []);
+
+  // The invitation header stays pinned while scrolling; the preview column pins right below it, so it needs the header's real height.
+  useEffect(() => {
+    const header = detailHeaderRef.current;
+    if (view !== 'detail' || !header) return undefined;
+    const publishHeight = () => document.documentElement.style.setProperty('--pinned-header-height', `${header.offsetHeight}px`);
+    publishHeight();
+    const observer = new ResizeObserver(publishHeight);
+    observer.observe(header);
+    return () => {
+      observer.disconnect();
+      document.documentElement.style.removeProperty('--pinned-header-height');
+    };
+  }, [view]);
 
   function updateConfig(changes) {
     setConfig((current) => ({ ...current, ...changes }));
@@ -123,7 +138,7 @@ export function Editor() {
 
   return (
     <div class="editor-page">
-      <header class="editor-header">
+      <header class="editor-header is-pinned" ref={detailHeaderRef}>
         <div class="header-row">
           <div class="title-block">
             <button type="button" class="back-link" onClick={goBackToList}>← Danh sách thiệp</button>

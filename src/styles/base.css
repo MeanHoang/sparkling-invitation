@@ -93,7 +93,7 @@ button { font: inherit; color: inherit; }
 .share-actions .btn.solid { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }
 
 /* preview */
-.preview-column { position: sticky; top: 12px; }
+.preview-column { position: sticky; top: calc(var(--pinned-header-height, 0px) + 12px); }
 .preview-panel { position: static; }
 .preview-tabs { display: inline-flex; gap: 4px; padding: 4px; background: #e6e3dc; border-radius: 999px; flex: none; }
 .tab { border: 0; background: transparent; padding: 8px 16px; border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 500; color: #5b5953; }
@@ -245,3 +245,8 @@ button { font: inherit; color: inherit; }
 .preview-toolbar .share-link { margin-top: 0; padding: 9px 12px; }
 .preview-toolbar .btn { padding: 9px 16px; white-space: nowrap; }
 @media (max-width: 640px) { .preview-toolbar .share-row { flex-wrap: wrap; } }
+
+/* inside an invitation, the title, Save button and tabs stay at the top while the form scrolls */
+.editor-header.is-pinned { position: sticky; top: 0; z-index: 30; background: #f3f2ee; margin: 0 -20px 16px; padding: 14px 20px 10px; box-shadow: 0 1px 0 #e3e0d9; }
+.editor-header.is-pinned h1 { margin-bottom: 0; }
+@media (max-width: 640px) { .editor-header.is-pinned { margin-left: -14px; margin-right: -14px; padding-left: 14px; padding-right: 14px; } .preview-column { top: auto; } }
