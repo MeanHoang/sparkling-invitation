@@ -168,7 +168,7 @@ export function buildCoverFacts(config) {
     issueLabel: eventText.issueLabel,
     titleWords: buildInvitationTitle(config).split(/\s+/).filter(Boolean),
     monogram: Array.from(config.title || 'T')[0].toUpperCase(),
-    sealMark: '♥', // decorative mark on seals and crests; the first letter of a title means nothing to a guest
+    sealMark: '\u2665\uFE0E', // heart as plain text (U+FE0E) so it takes the palette colour instead of a fixed red emoji; decorative mark on seals and crests; the first letter of a title means nothing to a guest
     highlight: config.highlight,
     dateShort: eventDate ? `${pad(eventDate.getDate())}.${pad(eventDate.getMonth() + 1)}.${eventDate.getFullYear()}` : '',
     dateSpaced: eventDate ? `${pad(eventDate.getDate())} · ${pad(eventDate.getMonth() + 1)} · ${eventDate.getFullYear()}` : '',
