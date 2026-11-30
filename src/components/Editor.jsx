@@ -1,0 +1,125 @@
+// Invitation builder page: a form on the left, a live phone + desktop preview on the right, one button to save and get a link.
+import { useEffect, useState } from 'preact/hooks';
+import { buildDefaultConfig, normalizeConfig } from '../lib/templates.js';
+import { saveInvitation, loadInvitation } from '../lib/api.js';
+import { PreviewPanel } from './PreviewPanel.jsx';
+import { TemplateSection, ContentSection, PhotoSection, ColorSection, MusicSection } from './EditorSections.jsx';
+
+const DRAFT_KEY = 'sparkling:draft';
+const SAVES_KEY = 'sparkling:saves';
+
+export function Editor() {
+  const [config, setConfig] = useState(loadDraftOrDefault);
+  const [savedInvitation, setSavedInvitation] = useState(null); // { id, editKey } of the last save
+  const [saveState, setSaveState] = useState({ status: 'idle', message: '' });
+  const [hasCopied, setHasCopied] = useState(false);
+
+  useEffect(() => { loadInvitationForEditing(setConfig, setSavedInvitation); }, []);
+  useEffect(() => { localStorage.setItem(DRAFT_KEY, JSON.stringify(config)); }, [config]);
+
+  function updateConfig(changes) {
+    setConfig((current) => ({ ...current, ...changes }));
+    setHasCopied(false);
+  }
+
+  async function saveAndGetLink() {
+    setSaveState({ status: 'saving', message: 'Đang lưu…' });
+    try {
+      const result = await saveInvitation(config, savedInvitation);
+      rememberEditKey(result);
+      setSavedInvitation(result);
+      setSaveState({ status: 'saved', message: '' });
+    } catch (error) {
+      setSaveState({ status: 'error', message: error.message });
+    }
+  }
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(buildInvitationUrl(savedInvitation.id));
+      setHasCopied(true);
+    } catch (error) {
+      setSaveState({ status: 'error', message: 'Không sao chép được, hãy bấm giữ vào link để chép.' });
+    }
+  }
+
+  const invitationUrl = savedInvitation ? buildInvitationUrl(savedInvitation.id) : '';
+  return (
+    <div class="editor-page">
+      <header class="editor-header">
+        <h1>✨ Tạo thiệp mời</h1>
+        <p>Chọn phong cách, điền thông tin, xem trước ngay bên cạnh rồi lưu để lấy link gửi bạn bè.</p>
+      </header>
+      <div class="editor-layout">
+        <form class="editor-form" onSubmit={(event) => event.preventDefault()}>
+          <TemplateSection config={config} onChange={updateConfig} />
+          <ContentSection config={config} onChange={updateConfig} />
+          <PhotoSection config={config} onChange={updateConfig} />
+          <ColorSection config={config} onChange={updateConfig} />
+          <MusicSection config={config} onChange={updateConfig} />
+          <div class="save-bar">
+            <button type="button" class="btn primary big" disabled={saveState.status === 'saving'} onClick={saveAndGetLink}>
+              {savedInvitation ? 'Lưu thay đổi' : 'Lưu & lấy link thiệp'}
+            </button>
+            {saveState.message && <p class="status-line" role="status">{saveState.status === 'error' ? '⚠️ ' : ''}{saveState.message}</p>}
+            {savedInvitation && (
+              <div class="share-box" data-testid="share-box">
+                <p class="share-title">🎉 Thiệp đã sẵn sàng! Link của bạn:</p>
+                <input class="share-link" readOnly value={invitationUrl} onFocus={(event) => event.target.select()} aria-label="Link thiệp" />
+                <div class="share-actions">
+                  <button type="button" class="btn" onClick={copyLink}>{hasCopied ? 'Đã sao chép ✓' : 'Sao chép link'}</button>
+                  <a class="btn solid" href={invitationUrl} target="_blank" rel="noopener">Mở thiệp</a>
+                </div>
+                <p class="hint">Sửa tiếp rồi bấm "Lưu thay đổi" — link vẫn giữ nguyên.</p>
+              </div>
+            )}
+          </div>
+        </form>
+        <PreviewPanel config={config} />
+      </div>
+    </div>
+  );
+}
+
+// ---------- helpers ----------
+
+function loadDraftOrDefault() {
+  try {
+    const draft = JSON.parse(localStorage.getItem(DRAFT_KEY));
+    if (draft) return normalizeConfig(draft);
+  } catch (error) {
+    // Corrupt draft: start fresh.
+  }
+  return buildDefaultConfig();
+}
+
+// /?edit=<id> reopens a saved invitation, but only on the browser that holds its edit key.
+async function loadInvitationForEditing(setConfig, setSavedInvitation) {
+  const editId = new URLSearchParams(location.search).get('edit');
+  if (!editId) return;
+  const editKey = readSavedKeys()[editId];
+  try {
+    setConfig(normalizeConfig(await loadInvitation(editId)));
+    if (editKey) setSavedInvitation({ id: editId, editKey });
+  } catch (error) {
+    // Unknown id: keep the current draft.
+  }
+}
+
+function rememberEditKey(result) {
+  const saves = readSavedKeys();
+  saves[result.id] = result.editKey;
+  localStorage.setItem(SAVES_KEY, JSON.stringify(saves));
+}
+
+function readSavedKeys() {
+  try {
+    return JSON.parse(localStorage.getItem(SAVES_KEY)) || {};
+  } catch (error) {
+    return {};
+  }
+}
+
+function buildInvitationUrl(id) {
+  return `${location.origin}/i/${id}`;
+}

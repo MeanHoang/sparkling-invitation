@@ -1,0 +1,46 @@
+// Whitelist + clamp every field of an invitation config. Anything unknown is dropped.
+const TYPES = ['birthday', 'party', 'announcement', 'wedding'];
+const TEMPLATE_ID_PATTERN = /^[a-z0-9-]{2,30}$/;
+const COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
+const UPLOAD_URL_PATTERN = /^\/uploads\/[A-Za-z0-9_-]+\.[a-z0-9]{2,5}$/;
+
+export function sanitizeInvitationConfig(rawConfig) {
+  const config = rawConfig && typeof rawConfig === 'object' ? rawConfig : {};
+  return {
+    type: TYPES.includes(config.type) ? config.type : 'birthday',
+    template: TEMPLATE_ID_PATTERN.test(config.template) ? config.template : 'confetti',
+    host: clampText(config.host, 60),
+    title: clampText(config.title, 90),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(config.date) ? config.date : '',
+    time: /^\d{2}:\d{2}$/.test(config.time) ? config.time : '',
+    place: clampText(config.place, 90),
+    address: clampText(config.address, 160),
+    note: clampText(config.note, 280),
+    contact: clampText(config.contact, 30),
+    colors: {
+      background: pickColor(config.colors?.background),
+      accent: pickColor(config.colors?.accent),
+    },
+    photos: {
+      cover: pickUploadUrl(config.photos?.cover),
+      gallery: (Array.isArray(config.photos?.gallery) ? config.photos.gallery : []).map(pickUploadUrl).filter(Boolean).slice(0, 4),
+    },
+    music: {
+      mode: ['default', 'custom', 'off'].includes(config.music?.mode) ? config.music.mode : 'default',
+      url: pickUploadUrl(config.music?.url),
+      name: clampText(config.music?.name, 80),
+    },
+  };
+}
+
+function clampText(value, maxLength) {
+  return typeof value === 'string' ? value.trim().slice(0, maxLength) : '';
+}
+
+function pickColor(value) {
+  return typeof value === 'string' && COLOR_PATTERN.test(value) ? value.toLowerCase() : '';
+}
+
+function pickUploadUrl(value) {
+  return typeof value === 'string' && UPLOAD_URL_PATTERN.test(value) ? value : '';
+}

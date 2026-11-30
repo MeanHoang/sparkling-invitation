@@ -1,0 +1,19 @@
+{
+  "name": "sparkling-invitation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "start": "node server/index.js"
+  },
+  "dependencies": {
+    "gsap": "3.15.1",
+    "preact": "11.2.0"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "2.10.6",
+    "vite": "8.4.0"
+  }
+}
