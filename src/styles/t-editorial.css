@@ -1,0 +1,45 @@
+/* EDITORIAL: a magazine. Paper, hairline rules, huge serif title that mixes roman and italic, one photo, a ticker line. */
+.story[data-template='editorial'] .rule { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
+.story[data-template='editorial'] .rule-left { left: clamp(14px, 3vw, 32px); }
+.story[data-template='editorial'] .rule-right { right: clamp(14px, 3vw, 32px); }
+.story[data-template='editorial'] .grain { opacity: .12; }
+
+.cover-editorial { position: absolute; inset: 0; display: flex; flex-direction: column; padding: clamp(16px, 3vw, 30px) clamp(26px, 5vw, 64px) 0; }
+.masthead { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 9px 0; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--ink); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; font-weight: 500; }
+.masthead span:last-child { text-align: right; }
+.masthead .issue { font-family: var(--font-display); font-style: italic; font-size: 20px; letter-spacing: 0; text-transform: none; color: var(--accent); }
+.cover-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(16px, 3vw, 48px); align-items: end; padding: clamp(10px, 2.5vh, 28px) 0; }
+.cover-editorial .title { font-size: clamp(56px, 13.5vw, 200px); line-height: .86; letter-spacing: -.035em; font-weight: 400; align-self: center; }
+.cover-editorial .word-clip:nth-child(even) .word { font-style: italic; color: var(--accent); }
+.cover-figure { margin: 0; align-self: stretch; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.figure-media { flex: 1; min-height: 0; width: 100%; object-fit: cover; filter: grayscale(.25) contrast(1.05); transform: translate(calc(var(--mx, 0) * -6px), calc(var(--my, 0) * -6px)) scale(1.04); }
+.figure-media.monogram { display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-family: var(--font-display); font-style: italic; font-size: clamp(120px, 24vw, 320px); line-height: 1; filter: none; transform: none; }
+.cover-figure figcaption { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); border-top: 1px solid var(--line); padding-top: 6px; }
+.ticker { overflow: hidden; border-top: 1px solid var(--ink); padding: 10px 0 74px; }
+.ticker-track { display: inline-flex; white-space: pre; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; animation: marquee 32s linear infinite; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+.story[data-template='editorial'] .slide-inner { align-items: flex-start; text-align: left; padding-left: clamp(36px, 9vw, 120px); padding-right: clamp(36px, 7vw, 100px); max-width: 1100px; }
+.story[data-template='editorial'] .kicker { display: flex; align-items: center; gap: 12px; width: 100%; }
+.story[data-template='editorial'] .kicker::after { content: ''; flex: 1; height: 1px; background: var(--ink); }
+.story[data-template='editorial'] .when-card { flex-direction: row; align-items: flex-end; gap: 20px; width: 100%; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 8px 0 4px; }
+.story[data-template='editorial'] .day-number { font-weight: 400; font-style: italic; }
+.story[data-template='editorial'] .when-meta { padding-bottom: 14px; }
+.story[data-template='editorial'] .month-year { font-size: 15px; }
+.story[data-template='editorial'] .time-chip { border-radius: 0; background: transparent; color: var(--ink); border: 1px solid var(--ink); font-style: italic; }
+.story[data-template='editorial'] .place { font-weight: 400; font-size: clamp(44px, 10vw, 120px); letter-spacing: -.03em; }
+.story[data-template='editorial'] .route { margin-left: 0; }
+.story[data-template='editorial'] .route-line { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 100; }
+.story[data-template='editorial'] .pin-dot { fill: var(--accent); }
+.story[data-template='editorial'] .note { font-weight: 400; max-width: 20ch; letter-spacing: -.02em; }
+.story[data-template='editorial'] .btn { border-radius: 0; border-color: var(--ink); }
+.story[data-template='editorial'] .btn.solid { border-color: var(--accent); }
+.story[data-template='editorial'] .gallery-photo { transform: none; filter: grayscale(.2); outline: 1px solid var(--ink); outline-offset: 5px; }
+.story[data-template='editorial'] .progress-bars .bar::after { height: 3px; top: 9px; }
+
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .cover-main { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); align-items: start; }
+  .cover-editorial .title { font-size: clamp(52px, 17vw, 120px); align-self: start; }
+  .cover-figure { max-height: 40vh; }
+  .ticker { padding-bottom: 66px; }
+}

@@ -1,25 +1,36 @@
 // The invitation a guest sees: envelope intro, then a full-screen slider of slides.
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { findTemplate, buildThemeVariables, buildSlideIds, buildInvitationTitle } from '../lib/templates.js';
+import { findTemplate, findPalette, buildThemeVariables, buildSlideIds, buildInvitationTitle } from '../lib/templates.js';
 import { useSlideDeck } from '../lib/useSlideDeck.js';
 import { createConfetti } from '../lib/confetti.js';
 import { createMusicPlayer } from '../lib/music.js';
+import { loadTemplateFonts } from '../lib/fonts.js';
 import { CoverSlide, GallerySlide, WhenSlide, WhereSlide, FinalSlide } from './Slides.jsx';
-import { Decor } from './Decor.jsx';
 import { Envelope } from './Envelope.jsx';
+import { Icon } from './Icon.jsx';
 
-export function Story({ config, embed }) {
+export function Story({ config, embed, initialSlide = 0 }) {
   const template = findTemplate(config.template);
+  const palette = findPalette(template, config.palette);
   const slideIds = buildSlideIds(config);
+  const storyRef = useRef(null);
   const deckRef = useRef(null);
   const confettiCanvasRef = useRef(null);
   const confettiRef = useRef(null);
   const musicRef = useRef(null);
   const [isOpened, setIsOpened] = useState(embed);
-  const [candlesBlown, setCandlesBlown] = useState(false);
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
   const { activeId, goToSlide, goToRelativeSlide } = useSlideDeck({ deckRef, slideIds, transitionKind: template.transition, enabled: isOpened });
   const activeIndex = slideIds.indexOf(activeId);
+
+  useEffect(() => { loadTemplateFonts(template.id); }, [template.id]);
+
+  // Design lab only: jump to a given slide a moment after the first one has shown.
+  useEffect(() => {
+    if (!initialSlide) return undefined;
+    const timer = setTimeout(() => goToSlide(slideIds[initialSlide]), 1200);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     confettiRef.current = createConfetti(confettiCanvasRef.current);
@@ -33,16 +44,27 @@ export function Story({ config, embed }) {
     return () => musicRef.current.stop();
   }, [config.music.mode, config.music.url]);
 
+  // Gentle pointer parallax on desktop: the story exposes --mx / --my in the range -1..1 for photos to use.
+  useEffect(() => {
+    const story = storyRef.current;
+    const onPointerMove = (event) => {
+      story.style.setProperty('--mx', ((event.clientX / window.innerWidth) * 2 - 1).toFixed(3));
+      story.style.setProperty('--my', ((event.clientY / window.innerHeight) * 2 - 1).toFixed(3));
+    };
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    return () => window.removeEventListener('pointermove', onPointerMove);
+  }, []);
+
   function openEnvelope() {
     setIsOpened(true);
-    confettiRef.current.burst(window.innerWidth / 2, window.innerHeight * 0.45, 160);
+    celebrate();
     toggleMusic(true);
   }
 
-  function blowCandles() {
-    if (candlesBlown || config.type !== 'birthday') return;
-    setCandlesBlown(true);
-    confettiRef.current.burst(window.innerWidth / 2, window.innerHeight * 0.4, 200);
+  // Confetti in the invitation's own colours, not a rainbow.
+  function celebrate() {
+    const colors = [config.colors.accent || palette.accent, palette.accent2, palette.ink];
+    confettiRef.current.burst(window.innerWidth / 2, window.innerHeight * 0.45, 130, colors);
   }
 
   async function toggleMusic(forceOn) {
@@ -75,34 +97,39 @@ export function Story({ config, embed }) {
   }
 
   const isLastSlide = activeIndex === slideIds.length - 1;
+  const counter = `${String(activeIndex + 1).padStart(2, '0')} / ${String(slideIds.length).padStart(2, '0')}`;
   return (
-    <div class="story" data-template={template.id} data-font={template.font} data-transition={template.transition} data-embed={embed ? 'yes' : 'no'} style={buildThemeVariables(config)}>
-      <Decor template={template} />
+    <div class="story" ref={storyRef} data-template={template.id} data-transition={template.transition} data-embed={embed ? 'yes' : 'no'} style={buildThemeVariables(config)}>
       <div class="deck" ref={deckRef}>
         {slideIds.map((slideId) => renderSlide(slideId))}
       </div>
       <canvas class="confetti-canvas" ref={confettiCanvasRef} aria-hidden="true" />
 
-      <nav class="dots" aria-label="Các trang của thiệp">
-        {slideIds.map((slideId, index) => (
-          <button type="button" key={slideId} class={index === activeIndex ? 'dot-button is-active' : 'dot-button'} onClick={() => goToSlide(slideId)} aria-label={`Trang ${index + 1}`} aria-current={index === activeIndex} />
-        ))}
+      <nav class="progress" aria-label="Các trang của thiệp">
+        <span class="progress-counter">{counter}</span>
+        <span class="progress-bars">
+          {slideIds.map((slideId, index) => (
+            <button type="button" key={slideId} class={index === activeIndex ? 'bar is-active' : index < activeIndex ? 'bar is-done' : 'bar'} onClick={() => goToSlide(slideId)} aria-label={`Trang ${index + 1}`} aria-current={index === activeIndex} />
+          ))}
+        </span>
       </nav>
       {!isLastSlide && isOpened && (
         <button type="button" class="next-button" onClick={() => goToRelativeSlide(1)} aria-label="Trang tiếp theo">
-          <span>{activeIndex === 0 ? 'Vuốt hoặc bấm để xem tiếp' : ''}</span>
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <span>{activeIndex === 0 ? 'Vuốt để xem tiếp' : ''}</span>
+          <Icon name="chevron" size={22} />
         </button>
       )}
       {!embed && musicRef.current && musicRef.current.isAvailable && isOpened && (
-        <button type="button" class="music-button" onClick={() => toggleMusic()} aria-label={isMusicPlaying ? 'Tắt nhạc' : 'Bật nhạc'}>{isMusicPlaying ? '🔊' : '🔇'}</button>
+        <button type="button" class="music-button" onClick={() => toggleMusic()} aria-label={isMusicPlaying ? 'Tắt nhạc' : 'Bật nhạc'}>
+          <Icon name={isMusicPlaying ? 'volume' : 'mute'} size={20} />
+        </button>
       )}
       {!embed && <Envelope config={config} onOpen={openEnvelope} />}
     </div>
   );
 
   function renderSlide(slideId) {
-    if (slideId === 'cover') return <CoverSlide key={slideId} config={config} candlesBlown={candlesBlown} onBlowCandles={blowCandles} />;
+    if (slideId === 'cover') return <CoverSlide key={slideId} config={config} />;
     if (slideId === 'gallery') return <GallerySlide key={slideId} config={config} />;
     if (slideId === 'when') return <WhenSlide key={slideId} config={config} active={activeId === 'when'} />;
     if (slideId === 'where') return <WhereSlide key={slideId} config={config} active={activeId === 'where'} />;

@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { buildDefaultConfig, buildDisplayConfig, normalizeConfig } from '../lib/templates.js';
 import { saveInvitation, loadInvitation } from '../lib/api.js';
 import { PreviewPanel } from './PreviewPanel.jsx';
-import { TemplateSection, ContentSection, PhotoSection, ColorSection, MusicSection } from './EditorSections.jsx';
+import { TemplateSection, PaletteSection, ContentSection, PhotoSection, MusicSection } from './EditorSections.jsx';
+import { loadEditorFonts } from '../lib/fonts.js';
 
 const DRAFT_KEY = 'sparkling:draft';
 const SAVES_KEY = 'sparkling:saves';
@@ -14,7 +15,7 @@ export function Editor() {
   const [saveState, setSaveState] = useState({ status: 'idle', message: '' });
   const [hasCopied, setHasCopied] = useState(false);
 
-  useEffect(() => { loadInvitationForEditing(setConfig, setSavedInvitation); }, []);
+  useEffect(() => { loadEditorFonts(); loadInvitationForEditing(setConfig, setSavedInvitation); }, []);
   useEffect(() => { localStorage.setItem(DRAFT_KEY, JSON.stringify(config)); }, [config]);
 
   function updateConfig(changes) {
@@ -61,24 +62,24 @@ export function Editor() {
   return (
     <div class="editor-page">
       <header class="editor-header">
-        <div class="header-row"><h1>✨ Tạo thiệp mời</h1><button type="button" class="btn small" onClick={startNewInvitation}>Làm thiệp mới</button></div>
+        <div class="header-row"><h1>Tạo thiệp mời</h1><button type="button" class="btn small" onClick={startNewInvitation}>Làm thiệp mới</button></div>
         <p>Chọn phong cách, điền thông tin, xem trước ngay bên cạnh rồi lưu để lấy link gửi bạn bè.</p>
       </header>
       <div class="editor-layout">
         <form class="editor-form" onSubmit={(event) => event.preventDefault()}>
           <TemplateSection config={config} onChange={updateConfig} />
+          <PaletteSection config={config} onChange={updateConfig} />
           <ContentSection config={config} onChange={updateConfig} />
           <PhotoSection config={config} onChange={updateConfig} />
-          <ColorSection config={config} onChange={updateConfig} />
           <MusicSection config={config} onChange={updateConfig} />
           <div class="save-bar">
             <button type="button" class="btn primary big" disabled={saveState.status === 'saving'} onClick={saveAndGetLink}>
               {savedInvitation ? 'Lưu thay đổi' : 'Lưu & lấy link thiệp'}
             </button>
-            {saveState.message && <p class="status-line" role="status">{saveState.status === 'error' ? '⚠️ ' : ''}{saveState.message}</p>}
+            {saveState.message && <p class="status-line" role="status">{saveState.message}</p>}
             {savedInvitation && (
               <div class="share-box" data-testid="share-box">
-                <p class="share-title">🎉 Thiệp đã sẵn sàng! Link của bạn:</p>
+                <p class="share-title">Thiệp đã sẵn sàng. Link của bạn:</p>
                 <input class="share-link" readOnly value={invitationUrl} onFocus={(event) => event.target.select()} aria-label="Link thiệp" />
                 <div class="share-actions">
                   <button type="button" class="btn" onClick={copyLink}>{hasCopied ? 'Đã sao chép ✓' : 'Sao chép link'}</button>

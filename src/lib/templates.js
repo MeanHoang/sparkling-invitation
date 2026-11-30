@@ -1,39 +1,84 @@
-// Template catalogue: each template is a complete visual style (font, colours, photo frame, decoration, slide transition).
+// Template catalogue. Each template is a separate art direction (layout, type, ornament, motion), not a recolour.
+// Every palette has four colours: bg (background), ink (main text), accent (main highlight), accent2 (second highlight).
 
 export const TEMPLATES = [
-  { id: 'confetti', name: 'Confetti Pop', vibe: 'Vui nhộn, rực rỡ', background: '#ff6a88', accent: '#fff176', font: 'baloo', photoFrame: 'circle', decor: 'balloons', transition: 'slide-up', balloons: ['#ffd43b', '#ffffff', '#ff4d6d', '#74c0fc', '#b197fc'] },
-  { id: 'pastel', name: 'Pastel Dream', vibe: 'Nhẹ nhàng, mơ màng', background: '#e0c3fc', accent: '#7c5cc4', font: 'fredoka', photoFrame: 'blob', decor: 'sparkles', transition: 'fade-zoom', balloons: ['#ffc9de', '#c5f6fa', '#e5dbff', '#fff3bf'] },
-  { id: 'neon', name: 'Neon Night', vibe: 'Tiệc đêm, cá tính', background: '#1a0638', accent: '#5ef2ff', font: 'grotesk', photoFrame: 'neon', decor: 'sparkles', transition: 'fade-zoom', balloons: ['#5ef2ff', '#ff4dd2', '#b26bff', '#ffe066'] },
-  { id: 'gold', name: 'Gold Luxe', vibe: 'Sang trọng, trang trọng', background: '#14110a', accent: '#d9b45a', font: 'playfair', photoFrame: 'arch', decor: 'sparkles', transition: 'wipe', balloons: ['#d9b45a', '#f3e7c4', '#a8832c'] },
-  { id: 'kids', name: 'Bé Vui', vibe: 'Dành cho bé, nhiều màu', background: '#4facfe', accent: '#ff6b6b', font: 'fredoka', photoFrame: 'blob', decor: 'balloons', transition: 'slide-left', balloons: ['#ff6b6b', '#ffd43b', '#51cf66', '#f783ac', '#ffffff'] },
-  { id: 'minimal', name: 'Editorial', vibe: 'Tối giản, như tạp chí', background: '#f6f3ee', accent: '#111111', font: 'serif', photoFrame: 'rect', decor: 'none', transition: 'cards', balloons: [] },
-  { id: 'retro', name: 'Retro Polaroid', vibe: 'Ảnh lưu niệm, hoài cổ', background: '#f4d9a8', accent: '#c0392b', font: 'hand', photoFrame: 'polaroid', decor: 'confetti-dots', transition: 'slide-left', balloons: ['#c0392b', '#e8a33d', '#2f7d6d'] },
-];
-
-export const BACKGROUND_SWATCHES = [
-  { hex: '#ff6a88', name: 'Hồng' }, { hex: '#e0c3fc', name: 'Tím nhạt' }, { hex: '#4facfe', name: 'Xanh dương' },
-  { hex: '#51cf66', name: 'Xanh lá' }, { hex: '#ffd43b', name: 'Vàng' }, { hex: '#f4d9a8', name: 'Kem' },
-  { hex: '#f6f3ee', name: 'Trắng ngà' }, { hex: '#1a0638', name: 'Tím đậm' }, { hex: '#14110a', name: 'Đen' },
-];
-export const ACCENT_SWATCHES = [
-  { hex: '#fff176', name: 'Vàng chanh' }, { hex: '#7c5cc4', name: 'Tím' }, { hex: '#ff6b6b', name: 'Đỏ san hô' },
-  { hex: '#5ef2ff', name: 'Xanh ngọc' }, { hex: '#d9b45a', name: 'Vàng đồng' }, { hex: '#c0392b', name: 'Đỏ' },
-  { hex: '#111111', name: 'Đen' }, { hex: '#ffffff', name: 'Trắng' }, { hex: '#2f9e44', name: 'Xanh lá' },
+  {
+    id: 'editorial', name: 'Editorial', vibe: 'Bìa tạp chí, chữ lớn, nét mảnh', transition: 'wipe',
+    fonts: { display: 'Newsreader', body: 'Inter' },
+    palettes: [
+      { id: 'paper', name: 'Giấy & Mực', bg: '#efebe3', ink: '#141414', accent: '#d1381f', accent2: '#141414' },
+      { id: 'night', name: 'Báo Đêm', bg: '#121212', ink: '#f1ece2', accent: '#e8c547', accent2: '#f1ece2' },
+      { id: 'slate', name: 'Xám Xanh', bg: '#dde4e7', ink: '#10222b', accent: '#0e6b7a', accent2: '#10222b' },
+      { id: 'peach', name: 'Kem Đào', bg: '#f5e4d6', ink: '#2a1a14', accent: '#c4573a', accent2: '#2a1a14' },
+    ],
+  },
+  {
+    id: 'gold', name: 'Gold Gala', vibe: 'Sang trọng, khung viền vàng', transition: 'fade-zoom',
+    fonts: { display: 'Cormorant Garamond', body: 'Montserrat' },
+    palettes: [
+      { id: 'black-gold', name: 'Đen Vàng', bg: '#0c0b09', ink: '#f1e6c8', accent: '#c9a24d', accent2: '#f1e6c8' },
+      { id: 'moss', name: 'Xanh Rêu', bg: '#0d241c', ink: '#efe6cf', accent: '#d4b46a', accent2: '#efe6cf' },
+      { id: 'wine', name: 'Đỏ Rượu', bg: '#2a0e14', ink: '#f3e6d3', accent: '#d9ad63', accent2: '#f3e6d3' },
+      { id: 'pearl', name: 'Ngọc Trai', bg: '#f4eee6', ink: '#2b2216', accent: '#a67c2e', accent2: '#2b2216' },
+    ],
+  },
+  {
+    id: 'neon', name: 'Neon Club', vibe: 'Tiệc đêm, ánh sáng, chữ viền', transition: 'slide-up',
+    fonts: { display: 'Unbounded', body: 'Manrope' },
+    palettes: [
+      { id: 'electric', name: 'Tím Điện', bg: '#0b0620', ink: '#f4f0ff', accent: '#b46bff', accent2: '#38e8ff' },
+      { id: 'pink', name: 'Hồng Đêm', bg: '#120514', ink: '#fff0fa', accent: '#ff3fa4', accent2: '#ffd23f' },
+      { id: 'laser', name: 'Xanh Laser', bg: '#03141a', ink: '#e8fffb', accent: '#2bffc6', accent2: '#4d7cff' },
+      { id: 'ember', name: 'Cam Cháy', bg: '#140a05', ink: '#fff3e8', accent: '#ff6a1a', accent2: '#ffd23f' },
+    ],
+  },
+  {
+    id: 'dream', name: 'Dream Glass', vibe: 'Mơ màng, kính mờ, màu loang', transition: 'slide-left',
+    fonts: { display: 'Fraunces', body: 'Be Vietnam Pro' },
+    palettes: [
+      { id: 'candy', name: 'Kẹo Bông', bg: '#f6d6ec', ink: '#2c1a45', accent: '#8f5cf0', accent2: '#ffb3d6' },
+      { id: 'dawn', name: 'Bình Minh', bg: '#ffe3cf', ink: '#4a2216', accent: '#ff7a59', accent2: '#ffc46b' },
+      { id: 'mint', name: 'Bạc Hà', bg: '#d6f1e8', ink: '#11332b', accent: '#1f9d82', accent2: '#a8e6cf' },
+      { id: 'sky', name: 'Trời Mây', bg: '#d9e6ff', ink: '#14234d', accent: '#3d6cf0', accent2: '#bfa8ff' },
+    ],
+  },
+  {
+    id: 'retro', name: 'Retro Film', vibe: 'Ảnh phim, giấy cũ, polaroid', transition: 'cards',
+    fonts: { display: 'Lora', body: 'Space Mono' },
+    palettes: [
+      { id: 'old-paper', name: 'Giấy Cũ', bg: '#eadbbf', ink: '#2a2118', accent: '#b5452b', accent2: '#2f6f62' },
+      { id: 'kodak', name: 'Vàng Kodak', bg: '#f2e6c6', ink: '#1b2a2a', accent: '#e0a100', accent2: '#c4222c' },
+      { id: 'mono', name: 'Đen Trắng', bg: '#d9d6d0', ink: '#161616', accent: '#161616', accent2: '#8a8a8a' },
+      { id: 'sunset', name: 'Hoàng Hôn', bg: '#f1d3b5', ink: '#3b1f1a', accent: '#d4553a', accent2: '#7a3b69' },
+    ],
+  },
+  {
+    id: 'pop', name: 'Pop Memphis', vibe: 'Hình khối, màu chói, vui tươi', transition: 'circle',
+    fonts: { display: 'Bricolage Grotesque', body: 'Be Vietnam Pro' },
+    palettes: [
+      { id: 'candy-yellow', name: 'Vàng Kẹo', bg: '#ffe45c', ink: '#14122b', accent: '#ff4d8d', accent2: '#2f6bff' },
+      { id: 'hot-pink', name: 'Hồng Chói', bg: '#ff8fc0', ink: '#1a0f2b', accent: '#fff04d', accent2: '#2a3cff' },
+      { id: 'mint-pop', name: 'Xanh Mint', bg: '#8de8c8', ink: '#0f2a24', accent: '#ff5a3d', accent2: '#7a4dff' },
+      { id: 'clean', name: 'Trắng Sạch', bg: '#f7f3ea', ink: '#151515', accent: '#ff4d3d', accent2: '#2f6bff' },
+    ],
+  },
 ];
 
 export const EVENT_TYPES = {
-  birthday: { name: 'Sinh nhật', emoji: '🎂', kicker: 'Bạn được mời dự sinh nhật', titleTemplate: 'Sinh nhật {host}', closing: 'Hẹn gặp bạn nhé!' },
-  party: { name: 'Tiệc / Gặp mặt', emoji: '🥂', kicker: 'Bạn được mời dự tiệc', titleTemplate: 'Tiệc của {host}', closing: 'Rất mong gặp bạn!' },
-  announcement: { name: 'Thông báo', emoji: '📣', kicker: 'Thông báo', titleTemplate: 'Thông báo từ {host}', closing: 'Hẹn gặp bạn!' },
-  wedding: { name: 'Đám cưới', emoji: '💍', kicker: 'Trân trọng kính mời', titleTemplate: 'Lễ cưới {host}', closing: 'Sự hiện diện của bạn là niềm vui của chúng tôi' },
+  birthday: { name: 'Sinh nhật', kicker: 'Trân trọng mời dự sinh nhật', issueLabel: 'Số đặc biệt · Sinh nhật', titleTemplate: 'Sinh nhật {host}', closing: 'Hẹn gặp bạn nhé' },
+  party: { name: 'Tiệc / Gặp mặt', kicker: 'Trân trọng mời dự tiệc', issueLabel: 'Số đặc biệt · Tiệc', titleTemplate: 'Tiệc của {host}', closing: 'Rất mong gặp bạn' },
+  announcement: { name: 'Thông báo', kicker: 'Thông báo', issueLabel: 'Thông báo', titleTemplate: 'Thông báo từ {host}', closing: 'Hẹn gặp bạn' },
+  wedding: { name: 'Đám cưới', kicker: 'Trân trọng kính mời', issueLabel: 'Lễ cưới', titleTemplate: 'Lễ cưới {host}', closing: 'Sự hiện diện của bạn là niềm vui của chúng tôi' },
 };
 
 export function buildDefaultConfig() {
   return {
     type: 'birthday',
-    template: 'confetti',
+    template: 'editorial',
+    palette: 'paper',
     host: '',
     title: '',
+    highlight: '',
     date: '',
     time: '18:00',
     place: '',
@@ -75,15 +120,22 @@ export function findTemplate(templateId) {
   return TEMPLATES.find((template) => template.id === templateId) || TEMPLATES[0];
 }
 
-// CSS variables for one invitation: user colours win over the template's own colours.
+export function findPalette(template, paletteId) {
+  return template.palettes.find((palette) => palette.id === paletteId) || template.palettes[0];
+}
+
+// CSS variables for one invitation: custom colours (if the user picked any) win over the palette.
 export function buildThemeVariables(config) {
   const template = findTemplate(config.template);
-  const background = config.colors.background || template.background;
-  const accent = config.colors.accent || template.accent;
+  const palette = findPalette(template, config.palette);
+  const background = config.colors.background || palette.bg;
+  const accent = config.colors.accent || palette.accent;
+  const ink = config.colors.background ? pickReadableTextColor(background) : palette.ink;
   return {
     '--bg': background,
+    '--ink': ink,
     '--accent': accent,
-    '--ink': pickReadableTextColor(background),
+    '--accent2': config.colors.accent ? accent : palette.accent2,
     '--on-accent': pickReadableTextColor(accent),
   };
 }
@@ -101,6 +153,25 @@ export function buildSlideIds(config) {
   return slideIds;
 }
 
+// Facts shared by every cover layout.
+export function buildCoverFacts(config) {
+  const eventType = EVENT_TYPES[config.type] || EVENT_TYPES.birthday;
+  const eventDate = parseEventDate(config.date, config.time);
+  const pad = (number) => String(number).padStart(2, '0');
+  return {
+    kicker: eventType.kicker,
+    issueLabel: eventType.issueLabel,
+    titleWords: buildInvitationTitle(config).split(/\s+/).filter(Boolean),
+    monogram: Array.from(config.host || 'T')[0].toUpperCase(),
+    highlight: config.highlight,
+    dateShort: eventDate ? `${pad(eventDate.getDate())}.${pad(eventDate.getMonth() + 1)}.${eventDate.getFullYear()}` : '',
+    dateSpaced: eventDate ? `${pad(eventDate.getDate())} · ${pad(eventDate.getMonth() + 1)} · ${eventDate.getFullYear()}` : '',
+    time: config.time,
+    place: config.place,
+    photo: config.photos.cover,
+  };
+}
+
 // ---------- helpers ----------
 
 export function pickReadableTextColor(hexColor) {
@@ -108,7 +179,7 @@ export function pickReadableTextColor(hexColor) {
   const green = parseInt(hexColor.slice(3, 5), 16);
   const blue = parseInt(hexColor.slice(5, 7), 16);
   const luminance = (0.299 * red + 0.587 * green + 0.114 * blue) / 255;
-  return luminance > 0.62 ? '#1b1b1f' : '#ffffff';
+  return luminance > 0.62 ? '#14141a' : '#ffffff';
 }
 
 export function formatDateInput(date) {

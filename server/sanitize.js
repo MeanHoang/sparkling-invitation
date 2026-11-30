@@ -8,7 +8,9 @@ export function sanitizeInvitationConfig(rawConfig) {
   const config = rawConfig && typeof rawConfig === 'object' ? rawConfig : {};
   return {
     type: TYPES.includes(config.type) ? config.type : 'birthday',
-    template: TEMPLATE_ID_PATTERN.test(config.template) ? config.template : 'confetti',
+    template: TEMPLATE_ID_PATTERN.test(config.template) ? config.template : 'editorial',
+    palette: TEMPLATE_ID_PATTERN.test(config.palette) ? config.palette : '',
+    highlight: clampText(config.highlight, 6),
     host: clampText(config.host, 60),
     title: clampText(config.title, 90),
     date: /^\d{4}-\d{2}-\d{2}$/.test(config.date) ? config.date : '',

@@ -1,0 +1,48 @@
+/* POP MEMPHIS: a flat graphic poster. Chunky outlines, hard offset shadows, geometric shapes, a sticker badge. */
+.story[data-template='pop'] .slide { background: var(--bg); }
+.story[data-template='pop'] .grain { opacity: .06; }
+.story[data-template='pop'] .pop-shapes { position: absolute; inset: 0; }
+.story[data-template='pop'] .shape { position: absolute; width: clamp(52px, 11vmin, 110px); height: auto; overflow: visible; animation: pop-float 7s ease-in-out infinite alternate; }
+.story[data-template='pop'] .s-b, .story[data-template='pop'] .s-e { animation-delay: -2s; }
+.story[data-template='pop'] .s-c, .story[data-template='pop'] .s-g { animation-delay: -4s; animation-name: pop-spin; animation-duration: 18s; }
+@keyframes pop-float { to { transform: translateY(-14px) rotate(8deg); } }
+@keyframes pop-spin { to { transform: rotate(360deg); } }
+
+.cover-pop { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 2vh, 20px); padding: 60px 28px 72px; text-align: center; }
+.cover-pop .kicker { color: var(--ink); font-weight: 700; letter-spacing: .2em; font-size: 11px; }
+.cover-pop .title { font-weight: 800; font-size: clamp(46px, 13vw, 128px); line-height: .9; letter-spacing: -.045em; color: var(--ink); }
+.cover-pop .word-clip { padding-bottom: .2em; margin-bottom: -.2em; padding-right: .12em; margin-right: .12em; }
+.cover-pop .word { text-shadow: .05em .05em 0 var(--accent); }
+.cover-pop .word-clip:nth-child(even) .word { color: var(--accent2); text-shadow: .05em .05em 0 var(--ink); }
+.pop-photo { margin: 0; width: min(54vw, 250px); aspect-ratio: 1; max-height: 32vh; border-radius: 58% 42% 55% 45% / 48% 58% 42% 52%; overflow: hidden; border: 5px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); background: var(--accent2); }
+.pop-media { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pop-media.monogram { display: grid; place-items: center; color: #fff; font-family: var(--font-display); font-weight: 800; font-size: 110px; }
+.sticker { position: absolute; top: clamp(70px, 14vh, 120px); right: clamp(20px, 8vw, 120px); width: clamp(84px, 16vw, 128px); aspect-ratio: 1; border-radius: 50%; background: var(--accent); color: var(--on-accent); border: 4px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(12deg); z-index: 2; line-height: 1; }
+.sticker b { font-family: var(--font-display); font-weight: 800; font-size: clamp(36px, 7vw, 56px); }
+.sticker small { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+@media (min-width: 820px) and (min-aspect-ratio: 1/1) {
+  .cover-pop { flex-direction: row; flex-wrap: wrap; gap: 3vw 5vw; padding: 60px 8vw 80px; }
+  .cover-pop .title { text-align: left; max-width: 52vw; }
+  .cover-pop .kicker { flex-basis: 100%; text-align: left; }
+  .pop-photo { width: min(26vw, 340px); max-height: 52vh; }
+}
+
+.story[data-template='pop'] .kicker { color: var(--ink); font-weight: 700; }
+.story[data-template='pop'] .when-card { background: var(--accent); color: var(--on-accent); border: 4px solid var(--ink); border-radius: 22px; box-shadow: 8px 8px 0 var(--ink); padding: 14px 40px 18px; }
+.story[data-template='pop'] .day-number { font-weight: 800; color: var(--on-accent); font-size: clamp(100px, 26vw, 200px); letter-spacing: -.04em; }
+.story[data-template='pop'] .month-year, .story[data-template='pop'] .weekday { color: var(--on-accent); font-weight: 700; }
+.story[data-template='pop'] .time-chip { background: var(--accent2); color: #fff; border: 4px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); font-weight: 800; font-size: 26px; }
+.story[data-template='pop'] .countdown b { color: var(--accent); background: var(--ink); padding: 2px 8px; border-radius: 8px; }
+.story[data-template='pop'] .place { font-weight: 800; font-size: clamp(36px, 9vw, 84px); letter-spacing: -.04em; text-shadow: .05em .05em 0 var(--accent); }
+.story[data-template='pop'] .address { color: var(--ink); font-weight: 500; }
+.story[data-template='pop'] .route-line { stroke: var(--ink); stroke-width: 4; stroke-dasharray: 100; }
+.story[data-template='pop'] .pin-dot { fill: var(--accent); stroke: var(--ink); stroke-width: 4; }
+.story[data-template='pop'] .note { font-weight: 800; letter-spacing: -.03em; }
+.story[data-template='pop'] .closing { font-style: normal; font-weight: 800; color: var(--accent2); }
+.story[data-template='pop'] .btn { border: 3px solid var(--ink); border-radius: 14px; box-shadow: 4px 4px 0 var(--ink); color: var(--ink); background: #fff; font-weight: 700; }
+.story[data-template='pop'] .btn:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+.story[data-template='pop'] .btn.solid { background: var(--accent); color: var(--on-accent); border-color: var(--ink); }
+.story[data-template='pop'] .gallery-photo { transform: rotate(var(--tilt, 0deg)); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); border-radius: 24px; }
+.story[data-template='pop'] .bar::after { background: color-mix(in srgb, var(--ink) 25%, transparent); height: 4px; top: 9px; border-radius: 2px; }
+.story[data-template='pop'] .bar.is-active::after { background: var(--ink); }
+.story[data-template='pop'] .music-button { background: #fff; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }

@@ -1,0 +1,43 @@
+/* GOLD GALA: a formal invitation. Fine double frame with corner ornaments, centred symmetry, gold-foil lettering. */
+.story[data-template='gold'] .slide { background: radial-gradient(ellipse at 50% 28%, color-mix(in srgb, var(--bg) 84%, var(--accent)), var(--bg) 68%); }
+.story[data-template='gold'] .grain { opacity: .1; mix-blend-mode: overlay; }
+.story[data-template='gold'] .frame { position: absolute; border: 1px solid var(--accent); }
+.story[data-template='gold'] .frame-outer { inset: clamp(10px, 2vw, 20px); }
+.story[data-template='gold'] .frame-inner { inset: clamp(16px, 2.8vw, 28px); opacity: .4; }
+.story[data-template='gold'] .corner { position: absolute; width: clamp(46px, 7vw, 76px); height: auto; color: var(--accent); }
+.story[data-template='gold'] .corner-tl { top: clamp(10px, 2vw, 20px); left: clamp(10px, 2vw, 20px); }
+.story[data-template='gold'] .corner-tr { top: clamp(10px, 2vw, 20px); right: clamp(10px, 2vw, 20px); transform: scaleX(-1); }
+.story[data-template='gold'] .corner-br { bottom: clamp(10px, 2vw, 20px); right: clamp(10px, 2vw, 20px); transform: scale(-1, -1); }
+.story[data-template='gold'] .corner-bl { bottom: clamp(10px, 2vw, 20px); left: clamp(10px, 2vw, 20px); transform: scaleY(-1); }
+.story[data-template='gold'] .dust span { position: absolute; bottom: -10px; width: 3px; height: 3px; border-radius: 50%; background: var(--accent); opacity: 0; animation: dust-rise linear infinite; }
+@keyframes dust-rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .55; } 100% { transform: translateY(-105vh); opacity: 0; } }
+
+.story[data-template='gold'] .title, .story[data-template='gold'] .place, .story[data-template='gold'] .day-number { font-style: italic; font-weight: 500; }
+.story[data-template='gold'] .title .word, .story[data-template='gold'] .place, .story[data-template='gold'] .day-number {
+  background: linear-gradient(175deg, color-mix(in srgb, var(--accent) 55%, #fff) 5%, var(--accent) 45%, color-mix(in srgb, var(--accent) 65%, #000) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+}
+.cover-gold { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 1.6vh, 16px); padding: 56px 40px; text-align: center; }
+.cover-gold .title { font-size: clamp(42px, 9.5vw, 96px); line-height: 1.02; }
+.crest { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--accent); box-shadow: 0 0 0 5px var(--bg), 0 0 0 6px var(--accent); font-family: var(--font-display); font-style: italic; font-size: 30px; color: var(--accent); margin-bottom: 8px; }
+.cover-gold .kicker { display: flex; align-items: center; gap: 14px; color: var(--accent); letter-spacing: .34em; font-size: 11px; }
+.cover-gold .kicker i { width: clamp(24px, 6vw, 60px); height: 1px; background: var(--accent); }
+.arch { margin: 6px 0; width: min(38vw, 200px); aspect-ratio: 3 / 4; max-height: 34vh; border-radius: 999px 999px 3px 3px; overflow: hidden; outline: 1px solid var(--accent); outline-offset: 7px; }
+.arch img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.06) translate(calc(var(--mx, 0) * -5px), calc(var(--my, 0) * -5px)); }
+.ornament { width: min(240px, 52vw); color: var(--accent); }
+.date-line { margin: 0; font-size: 12px; letter-spacing: .5em; color: var(--ink); padding-left: .5em; }
+
+.story[data-template='gold'] .kicker { color: var(--accent); letter-spacing: .34em; }
+.story[data-template='gold'] .time-chip { background: transparent; color: var(--accent); border: 1px solid var(--accent); letter-spacing: .12em; font-style: italic; }
+.story[data-template='gold'] .month-year { letter-spacing: .3em; text-transform: uppercase; font-size: 13px; }
+.story[data-template='gold'] .route-line { stroke-dasharray: 100; stroke-width: 1; }
+.story[data-template='gold'] .note { font-style: italic; font-weight: 500; }
+.story[data-template='gold'] .btn { border-color: var(--accent); color: var(--accent); letter-spacing: .08em; }
+.story[data-template='gold'] .btn.solid { background: linear-gradient(175deg, color-mix(in srgb, var(--accent) 70%, #fff), var(--accent)); color: var(--bg); }
+.story[data-template='gold'] .gallery-photo { transform: none; border-radius: 999px 999px 3px 3px; aspect-ratio: 3 / 4; outline: 1px solid var(--accent); outline-offset: 5px; }
+.story[data-template='gold'] .slide-inner { padding-left: 48px; padding-right: 48px; }
+.story[data-template='gold'] .progress { left: 50%; transform: translateX(-50%); bottom: 34px; top: auto; }
+@media (max-width: 600px) { .story[data-template='gold'] .progress { top: 36px; bottom: auto; } }
+.story[data-template='gold'] .progress-counter { display: none; }
+.story[data-template='gold'] .next-button { bottom: 54px; }
+.story[data-template='gold'] .music-button { top: 34px; right: 34px; border-color: var(--accent); color: var(--accent); }

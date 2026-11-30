@@ -1,0 +1,31 @@
+// Fonts are loaded per template, so a guest only downloads the two families their invitation uses.
+// Every family below was checked to include the Vietnamese subset.
+
+const FONT_QUERIES = {
+  editorial: ['Newsreader:ital,wght@0,400;0,600;1,400;1,600', 'Inter:wght@400;500;600'],
+  gold: ['Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600', 'Montserrat:wght@400;500;600'],
+  neon: ['Unbounded:wght@500;800', 'Manrope:wght@500;700'],
+  dream: ['Fraunces:ital,wght@0,500;0,700;1,500;1,700', 'Be+Vietnam+Pro:wght@400;500;600'],
+  retro: ['Lora:ital,wght@0,500;0,700;1,500;1,700', 'Space+Mono:wght@400;700'],
+  pop: ['Bricolage+Grotesque:wght@500;800', 'Be+Vietnam+Pro:wght@400;500;600'],
+};
+const EDITOR_FONT_QUERIES = ['Be+Vietnam+Pro:wght@400;500;600;700'];
+const loadedQueries = new Set();
+
+export function loadTemplateFonts(templateId) {
+  (FONT_QUERIES[templateId] || []).forEach(appendFontLink);
+}
+
+export function loadEditorFonts() {
+  EDITOR_FONT_QUERIES.forEach(appendFontLink);
+  Object.keys(FONT_QUERIES).forEach(loadTemplateFonts);
+}
+
+function appendFontLink(query) {
+  if (loadedQueries.has(query)) return;
+  loadedQueries.add(query);
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = `https://fonts.googleapis.com/css2?family=${query}&display=swap`;
+  document.head.appendChild(link);
+}

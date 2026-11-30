@@ -1,6 +1,6 @@
 // Canvas confetti burst. One engine per canvas; pieces fall with gravity and are dropped when off screen.
 
-const COLORS = ['#ff4d6d', '#ffd43b', '#51cf66', '#339af0', '#b197fc', '#ffffff', '#ff922b'];
+const FALLBACK_COLORS = ['#ffffff', '#ffd43b', '#ff4d6d'];
 
 export function createConfetti(canvas) {
   const context = canvas.getContext('2d');
@@ -15,7 +15,8 @@ export function createConfetti(canvas) {
   resize();
   window.addEventListener('resize', resize);
 
-  function burst(x, y, count) {
+  // colors: the invitation's own palette, so the confetti matches the design instead of rainbow.
+  function burst(x, y, count, colors = FALLBACK_COLORS) {
     if (reduceMotion) return;
     const pixelRatio = canvas.width / Math.max(1, canvas.clientWidth);
     for (let index = 0; index < count; index++) {
@@ -29,7 +30,8 @@ export function createConfetti(canvas) {
         size: (6 + Math.random() * 7) * pixelRatio,
         rotation: Math.random() * 6,
         spin: (Math.random() - 0.5) * 0.4,
-        color: COLORS[index % COLORS.length],
+        color: colors[index % colors.length],
+        isRound: index % 4 === 0,
         gravity: 0.22 * pixelRatio,
       });
     }
@@ -48,7 +50,13 @@ export function createConfetti(canvas) {
       context.translate(piece.x, piece.y);
       context.rotate(piece.rotation);
       context.fillStyle = piece.color;
-      context.fillRect(-piece.size / 2, -piece.size / 4, piece.size, piece.size / 2);
+      if (piece.isRound) {
+        context.beginPath();
+        context.arc(0, 0, piece.size / 3, 0, Math.PI * 2);
+        context.fill();
+      } else {
+        context.fillRect(-piece.size / 2, -piece.size / 4, piece.size, piece.size / 2);
+      }
       context.restore();
     });
     pieces = pieces.filter((piece) => piece.y < canvas.height + 30);

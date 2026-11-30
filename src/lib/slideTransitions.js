@@ -25,6 +25,9 @@ export function playSlideTransition(kind, outgoingSlide, incomingSlide, directio
     const hiddenInset = direction > 0 ? 'inset(0% 0% 100% 0%)' : 'inset(100% 0% 0% 0%)';
     timeline.fromTo(incomingSlide, { clipPath: hiddenInset }, { clipPath: 'inset(0% 0% 0% 0%)', duration: DURATION + 0.15, ease: 'power4.inOut' }, 0);
     timeline.to(outgoingSlide, { scale: 1.06, duration: DURATION + 0.15, ease: 'power2.inOut' }, 0);
+  } else if (effectiveKind === 'circle') {
+    timeline.fromTo(incomingSlide, { clipPath: 'circle(0% at 50% 55%)' }, { clipPath: 'circle(150% at 50% 55%)', duration: DURATION + 0.2, ease: 'power3.inOut' }, 0);
+    timeline.to(outgoingSlide, { scale: 0.94, duration: DURATION + 0.2, ease: 'power2.inOut' }, 0);
   } else if (effectiveKind === 'cards') {
     const incomingOnTop = direction > 0;
     gsap.set(incomingSlide, { zIndex: incomingOnTop ? 3 : 1 });

@@ -1,0 +1,140 @@
+// Six cover layouts, one per template. They share facts (title, date, photo) but are composed completely differently.
+import { buildCoverFacts } from '../lib/templates.js';
+
+export function renderCover(config) {
+  const facts = buildCoverFacts(config);
+  const isBirthday = config.type === 'birthday';
+  const highlightLabel = isBirthday && facts.highlight ? 'tuổi' : '';
+  if (config.template === 'gold') return <GoldCover facts={facts} />;
+  if (config.template === 'neon') return <NeonCover facts={facts} />;
+  if (config.template === 'dream') return <DreamCover facts={facts} />;
+  if (config.template === 'retro') return <RetroCover facts={facts} config={config} />;
+  if (config.template === 'pop') return <PopCover facts={facts} highlightLabel={highlightLabel} />;
+  return <EditorialCover facts={facts} />;
+}
+
+// ---------- shared pieces ----------
+
+function TitleWords({ words }) {
+  return (
+    <h1 class="title">
+      {words.map((word, index) => (
+        <span class="word-clip" key={index + word}><span class="word">{word}</span> </span>
+      ))}
+    </h1>
+  );
+}
+
+function PhotoOrMonogram({ facts, className }) {
+  return facts.photo
+    ? <img class={className} src={facts.photo} alt="Ảnh bìa thiệp" decoding="async" />
+    : <span class={`${className} monogram`}>{facts.monogram}</span>;
+}
+
+// ---------- covers ----------
+
+// Magazine cover: masthead, huge title, one photo, a ticker line along the bottom.
+function EditorialCover({ facts }) {
+  const tickerText = [facts.titleWords.join(' '), facts.dateShort, facts.place].filter(Boolean).join('   ✦   ');
+  return (
+    <div class="cover cover-editorial">
+      <header class="masthead" data-in>
+        <span>{facts.issueLabel}</span>
+        <span class="issue">N° {facts.highlight || '01'}</span>
+        <span>{facts.dateShort}</span>
+      </header>
+      <div class="cover-main">
+        <TitleWords words={facts.titleWords} />
+        <figure class="cover-figure" data-in>
+          <PhotoOrMonogram facts={facts} className="figure-media" />
+          <figcaption>{facts.kicker}</figcaption>
+        </figure>
+      </div>
+      <div class="ticker" aria-hidden="true"><div class="ticker-track">{[0, 1, 2, 3].map((copy) => <span key={copy}>{tickerText}   ✦   </span>)}</div></div>
+    </div>
+  );
+}
+
+// Formal invitation: centred, a monogram crest, a framed arch photo, fine ornaments.
+function GoldCover({ facts }) {
+  return (
+    <div class="cover cover-gold">
+      <div class="crest" data-in><span>{facts.monogram}</span></div>
+      <p class="kicker" data-in><i />{facts.kicker}<i /></p>
+      {facts.photo && <figure class="arch" data-in><img src={facts.photo} alt="Ảnh bìa thiệp" decoding="async" /></figure>}
+      <TitleWords words={facts.titleWords} />
+      <svg class="ornament" viewBox="0 0 240 20" fill="none" stroke="currentColor" stroke-width="1" data-in aria-hidden="true">
+        <path d="M0 10h96M144 10h96" /><path d="M120 2l8 8-8 8-8-8z" fill="currentColor" /><circle cx="100" cy="10" r="2" fill="currentColor" /><circle cx="140" cy="10" r="2" fill="currentColor" />
+      </svg>
+      <p class="date-line" data-in>{facts.dateSpaced}</p>
+    </div>
+  );
+}
+
+// Night club flyer: giant ghost numeral behind, outlined wide type, glowing duotone photo.
+function NeonCover({ facts }) {
+  const ghost = facts.highlight || facts.monogram;
+  return (
+    <div class="cover cover-neon">
+      <div class="ghost" aria-hidden="true">{ghost}</div>
+      <p class="kicker" data-in>{facts.kicker}</p>
+      <div class="neon-body">
+        {facts.photo && <figure class="duotone" data-in><img src={facts.photo} alt="Ảnh bìa thiệp" decoding="async" /></figure>}
+        <TitleWords words={facts.titleWords} />
+      </div>
+      <div class="ticker" aria-hidden="true"><div class="ticker-track">{[0, 1, 2, 3].map((copy) => <span key={copy}>{facts.dateShort}  //  {facts.time}  //  {facts.place}  //  </span>)}</div></div>
+    </div>
+  );
+}
+
+// Soft frosted card floating on drifting colour.
+function DreamCover({ facts }) {
+  return (
+    <div class="cover cover-dream">
+      <div class="glass-card" data-in>
+        <div class="orb"><PhotoOrMonogram facts={facts} className="orb-media" /></div>
+        <p class="kicker">{facts.kicker}</p>
+        <TitleWords words={facts.titleWords} />
+        <div class="chips"><span>{facts.dateShort}</span>{facts.time && <span>{facts.time}</span>}</div>
+      </div>
+    </div>
+  );
+}
+
+// Printed photo on a desk: polaroid stack with tape, typewriter caption, date stamp.
+function RetroCover({ facts, config }) {
+  const backPhotos = config.photos.gallery.slice(0, 2);
+  return (
+    <div class="cover cover-retro">
+      <div class="polaroid-stack" data-in>
+        {[0, 1].map((index) => (
+          <figure class={`polaroid back back-${index}`} key={index}>
+            <div class="polaroid-photo">{backPhotos[index] ? <img src={backPhotos[index]} alt="" loading="lazy" /> : null}</div>
+          </figure>
+        ))}
+        <figure class="polaroid front">
+          <i class="tape" />
+          <div class="polaroid-photo"><PhotoOrMonogram facts={facts} className="polaroid-media" /></div>
+          <figcaption>{facts.place || facts.dateShort}</figcaption>
+        </figure>
+      </div>
+      <div class="retro-text">
+        <p class="kicker" data-in>{facts.kicker}</p>
+        <TitleWords words={facts.titleWords} />
+        <div class="stamp" data-in><span>{facts.dateShort}</span></div>
+      </div>
+    </div>
+  );
+}
+
+// Flat graphic poster: chunky outlined title, sticker badge with the number, bold photo shape.
+function PopCover({ facts, highlightLabel }) {
+  return (
+    <div class="cover cover-pop">
+      <div class="sticker" data-in><b>{facts.highlight || '★'}</b>{highlightLabel && <small>{highlightLabel}</small>}</div>
+      <p class="kicker" data-in>{facts.kicker}</p>
+      <TitleWords words={facts.titleWords} />
+      <figure class="pop-photo" data-in><PhotoOrMonogram facts={facts} className="pop-media" /></figure>
+    </div>
+  );
+}

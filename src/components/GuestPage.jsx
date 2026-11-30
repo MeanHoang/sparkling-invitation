@@ -2,13 +2,15 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Story } from './Story.jsx';
 import { loadInvitation } from '../lib/api.js';
-import { buildDefaultConfig, normalizeConfig, buildInvitationTitle } from '../lib/templates.js';
+import { buildDefaultConfig, buildDisplayConfig, normalizeConfig, buildInvitationTitle } from '../lib/templates.js';
 
 export function GuestPage({ invitationId, isPreview }) {
-  const [config, setConfig] = useState(isPreview ? buildDefaultConfig() : null);
+  const sampleOptions = isPreview ? readSampleOptionsFromUrl() : null;
+  const [config, setConfig] = useState(isPreview ? buildInitialPreviewConfig(sampleOptions) : null);
   const [errorMessage, setErrorMessage] = useState('');
 
   useEffect(() => {
+    if (sampleOptions) return undefined; // design lab: the URL decides the content, no editor involved
     if (isPreview) return listenForEditorConfig(setConfig);
     loadInvitation(invitationId)
       .then((loadedConfig) => {
@@ -22,7 +24,7 @@ export function GuestPage({ invitationId, isPreview }) {
 
   if (errorMessage) return <div class="guest-message"><h1>Rất tiếc 😢</h1><p>{errorMessage}</p><a href="/">Tạo thiệp mới</a></div>;
   if (!config) return <div class="guest-message"><p>Đang mở thiệp…</p></div>;
-  return <Story config={config} embed={Boolean(isPreview)} />;
+  return <Story config={config} embed={Boolean(isPreview)} initialSlide={sampleOptions ? sampleOptions.slide : 0} />;
 }
 
 // The editor posts its current config into the preview frame; tell it we are ready first.
@@ -34,4 +36,38 @@ function listenForEditorConfig(setConfig) {
   window.addEventListener('message', onMessage);
   window.parent.postMessage({ type: 'preview-ready' }, '*');
   return () => window.removeEventListener('message', onMessage);
+}
+
+// ---------- design lab (/lab) support ----------
+
+// /preview?template=gold&palette=wine&slide=2&photo=/uploads/a.jpg&gallery=/uploads/b.jpg,/uploads/c.jpg renders a full sample.
+function readSampleOptionsFromUrl() {
+  const params = new URLSearchParams(location.search);
+  if (!params.get('template')) return null;
+  return {
+    template: params.get('template'),
+    palette: params.get('palette') || '',
+    slide: Number(params.get('slide')) || 0,
+    photo: params.get('photo') || '',
+    gallery: (params.get('gallery') || '').split(',').filter(Boolean),
+  };
+}
+
+function buildInitialPreviewConfig(sampleOptions) {
+  if (!sampleOptions) return buildDefaultConfig();
+  return buildDisplayConfig({
+    ...buildDefaultConfig(),
+    template: sampleOptions.template,
+    palette: sampleOptions.palette,
+    host: 'Bé Bông',
+    highlight: '5',
+    date: '2026-12-20',
+    time: '17:30',
+    place: 'Nhà hàng Hoa Sen',
+    address: '25 Lê Lợi, Quận 1, TP.HCM',
+    note: 'Bé Bông rất mong có cô chú và các bạn đến chung vui!',
+    contact: '0912345678',
+    photos: { cover: sampleOptions.photo, gallery: sampleOptions.gallery },
+    music: { mode: 'off', url: '', name: '' },
+  });
 }

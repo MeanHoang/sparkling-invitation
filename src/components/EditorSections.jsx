@@ -1,34 +1,71 @@
-// The editor's form sections: template, content, photos, colours, music. Written for non-technical people (plain Vietnamese, big targets).
+// The editor's form sections: style, palette, content, photos, music. Written for non-technical people (plain Vietnamese, big targets).
 import { useRef, useState } from 'preact/hooks';
-import { TEMPLATES, EVENT_TYPES, BACKGROUND_SWATCHES, ACCENT_SWATCHES, findTemplate } from '../lib/templates.js';
+import { TEMPLATES, EVENT_TYPES, findTemplate, findPalette } from '../lib/templates.js';
 import { uploadImage, uploadAudio } from '../lib/api.js';
+import { Icon } from './Icon.jsx';
 
 export function TemplateSection({ config, onChange }) {
   return (
-    <Section number="1" title="Chọn phong cách thiệp">
+    <Section number="1" title="Chọn phong cách">
       <label class="field">Loại thiệp
         <select value={config.type} onChange={(event) => onChange({ type: event.target.value })}>
-          {Object.entries(EVENT_TYPES).map(([typeId, eventType]) => <option key={typeId} value={typeId}>{eventType.emoji} {eventType.name}</option>)}
+          {Object.entries(EVENT_TYPES).map(([typeId, eventType]) => <option key={typeId} value={typeId}>{eventType.name}</option>)}
         </select>
       </label>
       <div class="template-grid" role="radiogroup" aria-label="Phong cách">
-        {TEMPLATES.map((template) => (
-          <button type="button" key={template.id} role="radio" aria-checked={config.template === template.id} class={config.template === template.id ? 'template-card is-selected' : 'template-card'} onClick={() => onChange({ template: template.id, colors: { background: '', accent: '' } })}>
-            <span class="template-swatch" data-font={template.font} style={{ background: template.background, color: template.accent }}>Aa</span>
-            <span class="template-name">{template.name}</span>
-            <span class="template-vibe">{template.vibe}</span>
+        {TEMPLATES.map((template) => {
+          const palette = template.palettes[0];
+          return (
+            <button type="button" key={template.id} role="radio" aria-checked={config.template === template.id} class={config.template === template.id ? 'template-card is-selected' : 'template-card'} onClick={() => onChange({ template: template.id, palette: template.palettes[0].id, colors: { background: '', accent: '' } })}>
+              <span class="template-mini" data-template={template.id} style={{ '--bg': palette.bg, '--ink': palette.ink, '--accent': palette.accent, '--accent2': palette.accent2 }}>
+                <span class="mini-title">Aa</span>
+                <span class="mini-rule" />
+                <span class="mini-dots"><i /><i /></span>
+              </span>
+              <span class="template-name">{template.name}</span>
+              <span class="template-vibe">{template.vibe}</span>
+            </button>
+          );
+        })}
+      </div>
+    </Section>
+  );
+}
+
+export function PaletteSection({ config, onChange }) {
+  const template = findTemplate(config.template);
+  const selectedPalette = findPalette(template, config.palette);
+  const hasCustomColor = Boolean(config.colors.background || config.colors.accent);
+  return (
+    <Section number="2" title="Bảng màu">
+      <div class="palette-grid" role="radiogroup" aria-label="Bảng màu">
+        {template.palettes.map((palette) => (
+          <button type="button" key={palette.id} role="radio" aria-checked={selectedPalette.id === palette.id && !hasCustomColor} class={selectedPalette.id === palette.id && !hasCustomColor ? 'palette-card is-selected' : 'palette-card'} onClick={() => onChange({ palette: palette.id, colors: { background: '', accent: '' } })}>
+            <span class="palette-strip">
+              {[palette.bg, palette.accent, palette.accent2, palette.ink].map((color, index) => <i key={index} style={{ background: color }} />)}
+            </span>
+            <span class="palette-name">{palette.name}</span>
           </button>
         ))}
       </div>
+      <details class="custom-colors" open={hasCustomColor}>
+        <summary>Tự chọn màu</summary>
+        <div class="custom-row">
+          <label>Màu nền<input type="color" value={config.colors.background || selectedPalette.bg} onInput={(event) => onChange({ colors: { ...config.colors, background: event.target.value } })} /></label>
+          <label>Màu nhấn<input type="color" value={config.colors.accent || selectedPalette.accent} onInput={(event) => onChange({ colors: { ...config.colors, accent: event.target.value } })} /></label>
+          {hasCustomColor && <button type="button" class="btn link" onClick={() => onChange({ colors: { background: '', accent: '' } })}>Về màu gốc</button>}
+        </div>
+      </details>
     </Section>
   );
 }
 
 export function ContentSection({ config, onChange }) {
   return (
-    <Section number="2" title="Nội dung thiệp">
+    <Section number="3" title="Nội dung thiệp">
       <label class="field">Tên người mời *<input value={config.host} maxLength={60} onInput={(event) => onChange({ host: event.target.value })} placeholder="Ví dụ: Bé Bông" /></label>
       <label class="field">Tiêu đề (để trống sẽ tự tạo)<input value={config.title} maxLength={90} onInput={(event) => onChange({ title: event.target.value })} placeholder="Ví dụ: Sinh nhật 5 tuổi của Bông" /></label>
+      <label class="field">Con số nổi bật, ví dụ tuổi (tuỳ chọn)<input value={config.highlight} maxLength={6} inputMode="numeric" onInput={(event) => onChange({ highlight: event.target.value })} placeholder="Ví dụ: 5" /></label>
       <div class="field-row">
         <label class="field">Ngày tổ chức *<input type="date" value={config.date} onInput={(event) => onChange({ date: event.target.value })} /></label>
         <label class="field">Giờ<input type="time" value={config.time} onInput={(event) => onChange({ time: event.target.value })} /></label>
@@ -36,7 +73,7 @@ export function ContentSection({ config, onChange }) {
       <label class="field">Tên địa điểm *<input value={config.place} maxLength={90} onInput={(event) => onChange({ place: event.target.value })} placeholder="Ví dụ: Nhà hàng Hoa Sen" /></label>
       <label class="field">Địa chỉ (dùng để mở Google Maps)<input value={config.address} maxLength={160} onInput={(event) => onChange({ address: event.target.value })} placeholder="Ví dụ: 25 Lê Lợi, Quận 1, TP.HCM" /></label>
       <label class="field">Lời nhắn<textarea rows={3} maxLength={280} value={config.note} placeholder="Ví dụ: Mời cả nhà đến chung vui nhé!" onInput={(event) => onChange({ note: event.target.value })} /></label>
-      <label class="field">Số điện thoại để khách xác nhận (tuỳ chọn)<input inputMode="tel" value={config.contact} maxLength={30} onInput={(event) => onChange({ contact: event.target.value })} placeholder="0901234567" /></label>
+      <label class="field">Số điện thoại để khách xác nhận (tuỳ chọn)<input inputMode="tel" value={config.contact} maxLength={30} onInput={(event) => onChange({ contact: event.target.value })} placeholder="Ví dụ: 0901234567" /></label>
     </Section>
   );
 }
@@ -72,15 +109,15 @@ export function PhotoSection({ config, onChange }) {
       await task();
       setStatus('');
     } catch (error) {
-      setStatus('⚠️ ' + error.message);
+      setStatus('Lỗi: ' + error.message);
     }
   }
 
   return (
-    <Section number="3" title="Ảnh của bạn">
+    <Section number="4" title="Ảnh của bạn">
       <div class="photo-row">
         <div class="photo-slot">
-          {config.photos.cover ? <img src={config.photos.cover} alt="Ảnh bìa" /> : <span class="photo-empty">Chưa có ảnh bìa</span>}
+          {config.photos.cover ? <img src={config.photos.cover} alt="Ảnh bìa" /> : <span class="photo-empty">Ảnh bìa</span>}
         </div>
         <div class="photo-actions">
           <button type="button" class="btn" onClick={() => coverInputRef.current.click()}>{config.photos.cover ? 'Đổi ảnh bìa' : 'Chọn ảnh bìa'}</button>
@@ -96,24 +133,10 @@ export function PhotoSection({ config, onChange }) {
             <button type="button" aria-label="Xoá ảnh" onClick={() => onChange({ photos: { ...config.photos, gallery: config.photos.gallery.filter((url) => url !== photoUrl) } })}>×</button>
           </div>
         ))}
-        {config.photos.gallery.length < 4 && <button type="button" class="gallery-add" onClick={() => galleryInputRef.current.click()}>+ Thêm ảnh</button>}
+        {config.photos.gallery.length < 4 && <button type="button" class="gallery-add" onClick={() => galleryInputRef.current.click()}><Icon name="plus" size={18} />Thêm ảnh</button>}
         <input ref={galleryInputRef} data-testid="gallery-input" type="file" accept="image/*" multiple hidden onChange={uploadGalleryPhotos} />
       </div>
       {status && <p class="status-line" role="status">{status}</p>}
-    </Section>
-  );
-}
-
-export function ColorSection({ config, onChange }) {
-  const template = findTemplate(config.template);
-  const background = config.colors.background || template.background;
-  const accent = config.colors.accent || template.accent;
-  const hasCustomColor = Boolean(config.colors.background || config.colors.accent);
-  return (
-    <Section number="4" title="Màu sắc">
-      <ColorPicker label="Màu nền" value={background} swatches={BACKGROUND_SWATCHES} onPick={(color) => onChange({ colors: { ...config.colors, background: color } })} />
-      <ColorPicker label="Màu nhấn (chữ nổi bật, nút)" value={accent} swatches={ACCENT_SWATCHES} onPick={(color) => onChange({ colors: { ...config.colors, accent: color } })} />
-      {hasCustomColor && <button type="button" class="btn link" onClick={() => onChange({ colors: { background: '', accent: '' } })}>Dùng lại màu gốc của mẫu</button>}
     </Section>
   );
 }
@@ -131,7 +154,7 @@ export function MusicSection({ config, onChange }) {
       onChange({ music: { mode: 'custom', url: uploaded.url, name: uploaded.name } });
       setStatus('');
     } catch (error) {
-      setStatus('⚠️ ' + error.message);
+      setStatus('Lỗi: ' + error.message);
     }
     event.target.value = '';
   }
@@ -146,7 +169,7 @@ export function MusicSection({ config, onChange }) {
       {config.music.mode === 'custom' && (
         <div class="music-upload">
           <button type="button" class="btn" onClick={() => audioInputRef.current.click()}>{config.music.url ? 'Đổi file nhạc' : 'Chọn file nhạc'}</button>
-          <span class="music-name">{config.music.url ? `🎵 ${config.music.name}` : 'Nhận mp3, m4a, wav, ogg (tối đa 12MB)'}</span>
+          <span class="music-name">{config.music.url ? config.music.name : 'Nhận mp3, m4a, wav, ogg (tối đa 12MB)'}</span>
           {config.music.url && <audio class="music-preview" controls src={config.music.url} />}
         </div>
       )}
@@ -162,24 +185,6 @@ export function MusicSection({ config, onChange }) {
 }
 
 // ---------- shared pieces ----------
-
-function ColorPicker({ label, value, swatches, onPick }) {
-  const selectedSwatch = swatches.find((swatch) => swatch.hex.toLowerCase() === value.toLowerCase());
-  return (
-    <div class="color-picker">
-      <p class="field-label">{label}: <strong>{selectedSwatch ? selectedSwatch.name : 'Màu tuỳ chọn'}</strong></p>
-      <div class="swatch-row">
-        {swatches.map((swatch) => (
-          <button type="button" key={swatch.hex} class={swatch === selectedSwatch ? 'swatch is-selected' : 'swatch'} style={{ background: swatch.hex }} title={swatch.name} aria-label={`Chọn màu ${swatch.name}`} onClick={() => onPick(swatch.hex)} />
-        ))}
-        <label class="swatch custom" title="Chọn màu khác">
-          <input type="color" value={value} onInput={(event) => onPick(event.target.value)} aria-label={`${label}: màu tuỳ chọn`} />
-          <span>+</span>
-        </label>
-      </div>
-    </div>
-  );
-}
 
 function Section({ number, title, children }) {
   return (
