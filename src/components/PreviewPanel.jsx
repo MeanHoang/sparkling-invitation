@@ -1,18 +1,24 @@
-// Live preview of the invitation on a desktop screen and a phone screen, side by side; each can be enlarged to full screen to try it for real.
+// Live preview of the invitation on ONE device at a time (desktop or phone, switchable); it can be enlarged to full screen to try it for real.
 import { useEffect, useRef, useState } from 'preact/hooks';
 
 const DESKTOP_SIZE = { width: 1280, height: 720 };
 const PHONE_SIZE = { width: 390, height: 780 };
 
 export function PreviewPanel({ config }) {
-  const [expandedKind, setExpandedKind] = useState('');
+  const [deviceKind, setDeviceKind] = useState('desktop');
+  const [isExpanded, setIsExpanded] = useState(false);
+  const isDesktop = deviceKind === 'desktop';
   return (
     <section class="preview-panel" aria-label="Xem trước thiệp">
-      <div class="preview-stage mode-both">
-        <ScaledFrame title="Xem trước trên máy tính" size={DESKTOP_SIZE} config={config} kind="desktop" onExpand={() => setExpandedKind('desktop')} />
-        <ScaledFrame title="Xem trước trên điện thoại" size={PHONE_SIZE} config={config} kind="phone" onExpand={() => setExpandedKind('phone')} />
+      <div class="preview-tabs" role="tablist">
+        {[['desktop', 'Máy tính'], ['phone', 'Điện thoại']].map(([kind, label]) => (
+          <button type="button" key={kind} role="tab" aria-selected={deviceKind === kind} class={deviceKind === kind ? 'tab is-active' : 'tab'} onClick={() => setDeviceKind(kind)}>{label}</button>
+        ))}
       </div>
-      {expandedKind && <ExpandedPreview kind={expandedKind} config={config} onClose={() => setExpandedKind('')} />}
+      <div class={`preview-stage mode-${deviceKind}`}>
+        <ScaledFrame key={deviceKind} title={isDesktop ? 'Xem trước trên máy tính' : 'Xem trước trên điện thoại'} size={isDesktop ? DESKTOP_SIZE : PHONE_SIZE} config={config} kind={deviceKind} onExpand={() => setIsExpanded(true)} />
+      </div>
+      {isExpanded && <ExpandedPreview kind={deviceKind} config={config} onClose={() => setIsExpanded(false)} />}
     </section>
   );
 }
@@ -99,7 +105,6 @@ function ScaledFrame({ title, size, config, kind, onExpand }) {
         </div>
       </div>
       <div class="frame-footer">
-        <p class="frame-caption">{kind === 'desktop' ? 'Máy tính' : 'Điện thoại'}</p>
         <button type="button" class="expand-button" onClick={onExpand} aria-label={`Phóng to xem trước trên ${kind === 'desktop' ? 'máy tính' : 'điện thoại'}`}>⤢ Phóng to</button>
       </div>
     </div>
