@@ -31,6 +31,7 @@ function ScaledFrame({ title, size, config, kind }) {
   useEffect(() => {
     const measure = () => {
       const holder = holderRef.current;
+      if (!holder) return; // the frame was just removed (tab switched): nothing to measure
       const maxHeight = Math.max(260, window.innerHeight - 150);
       setScale(Math.min(1, holder.clientWidth / size.width, maxHeight / size.height));
     };
