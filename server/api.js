@@ -161,6 +161,8 @@ async function saveUpload(url, request, response) {
   const extension = originalName.split('.').pop().toLowerCase();
   if (!rule.extensions.includes(extension)) throw httpError(400, `Chỉ nhận: ${rule.extensions.join(', ')}`);
 
+  // On Vercel the disk is read-only: without the Blob key, say exactly what is missing instead of a vague "Server error".
+  if (process.env.VERCEL && !isBlobMode()) throw httpError(503, 'Chưa kết nối kho lưu ảnh (thiếu biến BLOB_READ_WRITE_TOKEN). Hãy kết nối Blob cho dự án rồi deploy lại.');
   // On Vercel a request body is limited to 4.5MB, so stay under it (compressed photos are far smaller).
   const maxBytes = isBlobMode() ? Math.min(rule.maxBytes, 4 * 1024 * 1024) : rule.maxBytes;
   const fileBuffer = await readRawBody(request, maxBytes);
@@ -168,7 +170,13 @@ async function saveUpload(url, request, response) {
   const storedName = crypto.randomBytes(9).toString('base64url') + '.' + extension;
   if (isBlobMode()) {
     const { put } = await import('@vercel/blob');
-    const blob = await put(`${kind}s/${storedName}`, fileBuffer, { access: 'public', contentType: CONTENT_TYPES[extension], addRandomSuffix: false });
+    let blob;
+    try {
+      blob = await put(`${kind}s/${storedName}`, fileBuffer, { access: 'public', contentType: CONTENT_TYPES[extension], addRandomSuffix: false });
+    } catch (error) {
+      console.error('[api] blob put failed:', error.message);
+      throw httpError(502, `Kho lưu ảnh báo lỗi: ${String(error.message).replace(/^Vercel Blob:\s*/, '').slice(0, 160)}`);
+    }
     sendJson(response, 201, { url: blob.url, name: originalName.slice(0, 80) });
     return true;
   }
@@ -184,15 +192,21 @@ async function createBlobToken(request, response) {
   if (!isBlobMode()) throw httpError(400, 'Blob chưa được bật');
   const { handleUpload } = await import('@vercel/blob/client');
   const body = await readJsonBody(request);
-  const result = await handleUpload({
-    body,
-    request,
-    onBeforeGenerateToken: async () => ({
-      allowedContentTypes: ['audio/mpeg', 'audio/mp4', 'audio/x-m4a', 'audio/wav', 'audio/x-wav', 'audio/ogg', 'audio/aac'],
-      maximumSizeInBytes: UPLOAD_RULES.audio.maxBytes,
-      addRandomSuffix: true,
-    }),
-  });
+  let result;
+  try {
+    result = await handleUpload({
+      body,
+      request,
+      onBeforeGenerateToken: async () => ({
+        allowedContentTypes: ['audio/mpeg', 'audio/mp4', 'audio/x-m4a', 'audio/wav', 'audio/x-wav', 'audio/ogg', 'audio/aac'],
+        maximumSizeInBytes: UPLOAD_RULES.audio.maxBytes,
+        addRandomSuffix: true,
+      }),
+    });
+  } catch (error) {
+    console.error('[api] blob token failed:', error.message);
+    throw httpError(502, `Kho lưu nhạc báo lỗi: ${String(error.message).replace(/^Vercel Blob:\s*/, '').slice(0, 160)}`);
+  }
   sendJson(response, 200, result);
   return true;
 }
