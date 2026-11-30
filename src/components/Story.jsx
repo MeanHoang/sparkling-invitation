@@ -12,6 +12,9 @@ import { CoverSlide, GallerySlide, WhenSlide, WhereSlide, FinalSlide } from './S
 import { Envelope } from './Envelope.jsx';
 import { Icon } from './Icon.jsx';
 
+// What falls or floats when the envelope opens, per template.
+const CELEBRATION_STYLE = { luxe: 'petals', gold: 'sparks', pop: 'shapes', dream: 'bubbles', retro: 'confetti', editorial: 'confetti' };
+
 export function Story({ config, embed, initialSlide = 0, invitationId = '' }) {
   const template = findTemplate(config.template);
   const palette = findPalette(template, config.palette);
@@ -82,8 +85,14 @@ export function Story({ config, embed, initialSlide = 0, invitationId = '' }) {
 
   // Confetti in the invitation's own colours, not a rainbow.
   function celebrate() {
-    const colors = [config.colors.accent || palette.accent, palette.accent2, palette.ink];
-    confettiRef.current.burst(window.innerWidth / 2, window.innerHeight * 0.45, 130, colors);
+    const style = CELEBRATION_STYLE[template.id] || 'confetti';
+    // Dark ink pieces look like dirt on soft effects; only confetti and shapes use the ink colour.
+    const accent = config.colors.accent || palette.accent;
+    const colors = style === 'confetti' || style === 'shapes' ? [accent, palette.accent2, palette.ink] : [accent, palette.accent2, accent];
+    const count = style === 'bubbles' ? 28 : style === 'shapes' ? 46 : style === 'petals' ? 70 : 130;
+    confettiRef.current.burst(window.innerWidth / 2, window.innerHeight * 0.42, count, colors, style);
+    // Two waves read as a celebration, one burst reads as a puff.
+    setTimeout(() => confettiRef.current && confettiRef.current.burst(window.innerWidth / 2, window.innerHeight * 0.5, Math.round(count / 2), colors, style), 380);
   }
 
   async function toggleMusic(forceOn) {

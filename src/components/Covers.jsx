@@ -16,7 +16,7 @@ export function renderCover(config) {
 
 function TitleWords({ words }) {
   return (
-    <h1 class="title">
+    <h1 class="title" style={{ '--words': Math.min(Math.max(words.length, 1), 6), '--title-vw': words.length <= 2 ? 13.5 : words.length === 3 ? 11 : 9.4 }}>
       {words.map((word, index) => (
         <span class="word-clip" key={index + word}><span class="word">{word}</span> </span>
       ))}
@@ -46,6 +46,7 @@ function EditorialCover({ facts }) {
         <TitleWords words={facts.titleWords} />
         <figure class="cover-figure" data-in>
           <PhotoOrMonogram facts={facts} className="figure-media" />
+          <span class="cover-sticker" aria-hidden="true">{facts.sealMark}</span>
           <figcaption>{facts.kicker}</figcaption>
         </figure>
       </div>

@@ -9,7 +9,7 @@
 .masthead span:last-child { text-align: right; }
 .masthead .issue { font-family: var(--font-display); font-style: italic; font-size: 20px; letter-spacing: 0; text-transform: none; color: var(--accent); }
 .cover-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(16px, 3vw, 48px); align-items: end; padding: clamp(10px, 2.5vh, 28px) 0; }
-.cover-editorial .title { font-size: clamp(56px, 13.5vw, 200px); line-height: .86; letter-spacing: -.035em; font-weight: 400; align-self: center; }
+.cover-editorial .title { font-size: clamp(40px, min(calc(var(--title-vw, 13.5) * 1vw), calc((100vh - 240px) / (var(--words, 3) * .9))), 200px); text-wrap: balance; line-height: .86; letter-spacing: -.035em; font-weight: 400; align-self: center; }
 .cover-editorial .word-clip:nth-child(even) .word { font-style: italic; color: var(--accent); }
 .cover-figure { margin: 0; align-self: stretch; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
 .figure-media { flex: 1; min-height: 0; width: 100%; object-fit: cover; filter: grayscale(.25) contrast(1.05); transform: translate(calc(var(--mx, 0) * -6px), calc(var(--my, 0) * -6px)) scale(1.04); }
@@ -53,3 +53,7 @@
 .story[data-template='editorial'] .summary-title, .story[data-template='editorial'] .rsvp-title { text-align: left; }
 .story[data-template='editorial'] .summary-list { border-top: 3px solid var(--ink); border-bottom-color: var(--ink); }
 .story[data-template='editorial'] .rsvp-done { border: 1px solid var(--ink); border-radius: 0; align-items: flex-start; text-align: left; }
+
+/* Magazine-cover sticker: a scalloped badge in the accent colour with a heart, pinned to the photo corner. */
+.cover-editorial .cover-figure { position: relative; }
+.cover-editorial .cover-sticker { position: absolute; left: clamp(-30px, -2.4vw, -14px); top: clamp(14px, 4vh, 40px); width: clamp(54px, 7.4vw, 96px); aspect-ratio: 1; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-size: clamp(24px, 3.4vw, 44px); line-height: 1; transform: rotate(-12deg); clip-path: polygon(50.0% 0.0%, 55.8% 9.4%, 64.1% 2.0%, 67.0% 12.7%, 77.0% 7.9%, 76.8% 19.0%, 87.8% 17.3%, 84.5% 27.8%, 95.5% 29.2%, 89.3% 38.4%, 99.5% 42.9%, 91.0% 50.0%, 99.5% 57.1%, 89.3% 61.6%, 95.5% 70.8%, 84.5% 72.2%, 87.8% 82.7%, 76.8% 81.0%, 77.0% 92.1%, 67.0% 87.3%, 64.1% 98.0%, 55.8% 90.6%, 50.0% 100.0%, 44.2% 90.6%, 35.9% 98.0%, 33.0% 87.3%, 23.0% 92.1%, 23.2% 81.0%, 12.2% 82.7%, 15.5% 72.2%, 4.5% 70.8%, 10.7% 61.6%, 0.5% 57.1%, 9.0% 50.0%, 0.5% 42.9%, 10.7% 38.4%, 4.5% 29.2%, 15.5% 27.8%, 12.2% 17.3%, 23.2% 19.0%, 23.0% 7.9%, 33.0% 12.7%, 35.9% 2.0%, 44.2% 9.4%); filter: drop-shadow(0 3px 0 color-mix(in srgb, var(--ink) 30%, transparent)); }

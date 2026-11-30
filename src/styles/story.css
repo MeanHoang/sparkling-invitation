@@ -81,7 +81,12 @@
 
 /* envelope intro */
 .envelope-screen { position: absolute; inset: 0; z-index: 80; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: var(--bg); color: var(--ink); cursor: pointer; transition: transform 1s cubic-bezier(.7, 0, .2, 1); text-align: center; padding: 20px; font-family: var(--font-body); }
-.envelope-screen.stage-leaving { transform: translateY(-105%); pointer-events: none; }
+/* Opening: a circle grows from the letter and shows the invitation underneath (the screen is a mask, not a slide). */
+@property --iris { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.envelope-screen { touch-action: none; user-select: none; -webkit-user-select: none; }
+.envelope-screen.stage-leaving { pointer-events: none; -webkit-mask-image: radial-gradient(circle at 50% 40%, transparent var(--iris), #000 calc(var(--iris) + 2px)); mask-image: radial-gradient(circle at 50% 40%, transparent var(--iris), #000 calc(var(--iris) + 2px)); animation: iris-open 1.05s cubic-bezier(.55, 0, .25, 1) forwards; }
+@keyframes iris-open { to { --iris: 125vmax; } }
+.stage-leaving .envelope { transform: scale(1.12); transition: transform 1s ease; }
 .envelope { position: relative; width: min(300px, 76vw); aspect-ratio: 3 / 2; margin-bottom: 30px; filter: drop-shadow(0 22px 34px rgba(0,0,0,.28)); animation: bob 2.8s ease-in-out infinite; }
 .stage-opening .envelope, .stage-leaving .envelope { animation: none; }
 @keyframes bob { 50% { transform: translateY(-8px); } }
@@ -90,15 +95,22 @@
 .letter { left: 8%; right: 8%; top: 6%; height: 84%; background: var(--env-letter, #fffdf8); border-radius: 4px; display: grid; place-items: center; font-family: var(--font-display); font-size: 64px; color: var(--accent); transition: transform .8s ease .45s; z-index: 2; }
 .stage-opening .letter, .stage-leaving .letter { transform: translateY(-64%); }
 .env-front { inset: 0; z-index: 3; background: linear-gradient(135deg, var(--env-front, color-mix(in srgb, var(--accent) 12%, #fff)) 50%, transparent 50%) left / 51% 100% no-repeat, linear-gradient(-135deg, var(--env-front, color-mix(in srgb, var(--accent) 12%, #fff)) 50%, transparent 50%) right / 51% 100% no-repeat, linear-gradient(0deg, var(--env-front, color-mix(in srgb, var(--accent) 12%, #fff)) 42%, transparent 42%) bottom / 100% 100% no-repeat; border-radius: 6px; }
-.env-flap { left: 0; right: 0; top: 0; height: 58%; z-index: 4; background: var(--env-flap, color-mix(in srgb, var(--accent) 22%, #fff)); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; transition: transform .6s ease; }
+.env-flap { transform: rotateX(calc(var(--pull, 0) * 180deg)); left: 0; right: 0; top: 0; height: 58%; z-index: 4; background: var(--env-flap, color-mix(in srgb, var(--accent) 22%, #fff)); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; transition: transform .6s ease; }
 .stage-opening .env-flap, .stage-leaving .env-flap { transform: rotateX(180deg); z-index: 1; }
+.is-dragging .env-flap { transition: none; }
+.is-dragging .letter { transform: translateY(calc(var(--pull, 0) * -22%)); transition: none; }
+.is-dragging .seal { opacity: calc(1 - var(--pull, 0) * 1.4); transition: none; }
+.is-dragging .envelope { animation: none; }
+.envelope-screen.is-dragging { cursor: grabbing; }
 .seal { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); z-index: 5; width: 54px; height: 54px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-family: var(--font-display); font-size: 24px; box-shadow: 0 4px 10px rgba(0,0,0,.3), inset 0 0 0 3px color-mix(in srgb, var(--on-accent) 22%, transparent); transition: opacity .3s; }
 .stage-opening .seal, .stage-leaving .seal { opacity: 0; }
+.stage-closed:not(.is-dragging) .seal::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; border: 2px solid var(--accent); opacity: 0; animation: seal-ping 2.2s ease-out infinite; }
+@keyframes seal-ping { 0% { transform: scale(.8); opacity: .7; } 100% { transform: scale(1.7); opacity: 0; } }
 .env-title { margin: 0; font-family: var(--font-display); font-size: 30px; font-weight: 500; }
 .env-sub { margin: 0; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
 
 @media (prefers-reduced-motion: reduce) {
-  .envelope, .next-button { animation: none; }
+  .envelope, .next-button, .stage-closed .seal::after { animation: none; }
 }
 
 
