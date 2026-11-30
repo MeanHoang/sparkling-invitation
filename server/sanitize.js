@@ -1,5 +1,6 @@
 // Whitelist + clamp every field of an invitation config. Anything unknown is dropped.
 import { isGoogleMapsUrl } from '../src/lib/mapsLink.js';
+import { pickAutoplay } from '../src/lib/autoplay.js';
 
 const TYPES = ['birthday', 'party', 'announcement', 'wedding'];
 const TEMPLATE_ID_PATTERN = /^[a-z0-9-]{2,30}$/;
@@ -30,6 +31,7 @@ export function sanitizeInvitationConfig(rawConfig) {
       cover: pickUploadUrl(config.photos?.cover),
       gallery: (Array.isArray(config.photos?.gallery) ? config.photos.gallery : []).map(pickUploadUrl).filter(Boolean).slice(0, 4),
     },
+    autoplay: pickAutoplay(config.autoplay),
     music: {
       mode: ['default', 'custom', 'off'].includes(config.music?.mode) ? config.music.mode : 'default',
       url: pickUploadUrl(config.music?.url),

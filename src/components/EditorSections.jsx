@@ -4,6 +4,7 @@ import { TEMPLATES, EVENT_TYPES, findTemplate, findPalette } from '../lib/templa
 import { uploadImage, uploadAudio } from '../lib/api.js';
 import { Icon } from './Icon.jsx';
 import { isGoogleMapsUrl } from '../lib/mapsLink.js';
+import { AUTOPLAY_SPEEDS, getSlideSeconds } from '../lib/autoplay.js';
 
 export function TemplateSection({ config, onChange }) {
   return (
@@ -188,6 +189,29 @@ export function MusicSection({ config, onChange }) {
     onChange({ music: { ...config.music, mode } });
     if (mode === 'custom' && !config.music.url) setTimeout(() => audioInputRef.current.click(), 0);
   }
+}
+
+export function AutoplaySection({ config, onChange }) {
+  const { enabled, speed } = config.autoplay;
+  return (
+    <Section number="6" title="Cách xem thiệp">
+      <div class="choice-row" role="radiogroup" aria-label="Cách chuyển slide">
+        {[[false, 'Khách tự lăn chuột / vuốt'], [true, 'Tự chạy']].map(([isAuto, label]) => (
+          <button type="button" key={label} role="radio" aria-checked={enabled === isAuto} class={enabled === isAuto ? 'choice is-selected' : 'choice'} onClick={() => onChange({ autoplay: { enabled: isAuto, speed } })}>{label}</button>
+        ))}
+      </div>
+      {enabled && (
+        <>
+          <p class="hint">Tốc độ (số càng lớn càng nhanh). Mỗi trang dừng khoảng {getSlideSeconds(speed).toFixed(1).replace('.0', '')} giây, đến trang cuối thì dừng.</p>
+          <div class="choice-row" role="radiogroup" aria-label="Tốc độ tự chạy">
+            {AUTOPLAY_SPEEDS.map((value) => (
+              <button type="button" key={value} role="radio" aria-checked={speed === value} class={speed === value ? 'choice is-selected' : 'choice'} onClick={() => onChange({ autoplay: { enabled, speed: value } })}>{value}×</button>
+            ))}
+          </div>
+        </>
+      )}
+    </Section>
+  );
 }
 
 // ---------- shared pieces ----------

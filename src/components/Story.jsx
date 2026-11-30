@@ -5,6 +5,7 @@ import { useSlideDeck } from '../lib/useSlideDeck.js';
 import { createConfetti } from '../lib/confetti.js';
 import { createMusicPlayer } from '../lib/music.js';
 import { loadTemplateFonts } from '../lib/fonts.js';
+import { getSlideSeconds } from '../lib/autoplay.js';
 import { CoverSlide, GallerySlide, WhenSlide, WhereSlide, FinalSlide } from './Slides.jsx';
 import { Envelope } from './Envelope.jsx';
 import { Icon } from './Icon.jsx';
@@ -24,6 +25,19 @@ export function Story({ config, embed, initialSlide = 0, invitationId = '' }) {
   const activeIndex = slideIds.indexOf(activeId);
 
   useEffect(() => { loadTemplateFonts(template.id); }, [template.id]);
+
+  // Auto mode: move to the next slide after a pause that depends on the speed; stops on the last slide.
+  // A new timer starts after every slide change, so a guest who scrolls by hand also gets the full pause.
+  // It waits while the guest is typing in the reply form.
+  useEffect(() => {
+    if (!isOpened || !config.autoplay.enabled || activeIndex >= slideIds.length - 1) return undefined;
+    const timer = setInterval(() => {
+      const focused = document.activeElement;
+      const isTyping = focused && (focused.tagName === 'INPUT' || focused.tagName === 'TEXTAREA');
+      if (!isTyping) goToRelativeSlide(1);
+    }, getSlideSeconds(config.autoplay.speed) * 1000);
+    return () => clearInterval(timer);
+  }, [isOpened, config.autoplay.enabled, config.autoplay.speed, activeId, slideIds.length]);
 
   // Design lab only: jump to a given slide a moment after the first one has shown.
   useEffect(() => {

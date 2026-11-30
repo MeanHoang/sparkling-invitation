@@ -5,7 +5,7 @@ import { saveInvitation, loadInvitation } from '../lib/api.js';
 import { isGoogleMapsUrl } from '../lib/mapsLink.js';
 import { RsvpList } from './RsvpList.jsx';
 import { PreviewPanel } from './PreviewPanel.jsx';
-import { TemplateSection, PaletteSection, ContentSection, PhotoSection, MusicSection } from './EditorSections.jsx';
+import { TemplateSection, PaletteSection, ContentSection, PhotoSection, MusicSection, AutoplaySection } from './EditorSections.jsx';
 import { loadEditorFonts } from '../lib/fonts.js';
 
 const DRAFT_KEY = 'sparkling:draft';
@@ -78,6 +78,7 @@ export function Editor() {
           <ContentSection config={config} onChange={updateConfig} />
           <PhotoSection config={config} onChange={updateConfig} />
           <MusicSection config={config} onChange={updateConfig} />
+          <AutoplaySection config={config} onChange={updateConfig} />
           <div class="save-bar">
             <button type="button" class="btn primary big" disabled={saveState.status === 'saving'} onClick={saveAndGetLink}>
               {savedInvitation ? 'Lưu thay đổi' : 'Lưu & lấy link thiệp'}

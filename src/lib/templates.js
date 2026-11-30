@@ -1,3 +1,4 @@
+import { pickAutoplay } from './autoplay.js';
 // Template catalogue. Each template is a separate art direction (layout, type, ornament, motion), not a recolour.
 // Every palette has four colours: bg (background), ink (main text), accent (main highlight), accent2 (second highlight).
 
@@ -89,6 +90,7 @@ export function buildDefaultConfig() {
     colors: { background: '', accent: '' },
     photos: { cover: '', gallery: [] },
     music: { mode: 'default', url: '', name: '' },
+    autoplay: { enabled: false, speed: 1 },
   };
 }
 
@@ -102,6 +104,7 @@ export function normalizeConfig(rawConfig) {
     colors: { ...defaults.colors, ...(config.colors || {}) },
     photos: { cover: config.photos?.cover || '', gallery: config.photos?.gallery || [] },
     music: { ...defaults.music, ...(config.music || {}) },
+    autoplay: pickAutoplay(config.autoplay),
   };
 }
 
