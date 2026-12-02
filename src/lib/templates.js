@@ -25,6 +25,16 @@ export const TEMPLATES = [
     ],
   },
   {
+    id: 'letter', name: 'Thư Mộc', vibe: 'Giấy xé, dấu sáp đồng, hoa oải hương', transition: 'fade-zoom',
+    fonts: { display: 'Cormorant Garamond', body: 'Be Vietnam Pro' },
+    palettes: [
+      { id: 'kraft', name: 'Nâu Thư Tay', bg: '#efe4d4', ink: '#4a3a31', accent: '#b0713a', accent2: '#d8b9a6' },
+      { id: 'lavender', name: 'Oải Hương', bg: '#e9e3ea', ink: '#43354a', accent: '#86619a', accent2: '#cdb8d6' },
+      { id: 'olive', name: 'Lá Ô Liu', bg: '#e8e7d6', ink: '#3a3d2b', accent: '#7c7b3c', accent2: '#c6c59c' },
+      { id: 'rose', name: 'Hồng Đất', bg: '#f1e0da', ink: '#52322e', accent: '#b0604f', accent2: '#e3b9ad' },
+    ],
+  },
+  {
     id: 'sweet', name: 'Hồng Ngọt Ngào', vibe: 'Thẻ kính hồng, huy hiệu tuổi, nút mở thiệp', transition: 'fade-zoom', opening: 'card',
     fonts: { display: 'Baloo 2', body: 'Quicksand' },
     palettes: [
@@ -32,16 +42,6 @@ export const TEMPLATES = [
       { id: 'lilac', name: 'Tím Kẹo', bg: '#ece4fb', ink: '#3d2a66', accent: '#8c5cf0', accent2: '#f6a91b' },
       { id: 'mint', name: 'Bạc Hà', bg: '#dcf5ec', ink: '#1d4a3d', accent: '#21a883', accent2: '#ff8aa8' },
       { id: 'peach', name: 'Đào Cam', bg: '#ffe6d6', ink: '#5a2a1c', accent: '#f2703f', accent2: '#f5b82e' },
-    ],
-  },
-  {
-    id: 'dream', name: 'Dream Glass', vibe: 'Mơ màng, kính mờ, màu loang', transition: 'slide-left',
-    fonts: { display: 'Fraunces', body: 'Be Vietnam Pro' },
-    palettes: [
-      { id: 'candy', name: 'Kẹo Bông', bg: '#f6d6ec', ink: '#2c1a45', accent: '#8f5cf0', accent2: '#ffb3d6' },
-      { id: 'dawn', name: 'Bình Minh', bg: '#ffe3cf', ink: '#4a2216', accent: '#ff7a59', accent2: '#ffc46b' },
-      { id: 'mint', name: 'Bạc Hà', bg: '#d6f1e8', ink: '#11332b', accent: '#1f9d82', accent2: '#a8e6cf' },
-      { id: 'sky', name: 'Trời Mây', bg: '#d9e6ff', ink: '#14234d', accent: '#3d6cf0', accent2: '#bfa8ff' },
     ],
   },
   {
@@ -107,10 +107,10 @@ export function normalizeConfig(rawConfig) {
   };
 }
 
-// Gold Gala and the short-lived paper letter were replaced by the sweet card design: invitations saved with an old id open in the new one.
-const RETIRED_TEMPLATE_IDS = ['gold', 'letter'];
+// Retired designs: invitations saved with an old id open in the design that replaced it (Gold Gala -> Thư Mộc, Dream Glass -> Hồng Ngọt Ngào).
+const REPLACED_TEMPLATE_IDS = { gold: 'letter', dream: 'sweet' };
 function resolveTemplateId(templateId) {
-  return RETIRED_TEMPLATE_IDS.includes(templateId) ? 'sweet' : templateId;
+  return REPLACED_TEMPLATE_IDS[templateId] || templateId;
 }
 
 // Old invitations may still say mode 'default' (the removed built-in melody): that now means no music.

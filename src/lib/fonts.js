@@ -5,7 +5,7 @@ const FONT_QUERIES = {
   editorial: ['Newsreader:ital,wght@0,400;0,600;1,400;1,600', 'Inter:wght@400;500;600'],
   sweet: ['Baloo+2:wght@500;700;800', 'Quicksand:wght@500;600;700', 'Dancing+Script:wght@600;700'],
   luxe: ['Cormorant:ital,wght@0,300;0,400;1,300;1,400', 'Be+Vietnam+Pro:wght@300;400;500'],
-  dream: ['Fraunces:ital,wght@0,500;0,700;1,500;1,700', 'Be+Vietnam+Pro:wght@400;500;600'],
+  letter: ['Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600', 'Be+Vietnam+Pro:wght@400;500;600', 'Great+Vibes'],
   retro: ['Lora:ital,wght@0,500;0,700;1,500;1,700', 'Space+Mono:wght@400;700'],
   pop: ['Bricolage+Grotesque:wght@500;800', 'Be+Vietnam+Pro:wght@400;500;600'],
 };

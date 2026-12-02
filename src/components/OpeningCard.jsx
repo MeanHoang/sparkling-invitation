@@ -1,14 +1,20 @@
 // Opening screen of the "sweet" design: a frosted card with the photo, a golden age badge and an "open" button. Pressing it fades the card away and the invitation appears underneath.
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { buildCoverFacts, parseEventDate } from '../lib/templates.js';
 import { getTexts, formatLongDate } from '../lib/i18n.js';
 import { AgeBadge } from './Covers.jsx';
 import { SweetFloaters } from './Backdrop.jsx';
 
 const LEAVE_ANIMATION_MS = 1000;
+const CURTAIN_MS = 2300; // the pleated curtains close the screen, then draw apart to show the card
 
 export function OpeningCard({ config, onOpen }) {
   const [stage, setStage] = useState('closed'); // closed -> leaving -> gone
+  const [hasCurtain, setHasCurtain] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setHasCurtain(false), CURTAIN_MS);
+    return () => clearTimeout(timer);
+  }, []);
   const facts = { ...buildCoverFacts(config), coverPhotoAlt: getTexts(config.language).coverPhotoAlt };
   const texts = getTexts(config.language);
   const eventDate = parseEventDate(config.date, config.time);
@@ -24,6 +30,7 @@ export function OpeningCard({ config, onOpen }) {
   return (
     <div class={`gate-screen stage-${stage}`}>
       <SweetFloaters />
+      {hasCurtain && <><i class="curtain curtain-left" aria-hidden="true" /><i class="curtain curtain-right" aria-hidden="true" /></>}
       <div class="gate-card">
         <div class={facts.photo ? 'gate-photo-wrap' : 'gate-photo-wrap is-empty'}>
           {facts.photo && <figure class="gate-photo"><img src={facts.photo} alt={facts.coverPhotoAlt} decoding="async" /></figure>}

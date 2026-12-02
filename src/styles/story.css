@@ -9,7 +9,7 @@
 }
 .story[data-template='sweet'] { --font-display: 'Baloo 2', var(--cjk-sans, system-ui), system-ui, sans-serif; --font-body: 'Quicksand', var(--cjk-sans, system-ui), system-ui, sans-serif; }
 .story[data-template='luxe'] { --font-display: 'Cormorant', var(--cjk-serif, Georgia), Georgia, serif; --font-body: 'Be Vietnam Pro', var(--cjk-sans, system-ui), system-ui, sans-serif; }
-.story[data-template='dream'] { --font-display: 'Fraunces', var(--cjk-serif, Georgia), Georgia, serif; --font-body: 'Be Vietnam Pro', var(--cjk-sans, system-ui), system-ui, sans-serif; }
+.story[data-template='letter'] { --font-display: 'Cormorant Garamond', var(--cjk-serif, Georgia), Georgia, serif; --font-body: 'Be Vietnam Pro', var(--cjk-sans, system-ui), system-ui, sans-serif; }
 .story[data-template='retro'] { --font-display: 'Lora', var(--cjk-serif, Georgia), Georgia, serif; --font-body: 'Space Mono', var(--cjk-sans, ui-monospace), ui-monospace, monospace; }
 .story[data-template='pop'] { --font-display: 'Bricolage Grotesque', var(--cjk-sans, system-ui), system-ui, sans-serif; --font-body: 'Be Vietnam Pro', var(--cjk-sans, system-ui), system-ui, sans-serif; }
 

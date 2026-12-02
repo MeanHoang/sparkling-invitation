@@ -8,7 +8,7 @@ import './styles/story.css';
 import './styles/t-editorial.css';
 import './styles/t-sweet.css';
 import './styles/t-luxe.css';
-import './styles/t-dream.css';
+import './styles/t-letter.css';
 import './styles/t-retro.css';
 import './styles/t-pop.css';
 

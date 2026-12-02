@@ -50,8 +50,10 @@ button { font: inherit; color: inherit; }
 .template-mini[data-template='luxe'] .mini-title { font-family: 'Cormorant', serif; font-weight: 300; font-style: italic; font-size: 34px; }
 .template-mini[data-template='luxe'] .mini-rule { width: 28px; height: 1px; }
 .template-mini[data-template='luxe'] { border: 1px solid #ece6e2; }
-.template-mini[data-template='dream'] { background: radial-gradient(circle at 25% 30%, var(--accent2), transparent 55%), radial-gradient(circle at 80% 80%, var(--accent), transparent 55%), var(--bg); }
-.template-mini[data-template='dream'] .mini-title { font-family: 'Fraunces', serif; font-weight: 700; }
+.template-mini[data-template='letter'] .mini-title { font-family: 'Cormorant Garamond', serif; font-weight: 600; }
+.template-mini[data-template='letter']::before { content: ''; position: absolute; inset: 7px 18px; background: #fbf4ea; box-shadow: 0 3px 10px rgba(90, 60, 35, .22); transform: rotate(-1.5deg); }
+.template-mini[data-template='letter'] > * { position: relative; }
+.template-mini[data-template='letter'] .mini-dots i { width: 14px; height: 14px; background: radial-gradient(circle at 35% 30%, #f0c08a, var(--accent) 65%); }
 .template-mini[data-template='retro'] .mini-title { font-family: 'Lora', serif; font-style: italic; font-weight: 700; transform: rotate(-4deg); background: #fffaf0; padding: 6px 10px; box-shadow: 0 3px 8px rgba(0,0,0,.2); font-size: 22px; color: #2a2118; }
 .template-mini[data-template='pop'] .mini-title { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; text-shadow: 3px 3px 0 var(--accent); }
 

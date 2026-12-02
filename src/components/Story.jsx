@@ -14,7 +14,7 @@ import { OpeningCard } from './OpeningCard.jsx';
 import { Icon } from './Icon.jsx';
 
 // What falls or floats when the envelope opens, per template.
-const CELEBRATION_STYLE = { luxe: 'petals', sweet: 'petals', pop: 'shapes', dream: 'bubbles', retro: 'confetti', editorial: 'confetti' };
+const CELEBRATION_STYLE = { luxe: 'petals', letter: 'sparks', sweet: 'petals', pop: 'shapes', retro: 'confetti', editorial: 'confetti' };
 
 export function Story({ config, embed, showEnvelope = !embed, initialSlide = 0, invitationId = '' }) {
   const template = findTemplate(config.template);

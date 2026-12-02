@@ -2,10 +2,10 @@
 .story[data-template='sweet'] { --soft: color-mix(in srgb, #fff 62%, var(--bg)); --kicker: color-mix(in srgb, var(--accent) 62%, var(--ink)); }
 .story[data-template='sweet'] .slide { background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, #fff 58%, var(--bg)), var(--bg) 58%, color-mix(in srgb, var(--accent) 24%, var(--bg))); }
 .story[data-template='sweet'] .grain { opacity: .08; }
-.glow { position: absolute; border-radius: 50%; filter: blur(46px); opacity: .55; }
-.glow-1 { width: 56vmax; height: 56vmax; left: -22vmax; top: -24vmax; background: color-mix(in srgb, var(--accent) 40%, transparent); }
-.glow-2 { width: 46vmax; height: 46vmax; right: -20vmax; bottom: -22vmax; background: color-mix(in srgb, var(--accent2) 42%, transparent); }
-.grid { position: absolute; inset: 0; opacity: .5; background-image: linear-gradient(color-mix(in srgb, var(--accent) 9%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--accent) 9%, transparent) 1px, transparent 1px); background-size: 34px 34px; }
+.backdrop-sweet .glow { position: absolute; border-radius: 50%; filter: blur(46px); opacity: .55; }
+.backdrop-sweet .glow-1 { width: 56vmax; height: 56vmax; left: -22vmax; top: -24vmax; background: color-mix(in srgb, var(--accent) 40%, transparent); }
+.backdrop-sweet .glow-2 { width: 46vmax; height: 46vmax; right: -20vmax; bottom: -22vmax; background: color-mix(in srgb, var(--accent2) 42%, transparent); }
+.backdrop-sweet .grid { position: absolute; inset: 0; opacity: .5; background-image: linear-gradient(color-mix(in srgb, var(--accent) 9%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--accent) 9%, transparent) 1px, transparent 1px); background-size: 34px 34px; }
 .floaters span { position: absolute; bottom: -30px; color: color-mix(in srgb, var(--accent) 70%, #fff); opacity: 0; animation: float-up linear infinite; }
 .floaters span:nth-child(3n) { color: var(--accent2); }
 @keyframes float-up { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 12% { opacity: .75; } 100% { transform: translate(24px, -108vh) rotate(150deg); opacity: 0; } }
@@ -62,6 +62,18 @@
 @media (max-width: 600px) { .story[data-template='sweet'] .progress { top: 22px; bottom: auto; } }
 
 /* opening card */
+.curtain { position: absolute; z-index: 3; top: 0; bottom: 0; width: 50.6%; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .3), transparent 28%, rgba(70, 20, 50, .22)),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .34) 0, rgba(255, 255, 255, 0) 10px, rgba(80, 20, 55, .2) 20px, rgba(255, 255, 255, 0) 28px),
+    color-mix(in srgb, var(--accent) 55%, #fff);
+  box-shadow: 0 0 40px rgba(60, 10, 40, .35); }
+.curtain-left { left: 0; transform-origin: left center; animation: curtain-draw-left 1.5s cubic-bezier(.65, 0, .25, 1) .55s forwards; }
+.curtain-right { right: 0; transform-origin: right center; animation: curtain-draw-right 1.5s cubic-bezier(.65, 0, .25, 1) .55s forwards; }
+@keyframes curtain-draw-left { to { transform: scaleX(.1); } }
+@keyframes curtain-draw-right { to { transform: scaleX(.1); } }
+.gate-card { animation: card-rise 1.6s cubic-bezier(.2, .7, .2, 1) .35s backwards; }
+@keyframes card-rise { from { transform: scale(.94) translateY(14px); opacity: .4; } }
 .story[data-template='sweet'] .gate-screen { position: absolute; inset: 0; z-index: 80; display: grid; place-items: center; padding: 18px; overflow: hidden; font-family: var(--font-body);
   background: radial-gradient(110% 70% at 50% 18%, color-mix(in srgb, var(--accent) 34%, #fff), color-mix(in srgb, var(--accent) 78%, #3b1830)); transition: opacity .95s ease, filter .95s ease; }
 .story[data-template='sweet'] .gate-screen .floaters span { color: #fff; }
@@ -101,5 +113,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .floaters, .age-badge, .gate-open, .gate-photo-wrap::before { animation: none; }
+  .floaters, .age-badge, .gate-open, .gate-photo-wrap::before, .gate-card { animation: none; }
+  .curtain { display: none; }
 }

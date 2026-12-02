@@ -6,7 +6,7 @@ export function renderCover(config) {
   const facts = { ...buildCoverFacts(config), coverPhotoAlt: getTexts(config.language).coverPhotoAlt };
   if (config.template === 'sweet') return <SweetCover facts={facts} />;
   if (config.template === 'luxe') return <LuxeCover facts={facts} />;
-  if (config.template === 'dream') return <DreamCover facts={facts} />;
+  if (config.template === 'letter') return <LetterCover facts={facts} />;
   if (config.template === 'retro') return <RetroCover facts={facts} config={config} />;
   if (config.template === 'pop') return <PopCover facts={facts} />;
   return <EditorialCover facts={facts} />;
@@ -80,16 +80,18 @@ export function AgeBadge({ facts }) {
   );
 }
 
-// Soft frosted card floating on drifting colour.
-function DreamCover({ facts }) {
+// Handwritten letter: dark heart stamp, script greeting, taped snapshot, serif title, copper divider.
+function LetterCover({ facts }) {
   return (
-    <div class="cover cover-dream">
-      <div class="glass-card" data-in>
-        <div class="orb"><PhotoOrMonogram facts={facts} className="orb-media" /></div>
-        <p class="kicker">{facts.kicker}</p>
-        <TitleWords words={facts.titleWords} />
-        <div class="chips"><span>{facts.dateShort}</span>{facts.time && <span>{facts.time}</span>}</div>
-      </div>
+    <div class="cover cover-letter">
+      <div class="crest" data-in><span>{facts.sealMark}</span></div>
+      <p class="kicker" data-in>{facts.kicker}</p>
+      {facts.photo && <figure class="snapshot" data-in><i class="tape" /><img src={facts.photo} alt={facts.coverPhotoAlt} decoding="async" /></figure>}
+      <TitleWords words={facts.titleWords} />
+      <svg class="divider" viewBox="0 0 240 12" fill="none" stroke="currentColor" stroke-width="1" data-in aria-hidden="true">
+        <path d="M0 6h104M136 6h104" opacity=".55" /><path d="M120 1l5 5-5 5-5-5z" fill="currentColor" />
+      </svg>
+      <p class="date-line" data-in>{facts.dateSpaced}</p>
     </div>
   );
 }
