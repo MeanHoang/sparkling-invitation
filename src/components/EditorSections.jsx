@@ -1,6 +1,7 @@
 // The editor's form sections: style, palette, content, photos, music. Written for non-technical people (plain Vietnamese, big targets).
 import { useRef, useState } from 'preact/hooks';
-import { TEMPLATES, BADGE_OPTIONS, findTemplate, findPalette } from '../lib/templates.js';
+import { BadgeIcon } from './BadgeIcon.jsx';
+import { TEMPLATES, BADGE_OPTIONS, BADGE_COLORS, findTemplate, findPalette } from '../lib/templates.js';
 import { LANGUAGES } from '../lib/i18n.js';
 import { uploadImage, uploadAudio } from '../lib/api.js';
 import { Icon } from './Icon.jsx';
@@ -82,9 +83,17 @@ export function ContentSection({ config, onChange }) {
           <div class="badge-options" role="radiogroup" aria-label="Biểu tượng huy hiệu">
             {BADGE_OPTIONS.map((option) => (
               <button type="button" key={option.id} role="radio" aria-checked={config.badge === option.id} class={config.badge === option.id ? 'badge-option is-selected' : 'badge-option'} onClick={() => onChange({ badge: option.id })}>
-                <span class="badge-option-icon">{option.emoji || '12'}</span>{option.name}
+                <span class="badge-option-icon">{option.id === 'age' ? <b>12</b> : <BadgeIcon kind={option.id} />}</span>{option.name}
               </button>
             ))}
+          </div>
+          <span class="field-label">Màu huy hiệu</span>
+          <div class="badge-colors" role="radiogroup" aria-label="Màu huy hiệu">
+            <button type="button" role="radio" aria-checked={!config.badgeColor} class={!config.badgeColor ? 'badge-swatch is-selected' : 'badge-swatch'} style={{ '--sw': findPalette(findTemplate(config.template), config.palette).accent2 }} title="Theo bảng màu" onClick={() => onChange({ badgeColor: '' })}><span>Tự động</span></button>
+            {BADGE_COLORS.map((swatch) => (
+              <button type="button" key={swatch.color} role="radio" aria-checked={config.badgeColor === swatch.color} class={config.badgeColor === swatch.color ? 'badge-swatch is-selected' : 'badge-swatch'} style={{ '--sw': swatch.color }} title={swatch.name} aria-label={swatch.name} onClick={() => onChange({ badgeColor: swatch.color })} />
+            ))}
+            <input type="color" class="badge-color-input" value={config.badgeColor || '#f6a91b'} aria-label="Chọn màu khác" title="Chọn màu khác" onInput={(event) => onChange({ badgeColor: event.target.value })} />
           </div>
           {config.badge === 'age' && !config.birthDate && <p class="hint">Chọn "Số tuổi" thì nhớ nhập ngày sinh ở trên, chưa có thì thiệp tạm hiện bánh kem.</p>}
         </div>

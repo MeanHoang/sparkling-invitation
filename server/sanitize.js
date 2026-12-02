@@ -15,6 +15,7 @@ export function sanitizeInvitationConfig(rawConfig) {
     palette: TEMPLATE_ID_PATTERN.test(config.palette) ? config.palette : '',
     highlight: clampText(config.highlight, 6),
     badge: ['cake', 'age', 'balloon', 'gift', 'party', 'crown', 'star', 'heart'].includes(config.badge) ? config.badge : 'cake',
+    badgeColor: pickColor(config.badgeColor),
     inviteTo: clampText(config.inviteTo, 60),
     inviteLine: clampText(config.inviteLine, 90),
     birthDate: /^\d{4}-\d{2}-\d{2}$/.test(config.birthDate) ? config.birthDate : '',

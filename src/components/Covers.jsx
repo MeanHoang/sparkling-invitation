@@ -1,6 +1,7 @@
 // Six cover layouts, one per template. They share facts (title, date, photo) but are composed completely differently.
 import { buildCoverFacts } from '../lib/templates.js';
 import { getTexts } from '../lib/i18n.js';
+import { BadgeIcon } from './BadgeIcon.jsx';
 
 export function renderCover(config) {
   const facts = { ...buildCoverFacts(config), coverPhotoAlt: getTexts(config.language).coverPhotoAlt };
@@ -71,11 +72,11 @@ function SweetCover({ facts }) {
   );
 }
 
-// Golden sticker on the photo: the chosen icon (a cake by default), or the age number with its small label.
+// Sticker on the photo: the chosen drawn icon (a cake by default) or the age number with its small label, in the badge colour.
 export function AgeBadge({ facts }) {
   return (
-    <span class="age-badge" aria-hidden="true">
-      {facts.badgeEmoji ? <b class="badge-icon">{facts.badgeEmoji}</b> : <><b>{facts.age}</b><small>{facts.ageLabel}</small></>}
+    <span class="age-badge" aria-hidden="true" style={facts.badgeColor ? { '--badge': facts.badgeColor } : undefined}>
+      {facts.badgeKind === 'age' ? <><b>{facts.age}</b><small>{facts.ageLabel}</small></> : <BadgeIcon kind={facts.badgeKind} />}
     </span>
   );
 }

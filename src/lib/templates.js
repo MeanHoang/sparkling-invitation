@@ -66,16 +66,20 @@ export const TEMPLATES = [
   },
 ];
 
-// Icons for the golden badge on the photo (Hồng Ngọt Ngào). 'age' shows the number worked out from the birth date.
+// Icons for the badge on the photo (Hồng Ngọt Ngào). 'age' shows the number worked out from the birth date.
 export const BADGE_OPTIONS = [
-  { id: 'cake', name: 'Bánh kem', emoji: '\u{1F382}' },
-  { id: 'age', name: 'Số tuổi', emoji: '' },
-  { id: 'balloon', name: 'Bóng bay', emoji: '\u{1F388}' },
-  { id: 'gift', name: 'Quà tặng', emoji: '\u{1F381}' },
-  { id: 'party', name: 'Pháo giấy', emoji: '\u{1F389}' },
-  { id: 'crown', name: 'Vương miện', emoji: '\u{1F451}' },
-  { id: 'star', name: 'Ngôi sao', emoji: '\u2B50\uFE0F' },
-  { id: 'heart', name: 'Trái tim', emoji: '\u2665\uFE0E' },
+  { id: 'cake', name: 'Bánh kem' },
+  { id: 'age', name: 'Số tuổi' },
+  { id: 'balloon', name: 'Bóng bay' },
+  { id: 'gift', name: 'Quà tặng' },
+  { id: 'party', name: 'Pháo giấy' },
+  { id: 'crown', name: 'Vương miện' },
+  { id: 'star', name: 'Ngôi sao' },
+  { id: 'heart', name: 'Trái tim' },
+];
+export const BADGE_COLORS = [
+  { color: '#f6a91b', name: 'Vàng' }, { color: '#ec5b8c', name: 'Hồng' }, { color: '#8c5cf0', name: 'Tím' },
+  { color: '#2f7fe0', name: 'Xanh dương' }, { color: '#35a055', name: 'Xanh lá' }, { color: '#f2703f', name: 'Cam' }, { color: '#e5484d', name: 'Đỏ' },
 ];
 
 export function buildDefaultConfig() {
@@ -87,6 +91,7 @@ export function buildDefaultConfig() {
     highlight: '',
     birthDate: '',
     badge: 'cake',
+    badgeColor: '',
     inviteTo: '',
     inviteLine: '',
     date: '',
@@ -196,7 +201,8 @@ export function buildCoverFacts(config) {
     highlight: age ? String(age) : config.highlight, // the big number on the cover is the age; old invitations keep the number typed by hand
     age,
     ageLabel: eventText.ageLabel,
-    badgeEmoji: pickBadgeEmoji(config.badge, age),
+    badgeKind: pickBadgeKind(config.badge, age),
+    badgeColor: config.badgeColor,
     ageLine: age ? eventText.ageLine(age) : '',
     dateShort: eventDate ? `${pad(eventDate.getDate())}.${pad(eventDate.getMonth() + 1)}.${eventDate.getFullYear()}` : '',
     dateSpaced: eventDate ? `${pad(eventDate.getDate())} · ${pad(eventDate.getMonth() + 1)} · ${eventDate.getFullYear()}` : '',
@@ -221,11 +227,10 @@ export function formatDateInput(date) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-// Emoji for the badge; empty means "show the age number" (chosen, and a birth date exists).
-function pickBadgeEmoji(badgeId, age) {
+// Which icon the badge shows; "age" needs a birth date, otherwise the cake stands in.
+function pickBadgeKind(badgeId, age) {
   const option = BADGE_OPTIONS.find((candidate) => candidate.id === badgeId) || BADGE_OPTIONS[0];
-  if (option.id === 'age') return age ? '' : BADGE_OPTIONS[0].emoji;
-  return option.emoji;
+  return option.id === 'age' && !age ? BADGE_OPTIONS[0].id : option.id;
 }
 
 // The age the person turns in the year of the party; empty when the birth date is missing, in the future or absurd.

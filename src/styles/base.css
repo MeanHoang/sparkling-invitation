@@ -74,6 +74,18 @@ button { font: inherit; color: inherit; }
 .badge-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .badge-option { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 8px; border: 1.5px solid #e0ddd6; border-radius: 999px; background: #fff; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
 .badge-option-icon { display: inline-grid; place-items: center; min-width: 26px; height: 26px; border-radius: 50%; background: #fff3d6; font-size: 16px; font-weight: 700; }
+.badge-option-icon svg { width: 20px; height: 20px; }
+.badge-option-icon { --badge-ink: #b3720a; background: #f6a91b; color: #fff; }
+.badge-option-icon .bi-w { fill: #fff; } .badge-option-icon .bi-d { fill: var(--badge-ink); } .badge-option-icon .bi-soft { opacity: .35; } .badge-option-icon .bi-f { fill: #fff2a8; }
+.badge-option-icon .bi-line { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; } .badge-option-icon .bi-line-d { fill: none; stroke: var(--badge-ink); stroke-width: 1.6; stroke-linecap: round; }
+.badge-colors { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.badge-swatch { width: 30px; height: 30px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: var(--sw); box-shadow: 0 0 0 1.5px #d6d3cb; cursor: pointer; }
+.badge-swatch.is-selected { box-shadow: 0 0 0 2.5px #1a1a1a; }
+.badge-swatch span { font-size: 0; }
+.badge-colors .badge-swatch:first-child { width: auto; padding: 0 12px; height: 30px; border-radius: 999px; background: #fff; color: #1a1a1a; font: inherit; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.badge-colors .badge-swatch:first-child span { font-size: 12px; }
+.badge-colors .badge-swatch:first-child::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--sw); }
+.badge-color-input { width: 34px !important; height: 30px; margin: 0 !important; padding: 2px !important; border-radius: 8px !important; cursor: pointer; }
 .badge-option.is-selected { border-color: #1a1a1a; box-shadow: 0 0 0 2px #1a1a1a; }
 .photo-row { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; }
 .photo-slot { width: 92px; height: 92px; border-radius: 14px; background: #f1efea; display: grid; place-items: center; overflow: hidden; flex: none; }
