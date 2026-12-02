@@ -25,13 +25,13 @@ export const TEMPLATES = [
     ],
   },
   {
-    id: 'letter', name: 'Thư Mộc', vibe: 'Giấy xé, dấu sáp đồng, hoa oải hương', transition: 'fade-zoom',
-    fonts: { display: 'Cormorant Garamond', body: 'Be Vietnam Pro' },
+    id: 'sweet', name: 'Hồng Ngọt Ngào', vibe: 'Thẻ kính hồng, huy hiệu tuổi, nút mở thiệp', transition: 'fade-zoom', opening: 'card',
+    fonts: { display: 'Baloo 2', body: 'Quicksand' },
     palettes: [
-      { id: 'kraft', name: 'Nâu Thư Tay', bg: '#efe4d4', ink: '#4a3a31', accent: '#b0713a', accent2: '#d8b9a6' },
-      { id: 'lavender', name: 'Oải Hương', bg: '#e9e3ea', ink: '#43354a', accent: '#86619a', accent2: '#cdb8d6' },
-      { id: 'olive', name: 'Lá Ô Liu', bg: '#e8e7d6', ink: '#3a3d2b', accent: '#7c7b3c', accent2: '#c6c59c' },
-      { id: 'rose', name: 'Hồng Đất', bg: '#f1e0da', ink: '#52322e', accent: '#b0604f', accent2: '#e3b9ad' },
+      { id: 'pink', name: 'Hồng Kẹo', bg: '#fde3ee', ink: '#5e2442', accent: '#ec5b8c', accent2: '#f6a91b' },
+      { id: 'lilac', name: 'Tím Kẹo', bg: '#ece4fb', ink: '#3d2a66', accent: '#8c5cf0', accent2: '#f6a91b' },
+      { id: 'mint', name: 'Bạc Hà', bg: '#dcf5ec', ink: '#1d4a3d', accent: '#21a883', accent2: '#ff8aa8' },
+      { id: 'peach', name: 'Đào Cam', bg: '#ffe6d6', ink: '#5a2a1c', accent: '#f2703f', accent2: '#f5b82e' },
     ],
   },
   {
@@ -73,6 +73,9 @@ export function buildDefaultConfig() {
     palette: 'pearl',
     title: '',
     highlight: '',
+    birthDate: '',
+    inviteTo: '',
+    inviteLine: '',
     date: '',
     time: '18:00',
     place: '',
@@ -104,9 +107,10 @@ export function normalizeConfig(rawConfig) {
   };
 }
 
-// Gold Gala was replaced by the paper letter design: invitations saved with the old id open in the new one.
+// Gold Gala and the short-lived paper letter were replaced by the sweet card design: invitations saved with an old id open in the new one.
+const RETIRED_TEMPLATE_IDS = ['gold', 'letter'];
 function resolveTemplateId(templateId) {
-  return templateId === 'gold' ? 'letter' : templateId;
+  return RETIRED_TEMPLATE_IDS.includes(templateId) ? 'sweet' : templateId;
 }
 
 // Old invitations may still say mode 'default' (the removed built-in melody): that now means no music.
@@ -168,6 +172,7 @@ export function buildCoverFacts(config) {
   const texts = getTexts(config.language);
   const eventText = texts.event;
   const eventDate = parseEventDate(config.date, config.time);
+  const age = computeAge(config.birthDate, eventDate);
   const pad = (number) => String(number).padStart(2, '0');
   return {
     kicker: eventText.kicker,
@@ -175,7 +180,10 @@ export function buildCoverFacts(config) {
     titleWords: buildInvitationTitle(config).split(/\s+/).filter(Boolean),
     monogram: Array.from(config.title || 'T')[0].toUpperCase(),
     sealMark: '\u2665\uFE0E', // heart as plain text (U+FE0E) so it takes the palette colour instead of a fixed red emoji; decorative mark on seals and crests; the first letter of a title means nothing to a guest
-    highlight: config.highlight,
+    highlight: age ? String(age) : config.highlight, // the big number on the cover is the age; old invitations keep the number typed by hand
+    age,
+    ageLabel: eventText.ageLabel,
+    ageLine: age ? eventText.ageLine(age) : '',
     dateShort: eventDate ? `${pad(eventDate.getDate())}.${pad(eventDate.getMonth() + 1)}.${eventDate.getFullYear()}` : '',
     dateSpaced: eventDate ? `${pad(eventDate.getDate())} · ${pad(eventDate.getMonth() + 1)} · ${eventDate.getFullYear()}` : '',
     time: config.time,
@@ -197,6 +205,14 @@ export function pickReadableTextColor(hexColor) {
 export function formatDateInput(date) {
   const pad = (number) => String(number).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+// The age the person turns in the year of the party; empty when the birth date is missing, in the future or absurd.
+export function computeAge(birthDateText, eventDate) {
+  const birth = parseEventDate(birthDateText, '');
+  if (!birth || !eventDate) return 0;
+  const age = eventDate.getFullYear() - birth.getFullYear();
+  return age >= 1 && age <= 120 ? age : 0;
 }
 
 export function parseEventDate(dateText, timeText) {

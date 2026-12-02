@@ -60,7 +60,7 @@ function listenForEditorConfig(setConfig) {
 
 // ---------- design lab (/lab) support ----------
 
-// /preview?template=letter&palette=rose&slide=2&photo=/uploads/a.jpg&gallery=/uploads/b.jpg,/uploads/c.jpg renders a full sample.
+// /preview?template=sweet&palette=pink&slide=2&photo=/uploads/a.jpg&gallery=/uploads/b.jpg,/uploads/c.jpg renders a full sample.
 function readSampleOptionsFromUrl() {
   const params = new URLSearchParams(location.search);
   if (!params.get('template')) return null;
@@ -80,7 +80,7 @@ function buildInitialPreviewConfig(sampleOptions) {
     template: sampleOptions.template,
     palette: sampleOptions.palette,
     title: 'Sinh nhật của Bông',
-    highlight: '5',
+    birthDate: '2014-05-10',
     date: '2026-12-20',
     time: '17:30',
     place: 'Nhà hàng Hoa Sen',

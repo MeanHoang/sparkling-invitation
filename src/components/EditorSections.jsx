@@ -75,7 +75,13 @@ export function ContentSection({ config, onChange }) {
   return (
     <Section number="2" title="Nội dung thiệp">
       <label class="field">Tiêu đề thiệp *<input value={config.title} maxLength={90} onInput={(event) => onChange({ title: event.target.value })} placeholder="Ví dụ: Sinh nhật của Bông" /></label>
-      <label class="field">Con số nổi bật, ví dụ tuổi (tuỳ chọn)<input value={config.highlight} maxLength={6} inputMode="numeric" onInput={(event) => onChange({ highlight: event.target.value })} placeholder="Ví dụ: 5" /></label>
+      <label class="field">Ngày sinh (tuỳ chọn, tự tính tuổi hiển thị trên thiệp)<input type="date" value={config.birthDate} onInput={(event) => onChange({ birthDate: event.target.value })} /></label>
+      {config.template === 'sweet' && (
+        <div class="field-row">
+          <label class="field">Thân mời ai (thẻ mở thiệp)<input value={config.inviteTo} maxLength={60} onInput={(event) => onChange({ inviteTo: event.target.value })} placeholder="Mọi người" /></label>
+          <label class="field">Lời nhắn dưới tên<input value={config.inviteLine} maxLength={90} onInput={(event) => onChange({ inviteLine: event.target.value })} placeholder="Đến chung vui cùng nhé!" /></label>
+        </div>
+      )}
       <div class="field-row">
         <label class="field">Ngày tổ chức *<input type="date" value={config.date} onInput={(event) => onChange({ date: event.target.value })} /></label>
         <label class="field">Giờ<input type="time" value={config.time} onInput={(event) => onChange({ time: event.target.value })} /></label>

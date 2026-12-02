@@ -17,7 +17,7 @@ const TEXTS = {
     countdownEnded: 'Sự kiện đã diễn ra',
     countdown: (d, h, m, s) => `Còn <b>${d}</b> ngày <b>${h}</b> giờ <b>${m}</b> phút <b>${s}</b> giây`,
     sample: { title: 'Tiêu đề thiệp', place: 'Tên địa điểm', address: 'Địa chỉ buổi tiệc' },
-    event: { kicker: 'Trân trọng kính mời', issueLabel: 'Thiệp mời' },
+    event: { kicker: 'Trân trọng kính mời', issueLabel: 'Thiệp mời sinh nhật', ageLabel: 'TUỔI', ageLine: (age) => `Sinh nhật tuổi ${age}`, inviteLabel: 'Thân mời', inviteTo: 'Mọi người', inviteLine: 'Đến chung vui cùng nhé!' },
     rsvp: {
       title: 'Bạn có tham dự không?', namePlaceholder: 'Tên của bạn', yes: 'Tôi sẽ tham dự', no: 'Rất tiếc, không đến được',
       wishPlaceholder: 'Lời chúc gửi đến chủ tiệc (không bắt buộc)', send: 'Gửi xác nhận', sending: 'Đang gửi…', groupLabel: 'Tham dự',
@@ -34,7 +34,7 @@ const TEXTS = {
     countdownEnded: 'The event has taken place',
     countdown: (d, h, m, s) => `<b>${d}</b> days <b>${h}</b> hours <b>${m}</b> min <b>${s}</b> sec to go`,
     sample: { title: 'Invitation title', place: 'Venue name', address: 'Event address' },
-    event: { kicker: 'You are warmly invited', issueLabel: 'The Invitation' },
+    event: { kicker: 'You are warmly invited', issueLabel: 'Birthday Invitation', ageLabel: 'YEARS', ageLine: (age) => `Turning ${age}`, inviteLabel: 'Dear', inviteTo: 'Everyone', inviteLine: 'Come celebrate with us!' },
     rsvp: {
       title: 'Will you attend?', namePlaceholder: 'Your name', yes: 'I will attend', no: "Sorry, I can't make it",
       wishPlaceholder: 'A wish for the host (optional)', send: 'Send reply', sending: 'Sending…', groupLabel: 'Attendance',
@@ -51,7 +51,7 @@ const TEXTS = {
     countdownEnded: '행사가 종료되었습니다',
     countdown: (d, h, m, s) => `<b>${d}</b>일 <b>${h}</b>시간 <b>${m}</b>분 <b>${s}</b>초 남음`,
     sample: { title: '초대장 제목', place: '장소 이름', address: '행사 주소' },
-    event: { kicker: '정중히 초대합니다', issueLabel: '초대장' },
+    event: { kicker: '정중히 초대합니다', issueLabel: '생일 초대장', ageLabel: '살', ageLine: (age) => `${age}번째 생일`, inviteLabel: '초대합니다', inviteTo: '모두', inviteLine: '함께 즐거운 시간 보내요!' },
     rsvp: {
       title: '참석하시나요?', namePlaceholder: '이름', yes: '참석합니다', no: '아쉽지만 참석이 어렵습니다',
       wishPlaceholder: '주최자에게 전하는 한마디 (선택)', send: '답장 보내기', sending: '보내는 중…', groupLabel: '참석 여부',
@@ -68,7 +68,7 @@ const TEXTS = {
     countdownEnded: '活动已结束',
     countdown: (d, h, m, s) => `还有 <b>${d}</b> 天 <b>${h}</b> 小时 <b>${m}</b> 分 <b>${s}</b> 秒`,
     sample: { title: '请柬标题', place: '场地名称', address: '活动地址' },
-    event: { kicker: '诚挚邀请您', issueLabel: '请柬' },
+    event: { kicker: '诚挚邀请您', issueLabel: '生日请柬', ageLabel: '岁', ageLine: (age) => `${age}岁生日`, inviteLabel: '诚邀', inviteTo: '各位亲友', inviteLine: '欢迎一起来庆祝！' },
     rsvp: {
       title: '您是否出席？', namePlaceholder: '您的姓名', yes: '我会出席', no: '很遗憾，无法出席',
       wishPlaceholder: '给主人的祝福（选填）', send: '发送回复', sending: '发送中…', groupLabel: '是否出席',

@@ -43,10 +43,10 @@ button { font: inherit; color: inherit; }
 .mini-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent2); }
 .template-mini[data-template='editorial'] .mini-title { font-family: 'Newsreader', serif; font-style: italic; }
 .template-mini[data-template='editorial'] { align-items: flex-start; padding-left: 14px; }
-.template-mini[data-template='letter'] .mini-title { font-family: 'Cormorant Garamond', serif; font-weight: 600; }
-.template-mini[data-template='letter']::before { content: ''; position: absolute; inset: 7px 18px; background: #fbf4ea; box-shadow: 0 3px 10px rgba(90, 60, 35, .22); transform: rotate(-1.5deg); }
-.template-mini[data-template='letter'] > * { position: relative; }
-.template-mini[data-template='letter'] .mini-dots i { width: 14px; height: 14px; background: radial-gradient(circle at 35% 30%, #f0c08a, var(--accent) 65%); }
+.template-mini[data-template='sweet'] { background: radial-gradient(circle at 20% 15%, #fff7, transparent 55%), linear-gradient(160deg, color-mix(in srgb, var(--bg) 70%, #fff), color-mix(in srgb, var(--accent) 38%, var(--bg))); }
+.template-mini[data-template='sweet'] .mini-title { font-family: 'Baloo 2', sans-serif; font-weight: 800; color: var(--accent); font-size: 28px; }
+.template-mini[data-template='sweet'] .mini-rule { width: 30px; height: 4px; border-radius: 4px; }
+.template-mini[data-template='sweet'] .mini-dots i { width: 16px; height: 16px; background: var(--accent2); box-shadow: 0 2px 6px rgba(0, 0, 0, .18); }
 .template-mini[data-template='luxe'] .mini-title { font-family: 'Cormorant', serif; font-weight: 300; font-style: italic; font-size: 34px; }
 .template-mini[data-template='luxe'] .mini-rule { width: 28px; height: 1px; }
 .template-mini[data-template='luxe'] { border: 1px solid #ece6e2; }

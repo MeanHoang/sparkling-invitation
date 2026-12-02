@@ -144,9 +144,9 @@ function ScaledFrame({ title, size, config, kind, onExpand, stopRef }) {
   );
 }
 
-// Seals the envelope again, so the opening can be watched as often as needed.
+// Shows the opening screen (envelope or card) again, so it can be watched as often as needed.
 function ReplayButton({ onReplay }) {
-  return <button type="button" class="expand-button" onClick={onReplay}>✉ Xem lại lá thư</button>;
+  return <button type="button" class="expand-button" onClick={onReplay}>↺ Xem lại màn mở thiệp</button>;
 }
 
 // "Listen to the music" button: shown only when the invitation has music; shows whether sound is really on.

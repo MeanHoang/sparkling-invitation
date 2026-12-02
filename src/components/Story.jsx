@@ -10,10 +10,11 @@ import { getTexts } from '../lib/i18n.js';
 import { countOncePerVisit } from '../lib/api.js';
 import { CoverSlide, GallerySlide, WhenSlide, WhereSlide, FinalSlide } from './Slides.jsx';
 import { Envelope } from './Envelope.jsx';
+import { OpeningCard } from './OpeningCard.jsx';
 import { Icon } from './Icon.jsx';
 
 // What falls or floats when the envelope opens, per template.
-const CELEBRATION_STYLE = { luxe: 'petals', letter: 'sparks', pop: 'shapes', dream: 'bubbles', retro: 'confetti', editorial: 'confetti' };
+const CELEBRATION_STYLE = { luxe: 'petals', sweet: 'petals', pop: 'shapes', dream: 'bubbles', retro: 'confetti', editorial: 'confetti' };
 
 export function Story({ config, embed, showEnvelope = !embed, initialSlide = 0, invitationId = '' }) {
   const template = findTemplate(config.template);
@@ -154,7 +155,7 @@ export function Story({ config, embed, showEnvelope = !embed, initialSlide = 0, 
           <Icon name={isMusicPlaying ? 'volume' : 'mute'} size={20} />
         </button>
       )}
-      {showEnvelope && <Envelope config={config} onOpen={openEnvelope} />}
+      {showEnvelope && (template.opening === 'card' ? <OpeningCard config={config} onOpen={openEnvelope} /> : <Envelope config={config} onOpen={openEnvelope} />)}
     </div>
   );
 

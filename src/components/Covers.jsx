@@ -4,7 +4,7 @@ import { getTexts } from '../lib/i18n.js';
 
 export function renderCover(config) {
   const facts = { ...buildCoverFacts(config), coverPhotoAlt: getTexts(config.language).coverPhotoAlt };
-  if (config.template === 'letter') return <LetterCover facts={facts} />;
+  if (config.template === 'sweet') return <SweetCover facts={facts} />;
   if (config.template === 'luxe') return <LuxeCover facts={facts} />;
   if (config.template === 'dream') return <DreamCover facts={facts} />;
   if (config.template === 'retro') return <RetroCover facts={facts} config={config} />;
@@ -55,19 +55,28 @@ function EditorialCover({ facts }) {
   );
 }
 
-// Handwritten letter: dark heart stamp, script greeting, taped snapshot, serif title, copper divider.
-function LetterCover({ facts }) {
+// Sweet birthday card: kicker, big rounded name, framed photo with a golden age badge, the age line and the date.
+function SweetCover({ facts }) {
   return (
-    <div class="cover cover-letter">
-      <div class="crest" data-in><span>{facts.sealMark}</span></div>
-      <p class="kicker" data-in>{facts.kicker}</p>
-      {facts.photo && <figure class="snapshot" data-in><i class="tape" /><img src={facts.photo} alt={facts.coverPhotoAlt} decoding="async" /></figure>}
+    <div class="cover cover-sweet">
+      <p class="kicker" data-in>{facts.issueLabel}</p>
       <TitleWords words={facts.titleWords} />
-      <svg class="divider" viewBox="0 0 240 12" fill="none" stroke="currentColor" stroke-width="1" data-in aria-hidden="true">
-        <path d="M0 6h104M136 6h104" opacity=".55" /><path d="M120 1l5 5-5 5-5-5z" fill="currentColor" />
-      </svg>
+      <div class="sweet-photo-wrap" data-in>
+        {facts.photo && <figure class="sweet-photo"><img src={facts.photo} alt={facts.coverPhotoAlt} decoding="async" /></figure>}
+        <AgeBadge facts={facts} />
+      </div>
+      {facts.ageLine && <p class="age-line" data-in>{facts.ageLine}</p>}
       <p class="date-line" data-in>{facts.dateSpaced}</p>
     </div>
+  );
+}
+
+// Golden sticker: the age (worked out from the birth date) over its small label; a heart when no birth date was given.
+export function AgeBadge({ facts }) {
+  return (
+    <span class="age-badge" aria-hidden="true">
+      {facts.age ? <><b>{facts.age}</b><small>{facts.ageLabel}</small></> : <b class="age-heart">{facts.sealMark}</b>}
+    </span>
   );
 }
 
