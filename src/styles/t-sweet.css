@@ -93,11 +93,20 @@
 .gate-invite span { font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--kicker); }
 .gate-invite em { font-style: normal; font-size: 13px; font-weight: 600; color: color-mix(in srgb, var(--ink) 75%, transparent); }
 .gate-invite strong { font-family: var(--font-display); font-size: 21px; font-weight: 800; color: var(--accent); }
-.gate-open { display: inline-flex; align-items: center; gap: 9px; padding: 14px 34px; border: 0; border-radius: 999px; cursor: pointer; font: inherit; font-size: 17px; font-weight: 800; color: var(--on-accent);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 78%, #fff), var(--accent)); box-shadow: 0 12px 26px color-mix(in srgb, var(--accent) 50%, transparent); animation: open-pulse 2.2s ease-in-out infinite; }
-.gate-open:hover { transform: scale(1.04); }
+.gate-open { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 9px; padding: 14px 34px; border: 0; border-radius: 999px; cursor: pointer; font: inherit; font-size: 17px; font-weight: 800; color: var(--on-accent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 78%, #fff), var(--accent)); box-shadow: 0 12px 26px color-mix(in srgb, var(--accent) 50%, transparent);
+  transition: transform .25s ease, filter .25s ease, box-shadow .25s ease; animation: open-hop 1.7s ease-in-out infinite, open-glow 1.7s ease-in-out infinite; }
+/* a light streak keeps sweeping across, so the button reads as the thing to press */
+.gate-open::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 32%, rgba(255, 255, 255, .7) 50%, transparent 68%); transform: translateX(-130%); animation: open-shine 2.6s ease-in-out infinite; }
+.gate-open i { display: inline-block; animation: open-twinkle 1.7s ease-in-out infinite; }
+.gate-open:hover { transform: scale(1.07); filter: brightness(1.14) saturate(1.1); box-shadow: 0 14px 38px color-mix(in srgb, var(--accent) 80%, transparent), 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent); }
+.gate-open:hover::after { animation-duration: 1.1s; }
+.gate-open:active { transform: scale(.96); }
 .gate-open:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-@keyframes open-pulse { 50% { box-shadow: 0 12px 34px color-mix(in srgb, var(--accent) 72%, transparent); transform: scale(1.03); } }
+@keyframes open-hop { 0%, 100% { translate: 0 0; } 18% { translate: 0 -9px; } 32% { translate: 0 0; } 44% { translate: 0 -4px; } 56% { translate: 0 0; } }
+@keyframes open-glow { 0%, 100% { box-shadow: 0 12px 26px color-mix(in srgb, var(--accent) 45%, transparent), 0 0 0 0 color-mix(in srgb, var(--accent) 38%, transparent); } 30% { box-shadow: 0 14px 34px color-mix(in srgb, var(--accent) 75%, transparent), 0 0 0 9px color-mix(in srgb, var(--accent) 0%, transparent); } }
+@keyframes open-shine { 0%, 45% { transform: translateX(-130%); } 80%, 100% { transform: translateX(130%); } }
+@keyframes open-twinkle { 0%, 100% { transform: scale(1) rotate(0); } 25% { transform: scale(1.35) rotate(40deg); } }
 @media (max-height: 700px) { .gate-card { padding: 20px 20px 18px; gap: 4px; } .gate-photo-wrap { width: min(40%, 130px); margin-bottom: 10px; } .gate-invite { margin: 4px 0 6px; padding: 7px 18px; } }
 
 @media (min-width: 1000px) and (min-aspect-ratio: 4 / 3) {
@@ -113,6 +122,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .floaters, .age-badge, .gate-open, .gate-photo-wrap::before, .gate-card { animation: none; }
+  .floaters, .age-badge, .gate-open, .gate-open::after, .gate-open i, .gate-photo-wrap::before, .gate-card { animation: none; }
   .curtain { display: none; }
 }
