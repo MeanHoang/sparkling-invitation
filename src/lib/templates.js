@@ -40,6 +40,7 @@ export const TEMPLATES = [
     palettes: [
       { id: 'pink', name: 'Hồng Kẹo', bg: '#fde3ee', ink: '#5e2442', accent: '#ec5b8c', accent2: '#f6a91b' },
       { id: 'lilac', name: 'Tím Kẹo', bg: '#ece4fb', ink: '#3d2a66', accent: '#8c5cf0', accent2: '#f6a91b' },
+      { id: 'violet', name: 'Tím Biếc', bg: '#e2dcf8', ink: '#271c5a', accent: '#5a3fd0', accent2: '#f6a91b' },
       { id: 'ocean', name: 'Xanh Dương', bg: '#dbebfb', ink: '#1c3760', accent: '#2f7fe0', accent2: '#f6a91b' },
       { id: 'leaf', name: 'Xanh Lá', bg: '#dff3da', ink: '#22452a', accent: '#35a055', accent2: '#f6b02b' },
     ],
