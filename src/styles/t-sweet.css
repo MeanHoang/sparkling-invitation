@@ -29,9 +29,11 @@
 .age-badge::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; border: 2px dashed rgba(255, 255, 255, .8); }
 .age-badge b { font-family: var(--font-display); font-size: 30px; line-height: 1; font-weight: 800; }
 .age-badge small { font-size: 10px; font-weight: 700; letter-spacing: .12em; line-height: 1.2; }
-.age-badge .badge-svg { width: 46px; height: 46px; filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--badge-ink) 45%, transparent)); }
-.bi-w { fill: #fff; } .bi-d { fill: var(--badge-ink); } .bi-soft { opacity: .35; } .bi-f { fill: #fff2a8; }
-.bi-line { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; } .bi-line-d { fill: none; stroke: var(--badge-ink); stroke-width: 1.6; stroke-linecap: round; }
+.age-badge .badge-svg { width: 42px; height: 42px; filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--badge-ink) 40%, transparent)); }
+.bi-l { fill: none; stroke: #fff; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.bi-l.bi-f { fill: rgba(255, 255, 255, .2); }
+.bi-l.bi-faint { stroke-opacity: .6; }
+.bi-dot { fill: #fff; }
 @keyframes badge-bob { 50% { transform: translateY(-5px) rotate(4deg); } }
 .is-empty .age-badge, .cover-sweet .sweet-photo-wrap:not(:has(.sweet-photo)) .age-badge { position: static; margin: 0 auto; width: 96px; height: 96px; }
 .age-line { margin: 0; font-size: 19px; font-weight: 700; color: var(--ink); }

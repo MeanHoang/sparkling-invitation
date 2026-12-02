@@ -75,9 +75,11 @@ button { font: inherit; color: inherit; }
 .badge-option { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 8px; border: 1.5px solid #e0ddd6; border-radius: 999px; background: #fff; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
 .badge-option-icon { display: inline-grid; place-items: center; min-width: 26px; height: 26px; border-radius: 50%; background: #fff3d6; font-size: 16px; font-weight: 700; }
 .badge-option-icon svg { width: 20px; height: 20px; }
-.badge-option-icon { --badge-ink: #b3720a; background: #f6a91b; color: #fff; }
-.badge-option-icon .bi-w { fill: #fff; } .badge-option-icon .bi-d { fill: var(--badge-ink); } .badge-option-icon .bi-soft { opacity: .35; } .badge-option-icon .bi-f { fill: #fff2a8; }
-.badge-option-icon .bi-line { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; } .badge-option-icon .bi-line-d { fill: none; stroke: var(--badge-ink); stroke-width: 1.6; stroke-linecap: round; }
+.badge-option-icon { background: #f6a91b; color: #fff; }
+.badge-option-icon .bi-l { fill: none; stroke: #fff; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.badge-option-icon .bi-l.bi-f { fill: rgba(255, 255, 255, .2); }
+.badge-option-icon .bi-l.bi-faint { stroke-opacity: .6; }
+.badge-option-icon .bi-dot { fill: #fff; }
 .badge-colors { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
 .badge-swatch { width: 30px; height: 30px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: var(--sw); box-shadow: 0 0 0 1.5px #d6d3cb; cursor: pointer; }
 .badge-swatch.is-selected { box-shadow: 0 0 0 2.5px #1a1a1a; }

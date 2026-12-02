@@ -1,9 +1,9 @@
-// Drawn icons for the badge on the cover photo. White shapes with details in a dark tint of the badge colour (--badge-ink), so the whole badge follows the colour the owner picks.
+// Fine-line icons for the badge on the cover photo (24px grid): thin white strokes with rounded ends and a faint fill for depth. Colour comes from the badge, so they follow whatever colour the owner picks.
 
 export function BadgeIcon({ kind }) {
   const Icon = ICONS[kind] || ICONS.cake;
   return (
-    <svg class="badge-svg" viewBox="0 0 32 32" aria-hidden="true">
+    <svg class="badge-svg" viewBox="0 0 24 24" aria-hidden="true">
       <Icon />
     </svg>
   );
@@ -12,55 +12,52 @@ export function BadgeIcon({ kind }) {
 const ICONS = {
   cake: () => (
     <>
-      {[9.4, 14.8, 20.2].map((x) => (
+      {[8.5, 12, 15.5].map((x) => (
         <g key={x}>
-          <rect x={x} y="7" width="2.6" height="6" rx="1.1" class="bi-w" />
-          <path d={`M${x + 1.3} 1.8c1.5 1.5 1.6 2.8 0 4-1.6-1.2-1.5-2.5 0-4z`} class="bi-f" />
+          <path d={`M${x} 12.6v-2.4`} class="bi-l" />
+          <path d={`M${x} 8.900c-.9-.7-.9-1.600 0-2.600.9 1 .9 1.900 0 2.600z`} class="bi-l bi-f" />
         </g>
       ))}
-      <rect x="5" y="12.5" width="22" height="14" rx="3" class="bi-w" />
-      <path d="M5 17.5c1.8 2.6 3.6 2.6 5.4 0 1.8 2.6 3.6 2.6 5.4 0 1.8 2.6 3.6 2.6 5.4 0 1.8 2.6 3.6 2.6 5.4 0v-2.5a3 3 0 0 0-3-2.5H8a3 3 0 0 0-3 2.5z" class="bi-d bi-soft" />
-      <circle cx="11" cy="22.5" r="1.3" class="bi-d" />
-      <circle cx="16" cy="23.5" r="1.3" class="bi-d" />
-      <circle cx="21" cy="22.5" r="1.3" class="bi-d" />
-      <rect x="3" y="26.5" width="26" height="2.6" rx="1.3" class="bi-w" />
+      <path d="M5 20.500v-6.400a1.600 1.600 0 0 1 1.600-1.500h10.800a1.600 1.600 0 0 1 1.600 1.500v6.400z" class="bi-l bi-f" />
+      <path d="M5 16.600c1.200 1.100 2.300 1.100 3.500 0s2.300-1.100 3.500 0 2.300 1.100 3.500 0 2.300-1.100 3.500 0" class="bi-l" />
+      <path d="M3 20.500h18" class="bi-l" />
     </>
   ),
   balloon: () => (
     <>
-      <ellipse cx="16" cy="13" rx="9" ry="11" class="bi-w" />
-      <ellipse cx="12.6" cy="8.6" rx="2.2" ry="3.4" transform="rotate(24 12.6 8.6)" class="bi-d bi-soft" />
-      <path d="M16 23.6l-2.8 3.2h5.6z" class="bi-w" />
-      <path d="M16 26.8c-2.6 1.5-2.6 3 0 4.4" class="bi-line" />
+      <path d="M12 2.800c3.400 0 6 2.600 6 6.300 0 3.700-2.600 6.600-6 7-3.400-.4-6-3.300-6-7 0-3.700 2.600-6.300 6-6.300z" class="bi-l bi-f" />
+      <path d="M12 16.100l-1.300 1.700h2.600z" class="bi-l" />
+      <path d="M12 17.800c-1.300 1.300-1.300 2.400 0 3.500" class="bi-l" />
+      <path d="M8.900 8c.3-1.200 1.100-2 2.200-2.400" class="bi-l bi-faint" />
     </>
   ),
   gift: () => (
     <>
-      <rect x="6" y="14" width="20" height="14" rx="2.2" class="bi-w" />
-      <rect x="4" y="10" width="24" height="6" rx="2.2" class="bi-w" />
-      <rect x="14.4" y="10" width="3.2" height="18" class="bi-d" />
-      <path d="M16 10c-1-4.6-6.6-5.4-6.6-2.4S14.600 11 16 10zM16 10c1-4.6 6.600-5.400 6.600-2.400S17.400 11 16 10z" class="bi-d" />
+      <path d="M4.500 11.200h15v8.300a1.200 1.200 0 0 1-1.200 1.200H5.700a1.200 1.200 0 0 1-1.200-1.200z" class="bi-l bi-f" />
+      <rect x="3.200" y="7.800" width="17.600" height="3.400" rx="1" class="bi-l bi-f" />
+      <path d="M12 7.800v12.900" class="bi-l" />
+      <path d="M12 7.800C9.800 7.800 7.400 7 7.400 5.400c0-1.200 1.300-1.700 2.400-1.200C11.200 4.800 12 7.800 12 7.800zm0 0c2.200 0 4.600-.8 4.600-2.400 0-1.200-1.300-1.700-2.400-1.200C12.800 4.800 12 7.800 12 7.800z" class="bi-l" />
     </>
   ),
   party: () => (
     <>
-      <path d="M4.5 28L9.500 12l10.500 10.500z" class="bi-w" />
-      <path d="M8.200 17.300l6.500 6.500M6.300 23.200l2.600 2.600" class="bi-line-d" />
-      <path d="M16 7l1.200 3.200M23 12.500l3.200-1M21.500 5.500l-.6 3.400" class="bi-line" />
-      <circle cx="24.500" cy="6.500" r="1.700" class="bi-w" />
-      <circle cx="26.500" cy="17.500" r="1.500" class="bi-w" />
-      <circle cx="14" cy="4.500" r="1.400" class="bi-w" />
+      <path d="M4.200 20l3.700-11.300 7.600 7.600z" class="bi-l bi-f" />
+      <path d="M6.600 14.600l4.800 4.800M8.200 11l5.400 5.400" class="bi-l bi-faint" />
+      <path d="M13.200 5.400V3M16.800 7.200l1.600-1.600M18.200 11.200h2.500" class="bi-l" />
+      <circle cx="19.600" cy="5.200" r=".8" class="bi-dot" />
+      <circle cx="10.500" cy="4.400" r=".7" class="bi-dot" />
+      <circle cx="20" cy="15.600" r=".7" class="bi-dot" />
     </>
   ),
   crown: () => (
     <>
-      <path d="M5 24.500L3.500 9.500l7.500 6 5-9 5 9 7.500-6L27 24.500z" class="bi-w" />
-      <rect x="5" y="25.500" width="22" height="3" rx="1.400" class="bi-w" />
-      <circle cx="10.500" cy="20.500" r="1.700" class="bi-d" />
-      <circle cx="16" cy="20.500" r="1.700" class="bi-d" />
-      <circle cx="21.500" cy="20.500" r="1.700" class="bi-d" />
+      <path d="M4.200 17.800L3.200 8.800l5 4L12 5.600l3.800 7.200 5-4-1 9z" class="bi-l bi-f" />
+      <path d="M5 20.600h14" class="bi-l" />
+      <circle cx="12" cy="14.800" r=".8" class="bi-dot" />
+      <circle cx="8" cy="15.200" r=".6" class="bi-dot" />
+      <circle cx="16" cy="15.200" r=".6" class="bi-dot" />
     </>
   ),
-  star: () => <path d="M16 2.800l4 8.300 9.100 1.200-6.700 6.300 1.700 9L16 23.100l-8.100 4.500 1.700-9L2.900 12.300 12 11.100z" class="bi-w" />,
-  heart: () => <path d="M16 28.500C5 20.500 3 14 3 10.600 3 6.600 6 4.200 9.400 4.200c2.900 0 5 1.600 6.600 4.200 1.700-2.600 3.800-4.200 6.700-4.200C26 4.200 29 6.600 29 10.600c0 3.400-2 9.900-13 17.900z" class="bi-w" />,
+  star: () => <path d="M12 3.200l2.600 5.500 6 .8-4.400 4.200 1.100 6-5.300-2.900-5.300 2.900 1.100-6L3.400 9.500l6-.8z" class="bi-l bi-f" />,
+  heart: () => <path d="M12 20.200C5.200 15.100 3.500 11.700 3.500 9c0-2.500 1.900-4.200 4.100-4.200 1.700 0 3.200.9 4.400 2.700 1.200-1.800 2.700-2.700 4.400-2.700 2.200 0 4.100 1.700 4.100 4.200 0 2.700-1.700 6.100-8.500 11.200z" class="bi-l bi-f" />,
 };
