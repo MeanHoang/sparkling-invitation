@@ -64,10 +64,10 @@
 /* opening card */
 .curtain { position: absolute; z-index: 3; top: 0; bottom: 0; width: 50.6%; pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, .3), transparent 28%, rgba(70, 20, 50, .22)),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, .34) 0, rgba(255, 255, 255, 0) 10px, rgba(80, 20, 55, .2) 20px, rgba(255, 255, 255, 0) 28px),
+    linear-gradient(180deg, rgba(255, 255, 255, .3), transparent 28%, color-mix(in srgb, var(--ink) 26%, transparent)),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .34) 0, rgba(255, 255, 255, 0) 10px, color-mix(in srgb, var(--ink) 24%, transparent) 20px, rgba(255, 255, 255, 0) 28px),
     color-mix(in srgb, var(--accent) 55%, #fff);
-  box-shadow: 0 0 40px rgba(60, 10, 40, .35); }
+  box-shadow: 0 0 40px color-mix(in srgb, var(--ink) 40%, transparent); }
 .curtain-left { left: 0; transform-origin: left center; animation: curtain-draw-left 1.5s cubic-bezier(.65, 0, .25, 1) .55s forwards; }
 .curtain-right { right: 0; transform-origin: right center; animation: curtain-draw-right 1.5s cubic-bezier(.65, 0, .25, 1) .55s forwards; }
 @keyframes curtain-draw-left { to { transform: scaleX(.1); } }
@@ -75,11 +75,11 @@
 .gate-card { animation: card-rise 1.6s cubic-bezier(.2, .7, .2, 1) .35s backwards; }
 @keyframes card-rise { from { transform: scale(.94) translateY(14px); opacity: .4; } }
 .story[data-template='sweet'] .gate-screen { position: absolute; inset: 0; z-index: 80; display: grid; place-items: center; padding: 18px; overflow: hidden; font-family: var(--font-body);
-  background: radial-gradient(110% 70% at 50% 18%, color-mix(in srgb, var(--accent) 34%, #fff), color-mix(in srgb, var(--accent) 78%, #3b1830)); transition: opacity .95s ease, filter .95s ease; }
+  background: radial-gradient(110% 70% at 50% 18%, color-mix(in srgb, var(--accent) 34%, #fff), color-mix(in srgb, var(--accent) 80%, var(--ink))); transition: opacity .95s ease, filter .95s ease; }
 .story[data-template='sweet'] .gate-screen .floaters span { color: #fff; }
 .story[data-template='sweet'] .gate-screen.stage-leaving { opacity: 0; filter: blur(10px) brightness(1.25); pointer-events: none; }
 .gate-card { position: relative; z-index: 1; width: min(360px, 100%); max-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 30px 22px 24px; border-radius: 34px; text-align: center; color: var(--ink);
-  background: color-mix(in srgb, #fff 82%, var(--bg)); border: 1px solid rgba(255, 255, 255, .85); box-shadow: 0 30px 60px rgba(60, 20, 45, .32), inset 0 1px 0 #fff; transition: transform .95s cubic-bezier(.3, 0, .2, 1); }
+  background: color-mix(in srgb, #fff 82%, var(--bg)); border: 1px solid rgba(255, 255, 255, .85); box-shadow: 0 30px 60px color-mix(in srgb, var(--ink) 34%, transparent), inset 0 1px 0 #fff; transition: transform .95s cubic-bezier(.3, 0, .2, 1); }
 .stage-leaving .gate-card { transform: scale(1.1); }
 .gate-photo-wrap { width: min(54%, 190px); margin: 0 0 14px; }
 .gate-photo-wrap::before { content: ''; position: absolute; inset: -16px -20px; border: 2px dashed color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 46% 54% 50% 50% / 52% 46% 54% 48%; transform: rotate(7deg); animation: ring-spin 18s linear infinite; }
