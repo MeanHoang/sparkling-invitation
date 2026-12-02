@@ -62,17 +62,17 @@
 @media (max-width: 600px) { .story[data-template='sweet'] .progress { top: 22px; bottom: auto; } }
 
 /* opening card */
-.curtain { position: absolute; z-index: 3; top: 0; bottom: 0; width: 50.6%; pointer-events: none;
+.curtain { position: absolute; z-index: 3; top: 0; bottom: 0; width: 50.6%; pointer-events: none; will-change: transform; backface-visibility: hidden; contain: strict;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, .3), transparent 28%, color-mix(in srgb, var(--ink) 26%, transparent)),
     repeating-linear-gradient(90deg, rgba(255, 255, 255, .34) 0, rgba(255, 255, 255, 0) 10px, color-mix(in srgb, var(--ink) 24%, transparent) 20px, rgba(255, 255, 255, 0) 28px),
-    color-mix(in srgb, var(--accent) 55%, #fff);
-  box-shadow: 0 0 40px color-mix(in srgb, var(--ink) 40%, transparent); }
-.curtain-left { left: 0; transform-origin: left center; animation: curtain-draw-left 1.5s cubic-bezier(.65, 0, .25, 1) .55s forwards; }
-.curtain-right { right: 0; transform-origin: right center; animation: curtain-draw-right 1.5s cubic-bezier(.65, 0, .25, 1) .55s forwards; }
-@keyframes curtain-draw-left { to { transform: scaleX(.1); } }
-@keyframes curtain-draw-right { to { transform: scaleX(.1); } }
-.gate-card { animation: card-rise 1.6s cubic-bezier(.2, .7, .2, 1) .35s backwards; }
+    color-mix(in srgb, var(--accent) 55%, #fff); }
+/* only transform animates, so the browser just slides two finished layers on the GPU: no repainting, no stutter at the end */
+.curtain-left { left: 0; transform: translate3d(0, 0, 0); animation: curtain-draw-left 1.8s cubic-bezier(.6, 0, .25, 1) .5s forwards; }
+.curtain-right { right: 0; transform: translate3d(0, 0, 0); animation: curtain-draw-right 1.8s cubic-bezier(.6, 0, .25, 1) .5s forwards; }
+@keyframes curtain-draw-left { to { transform: translate3d(-102%, 0, 0); } }
+@keyframes curtain-draw-right { to { transform: translate3d(102%, 0, 0); } }
+.gate-card { will-change: transform; animation: card-rise 1.8s cubic-bezier(.2, .7, .2, 1) .35s backwards; }
 @keyframes card-rise { from { transform: scale(.94) translateY(14px); opacity: .4; } }
 .story[data-template='sweet'] .gate-screen { position: absolute; inset: 0; z-index: 80; display: grid; place-items: center; padding: 18px; overflow: hidden; font-family: var(--font-body);
   background: radial-gradient(110% 70% at 50% 18%, color-mix(in srgb, var(--accent) 34%, #fff), color-mix(in srgb, var(--accent) 80%, var(--ink))); transition: opacity .95s ease, filter .95s ease; }

@@ -6,7 +6,7 @@ import { AgeBadge } from './Covers.jsx';
 import { SweetFloaters } from './Backdrop.jsx';
 
 const LEAVE_ANIMATION_MS = 1000;
-const CURTAIN_MS = 2300; // the pleated curtains close the screen, then draw apart to show the card
+const CURTAIN_MS = 3200; // safety net only: the curtains normally remove themselves when their slide ends // the pleated curtains close the screen, then draw apart to show the card
 
 export function OpeningCard({ config, onOpen }) {
   const [stage, setStage] = useState('closed'); // closed -> leaving -> gone
@@ -30,7 +30,7 @@ export function OpeningCard({ config, onOpen }) {
   return (
     <div class={`gate-screen stage-${stage}`}>
       <SweetFloaters />
-      {hasCurtain && <><i class="curtain curtain-left" aria-hidden="true" /><i class="curtain curtain-right" aria-hidden="true" /></>}
+      {hasCurtain && <><i class="curtain curtain-left" aria-hidden="true" /><i class="curtain curtain-right" aria-hidden="true" onAnimationEnd={() => setHasCurtain(false)} /></>}
       <div class="gate-card">
         <div class={facts.photo ? 'gate-photo-wrap' : 'gate-photo-wrap is-empty'}>
           {facts.photo && <figure class="gate-photo"><img src={facts.photo} alt={facts.coverPhotoAlt} decoding="async" /></figure>}
