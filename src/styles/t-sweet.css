@@ -29,7 +29,7 @@
 .age-badge::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; border: 2px dashed rgba(255, 255, 255, .8); }
 .age-badge b { font-family: var(--font-display); font-size: 30px; line-height: 1; font-weight: 800; }
 .age-badge small { font-size: 10px; font-weight: 700; letter-spacing: .12em; line-height: 1.2; }
-.age-badge .age-heart { font-size: 28px; }
+.age-badge .badge-icon { font-size: 36px; line-height: 1; font-weight: 400; text-shadow: 0 2px 4px rgba(120, 60, 0, .28); }
 @keyframes badge-bob { 50% { transform: translateY(-5px) rotate(4deg); } }
 .is-empty .age-badge, .cover-sweet .sweet-photo-wrap:not(:has(.sweet-photo)) .age-badge { position: static; margin: 0 auto; width: 96px; height: 96px; }
 .age-line { margin: 0; font-size: 19px; font-weight: 700; color: var(--ink); }

@@ -71,11 +71,11 @@ function SweetCover({ facts }) {
   );
 }
 
-// Golden sticker: the age (worked out from the birth date) over its small label; a heart when no birth date was given.
+// Golden sticker on the photo: the chosen icon (a cake by default), or the age number with its small label.
 export function AgeBadge({ facts }) {
   return (
     <span class="age-badge" aria-hidden="true">
-      {facts.age ? <><b>{facts.age}</b><small>{facts.ageLabel}</small></> : <b class="age-heart">{facts.sealMark}</b>}
+      {facts.badgeEmoji ? <b class="badge-icon">{facts.badgeEmoji}</b> : <><b>{facts.age}</b><small>{facts.ageLabel}</small></>}
     </span>
   );
 }

@@ -1,6 +1,6 @@
 // The editor's form sections: style, palette, content, photos, music. Written for non-technical people (plain Vietnamese, big targets).
 import { useRef, useState } from 'preact/hooks';
-import { TEMPLATES, findTemplate, findPalette } from '../lib/templates.js';
+import { TEMPLATES, BADGE_OPTIONS, findTemplate, findPalette } from '../lib/templates.js';
 import { LANGUAGES } from '../lib/i18n.js';
 import { uploadImage, uploadAudio } from '../lib/api.js';
 import { Icon } from './Icon.jsx';
@@ -76,6 +76,19 @@ export function ContentSection({ config, onChange }) {
     <Section number="2" title="Nội dung thiệp">
       <label class="field">Tiêu đề thiệp *<input value={config.title} maxLength={90} onInput={(event) => onChange({ title: event.target.value })} placeholder="Ví dụ: Sinh nhật của Bông" /></label>
       <label class="field">Ngày sinh (tuỳ chọn, tự tính tuổi hiển thị trên thiệp)<input type="date" value={config.birthDate} onInput={(event) => onChange({ birthDate: event.target.value })} /></label>
+      {config.template === 'sweet' && (
+        <div class="field">
+          <span class="field-label">Biểu tượng trên huy hiệu ảnh</span>
+          <div class="badge-options" role="radiogroup" aria-label="Biểu tượng huy hiệu">
+            {BADGE_OPTIONS.map((option) => (
+              <button type="button" key={option.id} role="radio" aria-checked={config.badge === option.id} class={config.badge === option.id ? 'badge-option is-selected' : 'badge-option'} onClick={() => onChange({ badge: option.id })}>
+                <span class="badge-option-icon">{option.emoji || '12'}</span>{option.name}
+              </button>
+            ))}
+          </div>
+          {config.badge === 'age' && !config.birthDate && <p class="hint">Chọn "Số tuổi" thì nhớ nhập ngày sinh ở trên, chưa có thì thiệp tạm hiện bánh kem.</p>}
+        </div>
+      )}
       {config.template === 'sweet' && (
         <div class="field-row">
           <label class="field">Thân mời ai (thẻ mở thiệp)<input value={config.inviteTo} maxLength={60} onInput={(event) => onChange({ inviteTo: event.target.value })} placeholder="Mọi người" /></label>
