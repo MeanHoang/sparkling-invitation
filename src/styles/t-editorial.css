@@ -10,7 +10,6 @@
 .masthead .issue { font-family: var(--font-display); font-style: italic; font-size: 20px; letter-spacing: 0; text-transform: none; color: var(--accent); }
 .cover-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(16px, 3vw, 48px); align-items: end; padding: clamp(10px, 2.5vh, 28px) 0; }
 .cover-editorial .title { font-size: clamp(40px, min(calc(var(--title-vw, 13.5) * 1vw), calc((100vh - 240px) / (var(--words, 3) * .9))), 200px); text-wrap: balance; line-height: .86; letter-spacing: -.035em; font-weight: 400; align-self: center; }
-.cover-editorial .word-clip:nth-child(even) .word { font-style: italic; color: var(--accent); }
 .cover-figure { margin: 0; align-self: stretch; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
 .figure-media { flex: 1; min-height: 0; width: 100%; object-fit: cover; filter: grayscale(.25) contrast(1.05); transform: translate(calc(var(--mx, 0) * -6px), calc(var(--my, 0) * -6px)) scale(1.04); }
 .figure-media.monogram { display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-family: var(--font-display); font-style: italic; font-size: clamp(120px, 24vw, 320px); line-height: 1; filter: none; transform: none; }

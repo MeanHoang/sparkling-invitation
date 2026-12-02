@@ -37,7 +37,7 @@ export function OpeningCard({ config, onOpen }) {
           <AgeBadge facts={facts} />
         </div>
         <p class="gate-kicker">{facts.issueLabel}</p>
-        <h1 class="gate-title">{facts.titleWords.join(' ')}</h1>
+        <h1 class="gate-title">{facts.titleLines.map((words, index) => <span key={index}>{index > 0 && <br />}{words.join(' ')}</span>)}</h1>
         {facts.ageLine && <p class="gate-age">{facts.ageLine}</p>}
         {eventDate && <p class="gate-date">{formatLongDate(config.language, eventDate)}</p>}
         <div class="gate-invite"><span>{texts.event.inviteLabel}</span><strong>{config.inviteTo || texts.event.inviteTo}</strong><em>{config.inviteLine || texts.event.inviteLine}</em></div>

@@ -20,7 +20,6 @@
 .luxe-seal .seal-mark { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: 30px; letter-spacing: 0; }
 .luxe-text { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
 .cover-luxe .title { font-size: clamp(40px, 8.4vw, 96px); line-height: 1.02; }
-.cover-luxe .word-clip:nth-child(even) .word { font-style: italic; color: var(--accent); }
 .luxe-rule { width: 44px; height: 1px; background: var(--accent); }
 .luxe-date { margin: 0; font-size: 12px; letter-spacing: .42em; padding-left: .42em; text-transform: uppercase; }
 @media (min-width: 820px) and (min-aspect-ratio: 1/1) {

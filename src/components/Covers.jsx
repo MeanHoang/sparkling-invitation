@@ -15,11 +15,18 @@ export function renderCover(config) {
 
 // ---------- shared pieces ----------
 
-function TitleWords({ words }) {
+// The title, one clipped word at a time for the entrance animation; a <br> starts each new line the owner asked for.
+function TitleWords({ lines }) {
+  const wordCount = lines.reduce((total, words) => total + words.length, 0);
   return (
-    <h1 class="title" style={{ '--words': Math.min(Math.max(words.length, 1), 6), '--title-vw': words.length <= 2 ? 13.5 : words.length === 3 ? 11 : 9.4 }}>
-      {words.map((word, index) => (
-        <span class="word-clip" key={index + word}><span class="word">{word}</span> </span>
+    <h1 class="title" style={{ '--words': Math.min(Math.max(wordCount, 1), 6), '--title-vw': wordCount <= 2 ? 13.5 : wordCount === 3 ? 11 : 9.4 }}>
+      {lines.map((words, lineIndex) => (
+        <span class="title-line" key={lineIndex}>
+          {lineIndex > 0 && <br />}
+          {words.map((word, index) => (
+            <span class="word-clip" key={index + word}><span class="word">{word}</span> </span>
+          ))}
+        </span>
       ))}
     </h1>
   );
@@ -44,7 +51,7 @@ function EditorialCover({ facts }) {
         <span>{facts.dateShort}</span>
       </header>
       <div class="cover-main">
-        <TitleWords words={facts.titleWords} />
+        <TitleWords lines={facts.titleLines} />
         <figure class="cover-figure" data-in>
           <PhotoOrMonogram facts={facts} className="figure-media" />
           <span class="cover-sticker" aria-hidden="true">{facts.sealMark}</span>
@@ -61,7 +68,7 @@ function SweetCover({ facts }) {
   return (
     <div class="cover cover-sweet">
       <p class="kicker" data-in>{facts.issueLabel}</p>
-      <TitleWords words={facts.titleWords} />
+      <TitleWords lines={facts.titleLines} />
       <div class="sweet-photo-wrap" data-in>
         {facts.photo && <figure class="sweet-photo"><img src={facts.photo} alt={facts.coverPhotoAlt} decoding="async" /></figure>}
         <AgeBadge facts={facts} />
@@ -88,7 +95,7 @@ function LetterCover({ facts }) {
       <div class="crest" data-in><span>{facts.sealMark}</span></div>
       <p class="kicker" data-in>{facts.kicker}</p>
       {facts.photo && <figure class="snapshot" data-in><i class="tape" /><img src={facts.photo} alt={facts.coverPhotoAlt} decoding="async" /></figure>}
-      <TitleWords words={facts.titleWords} />
+      <TitleWords lines={facts.titleLines} />
       <svg class="divider" viewBox="0 0 240 12" fill="none" stroke="currentColor" stroke-width="1" data-in aria-hidden="true">
         <path d="M0 6h104M136 6h104" opacity=".55" /><path d="M120 1l5 5-5 5-5-5z" fill="currentColor" />
       </svg>
@@ -116,7 +123,7 @@ function RetroCover({ facts, config }) {
       </div>
       <div class="retro-text">
         <p class="kicker" data-in>{facts.kicker}</p>
-        <TitleWords words={facts.titleWords} />
+        <TitleWords lines={facts.titleLines} />
         <div class="stamp" data-in><span>{facts.dateShort}</span></div>
       </div>
     </div>
@@ -129,7 +136,7 @@ function PopCover({ facts }) {
     <div class="cover cover-pop">
       <div class="sticker" data-in><b>{facts.highlight || '★'}</b></div>
       <p class="kicker" data-in>{facts.kicker}</p>
-      <TitleWords words={facts.titleWords} />
+      <TitleWords lines={facts.titleLines} />
       <figure class="pop-photo" data-in><PhotoOrMonogram facts={facts} className="pop-media" /></figure>
     </div>
   );
@@ -152,7 +159,7 @@ function LuxeCover({ facts }) {
         </figure>
         <div class="luxe-text">
           <p class="kicker" data-in>{facts.kicker}</p>
-          <TitleWords words={facts.titleWords} />
+          <TitleWords lines={facts.titleLines} />
           <i class="luxe-rule" data-in />
           <p class="luxe-date" data-in>{facts.dateSpaced}</p>
         </div>

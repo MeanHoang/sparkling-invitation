@@ -1,5 +1,6 @@
 import { pickAutoplay } from './autoplay.js';
 import { getTexts, pickLanguage } from './i18n.js';
+import { splitTitleLines } from './titleLines.js';
 // Template catalogue. Each template is a separate art direction (layout, type, ornament, motion), not a recolour.
 // Every palette has four colours: bg (background), ink (main text), accent (main highlight), accent2 (second highlight).
 
@@ -174,8 +175,9 @@ export function buildThemeVariables(config) {
   };
 }
 
+// The title on one line (browser tab, lists): line breaks become spaces.
 export function buildInvitationTitle(config) {
-  return config.title || '';
+  return splitTitleLines(config.title).map((words) => words.join(' ')).join(' ');
 }
 
 export function buildSlideIds(config) {
@@ -195,7 +197,8 @@ export function buildCoverFacts(config) {
   return {
     kicker: eventText.kicker,
     issueLabel: eventText.issueLabel,
-    titleWords: buildInvitationTitle(config).split(/\s+/).filter(Boolean),
+    titleLines: splitTitleLines(config.title),
+    titleWords: splitTitleLines(config.title).flat(),
     monogram: Array.from(config.title || 'T')[0].toUpperCase(),
     sealMark: '\u2665\uFE0E', // heart as plain text (U+FE0E) so it takes the palette colour instead of a fixed red emoji; decorative mark on seals and crests; the first letter of a title means nothing to a guest
     highlight: age ? String(age) : config.highlight, // the big number on the cover is the age; old invitations keep the number typed by hand

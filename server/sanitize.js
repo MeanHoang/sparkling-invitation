@@ -2,6 +2,7 @@
 import { isGoogleMapsUrl } from '../src/lib/mapsLink.js';
 import { pickAutoplay } from '../src/lib/autoplay.js';
 import { pickLanguage } from '../src/lib/i18n.js';
+import { normalizeTitleBreaks } from '../src/lib/titleLines.js';
 
 const TEMPLATE_ID_PATTERN = /^[a-z0-9-]{2,30}$/;
 const COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
@@ -19,7 +20,7 @@ export function sanitizeInvitationConfig(rawConfig) {
     inviteTo: clampText(config.inviteTo, 60),
     inviteLine: clampText(config.inviteLine, 90),
     birthDate: /^\d{4}-\d{2}-\d{2}$/.test(config.birthDate) ? config.birthDate : '',
-    title: clampText(config.title || config.host, 90),
+    title: clampText(normalizeTitleBreaks(config.title || config.host), 90),
     date: /^\d{4}-\d{2}-\d{2}$/.test(config.date) ? config.date : '',
     time: /^\d{2}:\d{2}$/.test(config.time) ? config.time : '',
     place: clampText(config.place, 90),

@@ -1,6 +1,7 @@
 // The editor's form sections: style, palette, content, photos, music. Written for non-technical people (plain Vietnamese, big targets).
 import { useRef, useState } from 'preact/hooks';
 import { BadgeIcon } from './BadgeIcon.jsx';
+import { normalizeTitleBreaks } from '../lib/titleLines.js';
 import { TEMPLATES, BADGE_OPTIONS, BADGE_COLORS, findTemplate, findPalette } from '../lib/templates.js';
 import { LANGUAGES } from '../lib/i18n.js';
 import { uploadImage, uploadAudio } from '../lib/api.js';
@@ -75,7 +76,7 @@ export function ContentSection({ config, onChange }) {
   const mapsLinkProblem = Boolean(config.mapsUrl && !isGoogleMapsUrl(config.mapsUrl.trim()));
   return (
     <Section number="2" title="Nội dung thiệp">
-      <label class="field">Tiêu đề thiệp *<input value={config.title} maxLength={90} onInput={(event) => onChange({ title: event.target.value })} placeholder="Ví dụ: Sinh nhật của Bông" /></label>
+      <label class="field">Tiêu đề thiệp *<textarea rows={2} value={config.title} maxLength={90} onInput={(event) => onChange({ title: event.target.value })} onBlur={(event) => onChange({ title: normalizeTitleBreaks(event.target.value) })} placeholder="Ví dụ: Sinh nhật của Bông" /><small class="hint">Muốn xuống dòng: nhấn Enter, hoặc gõ \n (hay /n) giữa các chữ. Mọi chữ trong tiêu đề dùng cùng một kiểu chữ và màu.</small></label>
       <label class="field">Ngày sinh (tuỳ chọn, tự tính tuổi hiển thị trên thiệp)<input type="date" value={config.birthDate} onInput={(event) => onChange({ birthDate: event.target.value })} /></label>
       {config.template === 'sweet' && (
         <div class="field">
