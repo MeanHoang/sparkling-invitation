@@ -216,7 +216,7 @@ export function ShareSection({ config, onChange, linkName, onLinkNameChange }) {
       {linkProblem
         ? <p class="field-warning" role="alert">Tên link cần 3 đến 40 ký tự: chữ không dấu, số, dấu gạch ngang ở giữa.</p>
         : <p class="hint">Gõ tên dễ nhớ như "sinh-nhat-bong". Nếu thiệp đã gửi đi mà đổi tên link, link cũ sẽ không mở được nữa.</p>}
-      <label class="field">Tiêu đề khi gửi<input value={config.shareTitle} maxLength={70} onInput={(event) => onChange({ shareTitle: event.target.value })} placeholder={buildInvitationTitle(config) || 'Thiệp mời sinh nhật của Bông'} /></label>
+      <label class="field">Tiêu đề trang và khi gửi<input value={config.shareTitle} maxLength={70} onInput={(event) => onChange({ shareTitle: event.target.value })} placeholder={buildInvitationTitle(config) || 'Thiệp mời sinh nhật của Bông'} /></label>
       <label class="field">Dòng chữ dưới tiêu đề<textarea rows={2} maxLength={160} value={config.shareDescription} onInput={(event) => onChange({ shareDescription: event.target.value })} placeholder="Ví dụ: Mời bạn đến chung vui lúc 18:00 ngày 25/12 nhé!" /></label>
       <div class="photo-row">
         <div class="photo-slot">{previewImage ? <img src={previewImage} alt="Ảnh khi gửi" /> : <span class="photo-empty">Ảnh gửi</span>}</div>
@@ -232,7 +232,7 @@ export function ShareSection({ config, onChange, linkName, onLinkNameChange }) {
         {previewImage ? <img src={previewImage} alt="" /> : <div class="share-preview-empty" />}
         <div class="share-preview-text"><small>{location.host}</small><b>{previewTitle}</b><span>{previewText}</span></div>
       </div>
-      <p class="hint">Ảnh nên là ảnh ngang hoặc vuông, có người ở giữa. App sẽ cắt gọn vào khung. Sau khi sửa chữ hoặc ảnh, link đã gửi có thể vài giờ sau mới hiện bản mới.</p>
+      <p class="hint">Ảnh nên là ảnh ngang hoặc vuông, có người ở giữa. App sẽ cắt gọn vào khung. Tiêu đề này cũng hiện trên tab trình duyệt. Sau khi sửa chữ hoặc ảnh, link đã gửi có thể vài giờ sau mới hiện bản mới.</p>
     </Section>
   );
 }
