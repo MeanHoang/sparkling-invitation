@@ -4,7 +4,7 @@
 import { promises as fs, createReadStream } from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { createInvitationRecord, updateInvitationRecord, findInvitationRecordById, addRsvpRecord, listRsvpRecords, recordEventRecord, getStatsRecord, listInvitationRecords, deleteInvitationRecord, renameInvitationRecord, EVENT_TYPES } from './storage.js';
+import { createInvitationRecord, updateInvitationRecord, findInvitationRecordById, addRsvpRecord, listRsvpRecords, recordEventRecord, getStatsRecord, listInvitationRecords, deleteInvitationRecord, renameInvitationRecord, recordAdminAttempt, listSecurityEvents, clearSecurityEvents, EVENT_TYPES } from './storage.js';
 import { sanitizeInvitationConfig, sanitizeRsvp, pickSlug } from './sanitize.js';
 import { sendSharePage } from './sharePage.js';
 import { isAdminAllowed, isAdminCodeRequired, getClientAddress } from './auth.js';
@@ -25,7 +25,9 @@ export async function handleApiRequest(request, response) {
   const url = new URL(request.url, 'http://localhost');
   try {
     if (url.pathname === '/api/config' && request.method === 'GET') return sendConfig(response);
-    if (url.pathname === '/api/admin/check' && request.method === 'GET') return checkAdmin(request, response);
+    if (url.pathname === '/api/admin/check' && request.method === 'GET') return await checkAdmin(request, response);
+    if (url.pathname === '/api/admin/security' && request.method === 'GET') return await getSecurityEvents(request, response);
+    if (url.pathname === '/api/admin/security' && request.method === 'DELETE') return await clearSecurity(request, response);
     if (url.pathname === '/api/invitations' && request.method === 'POST') return await createInvitation(request, response);
     if (url.pathname === '/api/invitations' && request.method === 'GET') return await listInvitations(request, response);
     const invitationMatch = url.pathname.match(/^\/api\/invitations\/([A-Za-z0-9_-]{3,40})$/);
@@ -61,14 +63,28 @@ function sendConfig(response) {
   return true;
 }
 
-function checkAdmin(request, response) {
-  requireAdmin(request);
+async function checkAdmin(request, response) {
+  await requireAdmin(request);
+  sendJson(response, 200, { ok: true });
+  return true;
+}
+
+// Who has been typing the wrong admin code — so the owner can go block that address on another service himself.
+async function getSecurityEvents(request, response) {
+  await requireAdmin(request);
+  sendJson(response, 200, { attempts: await listSecurityEvents() });
+  return true;
+}
+
+async function clearSecurity(request, response) {
+  await requireAdmin(request);
+  await clearSecurityEvents();
   sendJson(response, 200, { ok: true });
   return true;
 }
 
 async function createInvitation(request, response) {
-  requireAdmin(request);
+  await requireAdmin(request);
   const body = await readJsonBody(request);
   const wantedSlug = pickSlug(body.slug);
   if (body.slug && !wantedSlug) throw httpError(400, 'Tên link chỉ gồm chữ không dấu, số và dấu gạch ngang (3 đến 40 ký tự).');
@@ -120,7 +136,7 @@ async function createRsvp(id, request, response) {
 // The shared management list (no login for now): every invitation with the key needed to edit it.
 // This is the one open door to lock behind a login later.
 async function listInvitations(request, response) {
-  requireAdmin(request);
+  await requireAdmin(request);
   const records = await listInvitationRecords();
   records.sort((first, second) => String(second.updatedAt).localeCompare(String(first.updatedAt)));
   sendJson(response, 200, {
@@ -173,7 +189,7 @@ async function getRsvps(id, url, response) {
 }
 
 async function saveUpload(url, request, response) {
-  requireAdmin(request);
+  await requireAdmin(request);
   const kind = url.searchParams.get('kind');
   const rule = UPLOAD_RULES[kind];
   if (!rule) throw httpError(400, 'Loại file không hợp lệ');
@@ -208,7 +224,7 @@ async function saveUpload(url, request, response) {
 
 // Large files (music) go straight from the browser to Blob; this route only hands out the short-lived permission to do that.
 async function createBlobToken(request, response) {
-  requireAdmin(request);
+  await requireAdmin(request);
   if (!isBlobMode()) throw httpError(400, 'Blob chưa được bật');
   const { handleUploadPresigned } = await import('@vercel/blob/client');
   const { issueSignedToken } = await import('@vercel/blob');
@@ -277,9 +293,10 @@ function isSharePageEnabled() {
   return Boolean(process.env.VERCEL || process.env.SHARE_PAGES);
 }
 
-function requireAdmin(request) {
+async function requireAdmin(request) {
   const clientAddress = getClientAddress(request);
   if (isAdminAllowed(request)) return;
+  await recordAdminAttempt(clientAddress, String(request.headers['user-agent'] || '').slice(0, 200)).catch(() => {});
   if (isRateLimited(request, clientAddress, 'admin-code', 30)) throw httpError(429, 'Nhập sai quá nhiều lần, hãy thử lại sau ít phút.');
   const error = httpError(401, 'Cần mã quản lý');
   error.needAdminCode = true;

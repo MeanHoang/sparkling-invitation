@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 
 const INVITATIONS_FILE = path.resolve('data/invitations.json');
 const RSVPS_FILE = path.resolve('data/rsvps.json');
+const SECURITY_FILE = path.resolve('data/security.json');
 const EVENTS_FILE = path.resolve('data/events.json');
 const MAX_RSVPS_PER_INVITATION = 300;
 
@@ -137,6 +138,35 @@ export async function getStatsRecord(invitationId, editKey) {
       viewsByDay: events.byDay,
     },
   };
+}
+
+// Logs wrong admin-code attempts per network address. No auto-blocking here — this is only a list the owner reads
+// to go block the address himself on another service (Cloudflare, his router, etc.).
+const LOG_WINDOW_MS = 7 * 24 * 60 * 60 * 1000; // keep 7 days of history
+
+export async function recordAdminAttempt(address, userAgent) {
+  const log = await readJsonFile(SECURITY_FILE);
+  const entry = log[address] || { count: 0, firstFailAt: new Date().toISOString() };
+  entry.count += 1;
+  entry.lastFailAt = new Date().toISOString();
+  entry.userAgent = userAgent;
+  log[address] = entry;
+  await writeJsonFile(SECURITY_FILE, log);
+}
+
+// Every address with a failed try in the last LOG_WINDOW_MS — newest first.
+export async function listSecurityEvents() {
+  const log = await readJsonFile(SECURITY_FILE);
+  const now = Date.now();
+  return Object.entries(log)
+    .filter(([, entry]) => now - new Date(entry.lastFailAt).getTime() <= LOG_WINDOW_MS)
+    .map(([address, entry]) => ({ address, ...entry }))
+    .sort((first, second) => String(second.lastFailAt).localeCompare(String(first.lastFailAt)));
+}
+
+export async function clearSecurityEvents() {
+  await writeJsonFile(SECURITY_FILE, {});
+  return { status: 'ok' };
 }
 
 // ---------- helpers ----------

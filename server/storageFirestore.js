@@ -117,3 +117,32 @@ export async function getStatsRecord(invitationId, editKey) {
     },
   };
 }
+
+// Logs wrong admin-code attempts per network address, in collection `security`. No auto-blocking here — this is only
+// a list the owner reads to go block the address himself on another service (Cloudflare, his router, etc.).
+const LOG_WINDOW_MS = 7 * 24 * 60 * 60 * 1000; // keep 7 days of history
+
+export async function recordAdminAttempt(address, userAgent) {
+  const docId = encodeURIComponent(address);
+  const existing = await getDocument(`security/${docId}`);
+  const entry = existing || { address, count: 0, firstFailAt: new Date().toISOString() };
+  entry.count += 1;
+  entry.lastFailAt = new Date().toISOString();
+  entry.userAgent = userAgent;
+  await setDocument(`security/${docId}`, entry);
+}
+
+// Every address with a failed try in the last LOG_WINDOW_MS — newest first.
+export async function listSecurityEvents() {
+  const now = Date.now();
+  const entries = await listDocuments('security');
+  return entries
+    .filter((entry) => now - new Date(entry.lastFailAt).getTime() <= LOG_WINDOW_MS)
+    .sort((first, second) => String(second.lastFailAt).localeCompare(String(first.lastFailAt)));
+}
+
+export async function clearSecurityEvents() {
+  const entries = await listDocuments('security');
+  await Promise.all(entries.map((entry) => deleteDocument(`security/${entry.id}`)));
+  return { status: 'ok' };
+}

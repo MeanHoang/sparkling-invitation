@@ -216,6 +216,18 @@ export async function deleteInvitation(invitationId, editKey) {
   if (!response.ok) throw new Error(payload.error || 'Không xoá được thiệp.');
 }
 
+// Every address that has typed the wrong admin code lately: use it to go block that address on another service of yours.
+export async function loadSecurityEvents() {
+  const response = await fetch('/api/admin/security', { headers: adminHeaders() });
+  const payload = await readJsonOrFail(response, 'Không tải được nhật ký.');
+  return payload.attempts;
+}
+
+export async function clearSecurityEvents() {
+  const response = await fetch('/api/admin/security', { method: 'DELETE', headers: adminHeaders() });
+  await readJsonOrFail(response, 'Không xoá được nhật ký.');
+}
+
 // Music can be up to 12MB, more than a Vercel function accepts, so the browser sends it straight to Blob.
 async function uploadAudioToBlob(file) {
   const controller = new AbortController();

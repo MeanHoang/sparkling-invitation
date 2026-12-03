@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { loadInvitationList, loadStats, deleteInvitation } from '../lib/api.js';
 import { findTemplate } from '../lib/templates.js';
+import { SecurityLog } from './SecurityLog.jsx';
 
 export function InvitationList({ onCreate, onOpen }) {
   const [invitations, setInvitations] = useState(null);
@@ -97,6 +98,7 @@ export function InvitationList({ onCreate, onOpen }) {
           </table>
         </div>
       )}
+      <SecurityLog />
     </div>
   );
 }

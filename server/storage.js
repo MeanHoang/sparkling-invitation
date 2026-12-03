@@ -12,6 +12,9 @@ export const createInvitationRecord = (...args) => use('createInvitationRecord',
 export const updateInvitationRecord = (...args) => use('updateInvitationRecord', args);
 export const findInvitationRecordById = (...args) => use('findInvitationRecordById', args);
 export const renameInvitationRecord = (...args) => use('renameInvitationRecord', args);
+export const recordAdminAttempt = (...args) => use('recordAdminAttempt', args);
+export const listSecurityEvents = (...args) => use('listSecurityEvents', args);
+export const clearSecurityEvents = (...args) => use('clearSecurityEvents', args);
 export const deleteInvitationRecord = (...args) => use('deleteInvitationRecord', args);
 export const listInvitationRecords = (...args) => use('listInvitationRecords', args);
 export const addRsvpRecord = (...args) => use('addRsvpRecord', args);
