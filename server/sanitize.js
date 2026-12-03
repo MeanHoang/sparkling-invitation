@@ -27,6 +27,9 @@ export function sanitizeInvitationConfig(rawConfig) {
     address: clampText(config.address, 160),
     mapsUrl: typeof config.mapsUrl === 'string' && isGoogleMapsUrl(config.mapsUrl.trim()) ? config.mapsUrl.trim() : '',
     note: clampText(config.note, 280),
+    shareTitle: clampText(config.shareTitle, 70),
+    shareDescription: clampText(config.shareDescription, 160),
+    shareImage: pickUploadUrl(config.shareImage),
     contact: clampText(config.contact, 30),
     colors: {
       background: pickColor(config.colors?.background),
@@ -44,6 +47,12 @@ export function sanitizeInvitationConfig(rawConfig) {
       name: clampText(config.music?.name, 80),
     },
   };
+}
+
+// A custom link name: lowercase letters, digits and single hyphens, 3 to 40 characters. Returns '' when not usable.
+export function pickSlug(value) {
+  const slug = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  return slug.length >= 3 && slug.length <= 40 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) ? slug : '';
 }
 
 function clampText(value, maxLength) {

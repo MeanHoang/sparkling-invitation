@@ -4,6 +4,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { handleApiRequest } from './api.js';
 
+process.env.SHARE_PAGES = '1';
 const PORT = Number(process.env.PORT) || 8787;
 const DIST_DIR = path.resolve('dist');
 const CONTENT_TYPES = {

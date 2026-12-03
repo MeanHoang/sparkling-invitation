@@ -11,6 +11,7 @@ let chosenStorage = null;
 export const createInvitationRecord = (...args) => use('createInvitationRecord', args);
 export const updateInvitationRecord = (...args) => use('updateInvitationRecord', args);
 export const findInvitationRecordById = (...args) => use('findInvitationRecordById', args);
+export const renameInvitationRecord = (...args) => use('renameInvitationRecord', args);
 export const deleteInvitationRecord = (...args) => use('deleteInvitationRecord', args);
 export const listInvitationRecords = (...args) => use('listInvitationRecords', args);
 export const addRsvpRecord = (...args) => use('addRsvpRecord', args);

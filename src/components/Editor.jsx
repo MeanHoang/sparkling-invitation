@@ -3,10 +3,11 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { buildDefaultConfig, buildDisplayConfig, normalizeConfig } from '../lib/templates.js';
 import { saveInvitation, loadInvitation } from '../lib/api.js';
 import { isGoogleMapsUrl } from '../lib/mapsLink.js';
+import { isValidSlug } from '../lib/slug.js';
 import { StatsPage } from './StatsPage.jsx';
 import { InvitationList } from './InvitationList.jsx';
 import { PreviewPanel } from './PreviewPanel.jsx';
-import { TemplateSection, PaletteSection, LanguageSection, ContentSection, PhotoSection, MusicSection, AutoplaySection } from './EditorSections.jsx';
+import { TemplateSection, PaletteSection, LanguageSection, ContentSection, PhotoSection, ShareSection, MusicSection, AutoplaySection } from './EditorSections.jsx';
 import { loadEditorFonts } from '../lib/fonts.js';
 
 const SAVES_KEY = 'sparkling:saves';
@@ -15,6 +16,7 @@ export function Editor() {
   const [view, setView] = useState('list'); // 'list' = home, 'detail' = inside one invitation
   const [detailTab, setDetailTab] = useState('design'); // 'design' | 'content' | 'stats'
   const [config, setConfig] = useState(buildDefaultConfig);
+  const [linkName, setLinkName] = useState(''); // the part after /i/ ; '' = keep the random one
   const [savedInvitation, setSavedInvitation] = useState(null); // { id, editKey } once the invitation exists
   const [saveState, setSaveState] = useState({ status: 'idle', message: '' });
   const [hasCopied, setHasCopied] = useState(false);
@@ -40,6 +42,12 @@ export function Editor() {
 
   function updateConfig(changes) {
     setConfig((current) => ({ ...current, ...changes }));
+    setHasCopied(false);
+    setHasUnsavedChanges(true);
+  }
+
+  function updateLinkName(value) {
+    setLinkName(value);
     setHasCopied(false);
     setHasUnsavedChanges(true);
   }
@@ -71,6 +79,7 @@ export function Editor() {
 
   function enterInvitation(record, tab) {
     setSavedInvitation(record);
+    setLinkName(record ? record.id : '');
     setSaveState({ status: 'idle', message: '' });
     setHasCopied(false);
     setHasUnsavedChanges(false);
@@ -100,11 +109,16 @@ export function Editor() {
       setSaveState({ status: 'error', message: `Bạn còn thiếu: ${missingFields.join(', ')}.` });
       return;
     }
+    if (linkName && !isValidSlug(linkName)) {
+      setSaveState({ status: 'error', message: 'Tên link cần 3 đến 40 ký tự: chữ không dấu, số, dấu gạch ngang ở giữa.' });
+      return;
+    }
     setSaveState({ status: 'saving', message: 'Đang lưu…' });
     try {
-      const result = await saveInvitation(config, savedInvitation);
+      const result = await saveInvitation(config, savedInvitation, linkName);
       rememberEditKey(result);
       setSavedInvitation(result);
+      setLinkName(result.id);
       setHasUnsavedChanges(false);
       setSaveState({ status: 'saved', message: '' });
     } catch (error) {
@@ -176,6 +190,7 @@ export function Editor() {
               <LanguageSection config={config} onChange={updateConfig} />
               <ContentSection config={config} onChange={updateConfig} />
               <PhotoSection config={config} onChange={updateConfig} />
+              <ShareSection config={config} onChange={updateConfig} linkName={linkName} onLinkNameChange={updateLinkName} />
             </>
           )}
           {detailTab === 'design' && (

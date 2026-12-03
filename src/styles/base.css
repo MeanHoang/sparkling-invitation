@@ -281,3 +281,14 @@ button { font: inherit; color: inherit; }
 .admin-gate p { margin: 0; color: #6b6963; font-size: 14px; }
 .admin-gate input { padding: 12px 14px; border: 1px solid #dcd9d2; border-radius: 12px; font: inherit; font-size: 16px; }
 .admin-gate .btn.primary { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }
+
+/* link name + preview card of the shared link */
+.link-input { display: flex; align-items: center; border: 1px solid #d9d6cf; border-radius: 12px; background: #fff; overflow: hidden; }
+.link-input input { border: 0; flex: 1; min-width: 0; border-radius: 0; }
+.link-prefix { padding: 0 0 0 12px; color: #8a877f; font-size: 13px; white-space: nowrap; }
+.share-preview { display: flex; flex-direction: column; border: 1px solid #e2dfd8; border-radius: 14px; overflow: hidden; background: #f4f2ed; max-width: 360px; }
+.share-preview img, .share-preview-empty { width: 100%; aspect-ratio: 1.91 / 1; object-fit: cover; background: #e6e3dc; display: block; }
+.share-preview-text { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 12px; }
+.share-preview-text small { color: #8a877f; font-size: 12px; text-transform: uppercase; }
+.share-preview-text b { font-size: 15px; line-height: 1.3; }
+.share-preview-text span { color: #6b685f; font-size: 13px; line-height: 1.35; }

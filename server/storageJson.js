@@ -8,10 +8,12 @@ const RSVPS_FILE = path.resolve('data/rsvps.json');
 const EVENTS_FILE = path.resolve('data/events.json');
 const MAX_RSVPS_PER_INVITATION = 300;
 
-export async function createInvitationRecord(invitationConfig) {
+// desiredId = the custom link name the owner typed (already validated); null when it is taken.
+export async function createInvitationRecord(invitationConfig, desiredId = '') {
   const records = await readJsonFile(INVITATIONS_FILE);
+  if (desiredId && records[desiredId]) return null;
   const record = {
-    id: generateInvitationId(records),
+    id: desiredId || generateInvitationId(records),
     editKey: crypto.randomBytes(12).toString('base64url'),
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -31,6 +33,28 @@ export async function updateInvitationRecord(id, editKey, invitationConfig) {
   record.updatedAt = new Date().toISOString();
   await writeJsonFile(INVITATIONS_FILE, records);
   return { status: 'ok', record };
+}
+
+// Moves an invitation (with its replies and counters) to a new link name. The old link stops working.
+export async function renameInvitationRecord(id, editKey, newId) {
+  const records = await readJsonFile(INVITATIONS_FILE);
+  const record = records[id];
+  if (!record) return { status: 'not-found' };
+  if (record.editKey !== editKey) return { status: 'forbidden' };
+  if (id === newId) return { status: 'ok', id };
+  if (records[newId]) return { status: 'taken' };
+  records[newId] = { ...record, id: newId, updatedAt: new Date().toISOString() };
+  delete records[id];
+  await writeJsonFile(INVITATIONS_FILE, records);
+  for (const file of [RSVPS_FILE, EVENTS_FILE]) {
+    const data = await readJsonFile(file);
+    if (data[id]) {
+      data[newId] = data[id];
+      delete data[id];
+      await writeJsonFile(file, data);
+    }
+  }
+  return { status: 'ok', id: newId };
 }
 
 // Removes the invitation together with its replies and counters.

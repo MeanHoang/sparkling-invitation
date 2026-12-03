@@ -1,14 +1,26 @@
 // Browser-side calls to the invitation API, plus image compression before upload.
 
-export async function saveInvitation(config, existingSave) {
+// customSlug = the link name the owner chose ('' keeps the random one). On an existing invitation a different name moves it to the new link.
+export async function saveInvitation(config, existingSave, customSlug = '') {
   const isUpdate = Boolean(existingSave && existingSave.id);
   const response = await fetch(isUpdate ? `/api/invitations/${existingSave.id}` : '/api/invitations', {
     method: isUpdate ? 'PUT' : 'POST',
     headers: { 'Content-Type': 'application/json', ...adminHeaders() },
-    body: JSON.stringify({ config, editKey: isUpdate ? existingSave.editKey : undefined }),
+    body: JSON.stringify({ config, editKey: isUpdate ? existingSave.editKey : undefined, slug: isUpdate ? undefined : customSlug || undefined }),
   });
   const payload = await readJsonOrFail(response, 'Không lưu được thiệp');
-  return { id: payload.id, editKey: isUpdate ? existingSave.editKey : payload.editKey };
+  const saved = { id: payload.id, editKey: isUpdate ? existingSave.editKey : payload.editKey };
+  if (isUpdate && customSlug && customSlug !== saved.id) return { ...saved, id: await changeInvitationLink(saved, customSlug) };
+  return saved;
+}
+
+async function changeInvitationLink(save, slug) {
+  const response = await fetch(`/api/invitations/${save.id}/slug`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ slug, editKey: save.editKey }),
+  });
+  return (await readJsonOrFail(response, 'Không đổi được tên link')).id;
 }
 
 export async function loadInvitation(id) {

@@ -9,12 +9,14 @@ import { getDocument, setDocument, createDocument, deleteDocument, listDocuments
 const MAX_RSVPS_PER_INVITATION = 300;
 export const EVENT_TYPES = ['view', 'open', 'finish'];
 
-export async function createInvitationRecord(invitationConfig) {
+// desiredId = the custom link name the owner typed (already validated); null when it is taken.
+export async function createInvitationRecord(invitationConfig, desiredId = '') {
   for (let attempt = 0; attempt < 5; attempt += 1) {
-    const id = crypto.randomBytes(5).toString('base64url');
+    const id = desiredId || crypto.randomBytes(5).toString('base64url');
     const now = new Date().toISOString();
     const record = { editKey: crypto.randomBytes(12).toString('base64url'), createdAt: now, updatedAt: now, config: invitationConfig };
     if (await createDocument(`invitations/${id}`, record)) return { id, ...record };
+    if (desiredId) return null;
   }
   throw new Error('Không tạo được mã thiệp, hãy thử lại.');
 }
@@ -31,6 +33,22 @@ export async function updateInvitationRecord(id, editKey, invitationConfig) {
 
 export async function findInvitationRecordById(id) {
   return getDocument(`invitations/${id}`);
+}
+
+// Moves an invitation (with its replies and counters) to a new link name: copy everything, then delete the old one. The old link stops working.
+export async function renameInvitationRecord(id, editKey, newId) {
+  const record = await findInvitationRecordById(id);
+  if (!record) return { status: 'not-found' };
+  if (record.editKey !== editKey) return { status: 'forbidden' };
+  if (id === newId) return { status: 'ok', id };
+  const { id: ignoredId, ...fields } = record;
+  if (!(await createDocument(`invitations/${newId}`, { ...fields, updatedAt: new Date().toISOString() }))) return { status: 'taken' };
+  for (const collection of ['rsvps', 'stats']) {
+    const documents = await listDocuments(`invitations/${id}/${collection}`);
+    await Promise.all(documents.map(({ id: documentId, ...data }) => setDocument(`invitations/${newId}/${collection}/${documentId}`, data)));
+  }
+  await deleteInvitationRecord(id, editKey);
+  return { status: 'ok', id: newId };
 }
 
 // Firestore does not delete sub-collections with their parent, so replies and counters are removed first.

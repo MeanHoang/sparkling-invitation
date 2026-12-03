@@ -4,8 +4,9 @@
 import { promises as fs, createReadStream } from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { createInvitationRecord, updateInvitationRecord, findInvitationRecordById, addRsvpRecord, listRsvpRecords, recordEventRecord, getStatsRecord, listInvitationRecords, deleteInvitationRecord, EVENT_TYPES } from './storage.js';
-import { sanitizeInvitationConfig, sanitizeRsvp } from './sanitize.js';
+import { createInvitationRecord, updateInvitationRecord, findInvitationRecordById, addRsvpRecord, listRsvpRecords, recordEventRecord, getStatsRecord, listInvitationRecords, deleteInvitationRecord, renameInvitationRecord, EVENT_TYPES } from './storage.js';
+import { sanitizeInvitationConfig, sanitizeRsvp, pickSlug } from './sanitize.js';
+import { sendSharePage } from './sharePage.js';
 import { isAdminAllowed, isAdminCodeRequired, getClientAddress } from './auth.js';
 
 const UPLOAD_DIR = path.resolve('uploads');
@@ -27,17 +28,21 @@ export async function handleApiRequest(request, response) {
     if (url.pathname === '/api/admin/check' && request.method === 'GET') return checkAdmin(request, response);
     if (url.pathname === '/api/invitations' && request.method === 'POST') return await createInvitation(request, response);
     if (url.pathname === '/api/invitations' && request.method === 'GET') return await listInvitations(request, response);
-    const invitationMatch = url.pathname.match(/^\/api\/invitations\/([A-Za-z0-9_-]{4,20})$/);
+    const invitationMatch = url.pathname.match(/^\/api\/invitations\/([A-Za-z0-9_-]{3,40})$/);
     if (invitationMatch && request.method === 'GET') return await getInvitation(invitationMatch[1], response);
     if (invitationMatch && request.method === 'PUT') return await updateInvitation(invitationMatch[1], request, response);
+    const slugMatch = url.pathname.match(/^\/api\/invitations\/([A-Za-z0-9_-]{3,40})\/slug$/);
+    if (slugMatch && request.method === 'PUT') return await changeInvitationLink(slugMatch[1], request, response);
     if (invitationMatch && request.method === 'DELETE') return await removeInvitation(invitationMatch[1], url, response);
-    const rsvpMatch = url.pathname.match(/^\/api\/invitations\/([A-Za-z0-9_-]{4,20})\/rsvps?$/);
+    const rsvpMatch = url.pathname.match(/^\/api\/invitations\/([A-Za-z0-9_-]{3,40})\/rsvps?$/);
     if (rsvpMatch && request.method === 'POST') return await createRsvp(rsvpMatch[1], request, response);
     if (rsvpMatch && request.method === 'GET') return await getRsvps(rsvpMatch[1], url, response);
-    const eventsMatch = url.pathname.match(/^\/api\/invitations\/([A-Za-z0-9_-]{4,20})\/events$/);
+    const eventsMatch = url.pathname.match(/^\/api\/invitations\/([A-Za-z0-9_-]{3,40})\/events$/);
     if (eventsMatch && request.method === 'POST') return await createEvent(eventsMatch[1], request, response);
-    const statsMatch = url.pathname.match(/^\/api\/invitations\/([A-Za-z0-9_-]{4,20})\/stats$/);
+    const statsMatch = url.pathname.match(/^\/api\/invitations\/([A-Za-z0-9_-]{3,40})\/stats$/);
     if (statsMatch && request.method === 'GET') return await getStats(statsMatch[1], url, response);
+    const shareMatch = url.pathname.match(/^\/i\/([A-Za-z0-9_-]{3,40})$/);
+    if (shareMatch && request.method === 'GET' && isSharePageEnabled()) return await sendSharePage(shareMatch[1], request, response);
     if (url.pathname === '/api/uploads' && request.method === 'POST') return await saveUpload(url, request, response);
     if (url.pathname === '/api/blob-token' && request.method === 'POST') return await createBlobToken(request, response);
     if (url.pathname.startsWith('/uploads/') && request.method === 'GET') return await serveUpload(url.pathname, request, response);
@@ -65,7 +70,10 @@ function checkAdmin(request, response) {
 async function createInvitation(request, response) {
   requireAdmin(request);
   const body = await readJsonBody(request);
-  const record = await createInvitationRecord(sanitizeInvitationConfig(body.config));
+  const wantedSlug = pickSlug(body.slug);
+  if (body.slug && !wantedSlug) throw httpError(400, 'Tên link chỉ gồm chữ không dấu, số và dấu gạch ngang (3 đến 40 ký tự).');
+  const record = await createInvitationRecord(sanitizeInvitationConfig(body.config), wantedSlug);
+  if (!record) throw httpError(409, 'Tên link này đã có người dùng, hãy chọn tên khác.');
   sendJson(response, 201, { id: record.id, editKey: record.editKey });
   return true;
 }
@@ -76,6 +84,18 @@ async function updateInvitation(id, request, response) {
   if (result.status === 'not-found') sendJson(response, 404, { error: 'Không tìm thấy thiệp' });
   else if (result.status === 'forbidden') sendJson(response, 403, { error: 'Sai khoá chỉnh sửa' });
   else sendJson(response, 200, { id });
+  return true;
+}
+
+async function changeInvitationLink(id, request, response) {
+  const body = await readJsonBody(request);
+  const newId = pickSlug(body.slug);
+  if (!newId) throw httpError(400, 'Tên link chỉ gồm chữ không dấu, số và dấu gạch ngang (3 đến 40 ký tự).');
+  const result = await renameInvitationRecord(id, String(body.editKey || ''), newId);
+  if (result.status === 'not-found') throw httpError(404, 'Không tìm thấy thiệp');
+  if (result.status === 'forbidden') throw httpError(403, 'Sai khoá chỉnh sửa');
+  if (result.status === 'taken') throw httpError(409, 'Tên link này đã có người dùng, hãy chọn tên khác.');
+  sendJson(response, 200, { id: result.id });
   return true;
 }
 
@@ -250,6 +270,11 @@ async function serveUpload(pathname, request, response) {
 // New Vercel Blob stores give BLOB_STORE_ID (and sign in with Vercel's own token); older ones give BLOB_READ_WRITE_TOKEN. Either means Blob is connected.
 function isBlobMode() {
   return Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
+}
+
+// Link-preview pages only where a built index.html exists (Vercel, npm start); the Vite dev server serves its own.
+function isSharePageEnabled() {
+  return Boolean(process.env.VERCEL || process.env.SHARE_PAGES);
 }
 
 function requireAdmin(request) {

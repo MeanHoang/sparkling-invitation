@@ -7,6 +7,8 @@ import { LANGUAGES } from '../lib/i18n.js';
 import { uploadImage, uploadAudio } from '../lib/api.js';
 import { Icon } from './Icon.jsx';
 import { isGoogleMapsUrl } from '../lib/mapsLink.js';
+import { toSlug, isValidSlug } from '../lib/slug.js';
+import { buildInvitationTitle } from '../lib/templates.js';
 import { AUTOPLAY_SPEEDS, getSlideSeconds } from '../lib/autoplay.js';
 
 export function TemplateSection({ config, onChange }) {
@@ -180,6 +182,57 @@ export function PhotoSection({ config, onChange }) {
         <input ref={galleryInputRef} data-testid="gallery-input" type="file" accept="image/*" multiple hidden onChange={uploadGalleryPhotos} />
       </div>
       {status && <p class="status-line" role="status">{status}</p>}
+    </Section>
+  );
+}
+
+// The link and how it looks when pasted into Messenger / Zalo (they show a picture, a title and one line of text).
+export function ShareSection({ config, onChange, linkName, onLinkNameChange }) {
+  const [status, setStatus] = useState('');
+  const imageInputRef = useRef(null);
+  const previewImage = config.shareImage || config.photos.cover;
+  const previewTitle = config.shareTitle || buildInvitationTitle(config) || 'Thiệp mời';
+  const previewText = config.shareDescription || [config.time, config.date && config.date.split('-').reverse().join('/'), config.place].filter(Boolean).join(' · ');
+  const linkProblem = Boolean(linkName) && !isValidSlug(linkName);
+
+  async function uploadShareImage(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    setStatus('Đang tải ảnh lên…');
+    try {
+      onChange({ shareImage: (await uploadImage(file)).url });
+      setStatus('');
+    } catch (error) {
+      setStatus('Lỗi: ' + error.message);
+    }
+    event.target.value = '';
+  }
+
+  return (
+    <Section number="4" title="Link và hình hiện khi gửi">
+      <label class="field">Tên link (tuỳ chọn)
+        <span class="link-input"><span class="link-prefix">{location.host}/i/</span><input value={linkName} maxLength={40} onInput={(event) => onLinkNameChange(toSlug(event.target.value))} placeholder="sinh-nhat-bong" /></span>
+      </label>
+      {linkProblem
+        ? <p class="field-warning" role="alert">Tên link cần 3 đến 40 ký tự: chữ không dấu, số, dấu gạch ngang ở giữa.</p>
+        : <p class="hint">Gõ tên dễ nhớ như "sinh-nhat-bong". Nếu thiệp đã gửi đi mà đổi tên link, link cũ sẽ không mở được nữa.</p>}
+      <label class="field">Tiêu đề khi gửi<input value={config.shareTitle} maxLength={70} onInput={(event) => onChange({ shareTitle: event.target.value })} placeholder={buildInvitationTitle(config) || 'Thiệp mời sinh nhật của Bông'} /></label>
+      <label class="field">Dòng chữ dưới tiêu đề<textarea rows={2} maxLength={160} value={config.shareDescription} onInput={(event) => onChange({ shareDescription: event.target.value })} placeholder="Ví dụ: Mời bạn đến chung vui lúc 18:00 ngày 25/12 nhé!" /></label>
+      <div class="photo-row">
+        <div class="photo-slot">{previewImage ? <img src={previewImage} alt="Ảnh khi gửi" /> : <span class="photo-empty">Ảnh gửi</span>}</div>
+        <div class="photo-actions">
+          <button type="button" class="btn" onClick={() => imageInputRef.current.click()}>{config.shareImage ? 'Đổi ảnh khi gửi' : 'Chọn ảnh riêng'}</button>
+          {config.shareImage && <button type="button" class="btn link" onClick={() => onChange({ shareImage: '' })}>Dùng ảnh bìa</button>}
+          <input ref={imageInputRef} type="file" accept="image/*" hidden onChange={uploadShareImage} />
+        </div>
+      </div>
+      {status && <p class="status-line" role="status">{status}</p>}
+      <p class="field-label">Xem trước khi dán vào Messenger / Zalo</p>
+      <div class="share-preview" aria-hidden="true">
+        {previewImage ? <img src={previewImage} alt="" /> : <div class="share-preview-empty" />}
+        <div class="share-preview-text"><small>{location.host}</small><b>{previewTitle}</b><span>{previewText}</span></div>
+      </div>
+      <p class="hint">Ảnh nên là ảnh ngang hoặc vuông, có người ở giữa. App sẽ cắt gọn vào khung. Sau khi sửa chữ hoặc ảnh, link đã gửi có thể vài giờ sau mới hiện bản mới.</p>
     </Section>
   );
 }
